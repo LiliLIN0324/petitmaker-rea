@@ -1186,9 +1186,14 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
       <div class="share-grid">
         <button class="share-opt" id="exportPng"><b>一张图片</b><span>PNG · 适合发给朋友看</span></button>
         <button class="share-opt" id="exportJson"><b>一份存档</b><span>JSON · 下次还能打开继续改</span></button>
+        <button class="share-opt" id="importJson"><b>打开一份存档</b><span>JSON · 接着上次的样子改</span></button>
       </div>
-      <div class="legal">图片会连同当前视角、天气和计划标注一起导出。</div>
-      <div class="modal-actions"><button class="btn btn-ghost" data-close>关闭</button></div>
+      <input type="file" id="importFile" accept="application/json,.json" hidden>
+      <div class="legal">图片会连同当前视角、天气和计划标注一起导出；存档只认这个页面导出的 JSON。</div>
+      <div class="modal-actions">
+        <button class="text-link" id="resetWorld">把这座岛恢复成刚打开时的样子</button>
+        <button class="btn btn-ghost" data-close>关闭</button>
+      </div>
     </div>
   </div>
 
@@ -1477,6 +1482,31 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
     w.version++;
   }
 
+  /* ---------- 存档 ---------- */
+
+  function saveState(w) {
+    return {
+      v: 1,
+      height: Array.from(w.height),
+      type: Array.from(w.type),
+      pier: Array.from(w.pier),
+      objects: JSON.parse(JSON.stringify(w.objects.filter((o) => !o.dead))),
+    };
+  }
+
+  function loadState(data) {
+    const w = makeWorld();
+    if (!data || data.v !== 1 || !Array.isArray(data.height) || data.height.length !== W * H) return w;
+    try {
+      w.height.set(data.height);
+      w.type.set(data.type);
+      w.pier.set(data.pier || new Array(W * H).fill(0));
+      w.objects = Array.isArray(data.objects) ? data.objects : [];
+      w.version++;
+    } catch (e) { /* 存档坏了就回到默认岛 */ }
+    return w;
+  }
+
   /* ---------- 地图阅读 ---------- */
 
   function shoreCells(w) {
@@ -1526,6 +1556,20 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
       }
     }
     return best;
+  }
+
+  function findPond(w) {
+    const cells = [];
+    for (let y = 0; y < H; y++) {
+      for (let x = 0; x < W; x++) {
+        if (typeAt(w, x, y) === T.WATER && heightAt(w, x, y) >= 0) cells.push([x, y]);
+      }
+    }
+    if (!cells.length) return { x: 11, y: 25 };
+    const cx = cells.reduce((s, c) => s + c[0], 0) / cells.length;
+    const cy = cells.reduce((s, c) => s + c[1], 0) / cells.length;
+    cells.sort((a, b) => (Math.abs(a[0] - cx) + Math.abs(a[1] - cy)) - (Math.abs(b[0] - cx) + Math.abs(b[1] - cy)));
+    return { x: cells[0][0], y: cells[0][1] };
   }
 
   function stats(w) {
@@ -1643,8 +1687,8 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
   window.World = {
     W, H, T, idx, inside, at, heightAt, typeAt, isLand,
     makeWorld, addObject, objectAt, setType, setHeight,
-    snapshot, restore, shoreCells, flatAreas, hillPeak, stats, regionName,
-    applyOps, labelOf, footprintFree,
+    snapshot, restore, shoreCells, flatAreas, hillPeak, findPond, stats, regionName,
+    applyOps, labelOf, footprintFree, saveState, loadState,
   };
 })();
 </script>
@@ -1737,7 +1781,7 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
       const h = World.heightAt(world, x, y);
       const t = World.typeAt(world, x, y);
       if (h < 0) return -0.04;
-      if (t === T.WATER) return h - 0.14;
+      if (t === T.WATER) return h - 0.07;
       return h;
     }
 
@@ -2783,24 +2827,25 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
       }
     }
     const stream = [];
-    let sx = peak.x;
-    let sy = peak.y + 2;
-    const pond = { x: 11, y: 25 };
-    for (let step = 0; step < 22; step++) {
+    const pond = World.findPond ? World.findPond(w) : { x: 11, y: 25 };
+    let sx = pond.x;
+    let sy = pond.y + 1;
+    for (let step = 0; step < 18; step++) {
       if (!World.inside(sx, sy)) break;
       const i = World.idx(sx, sy);
       if (w.height[i] < 0) break;
+      if (w.height[i] > 1) break;
       if (w.type[i] !== T.WATER) stream.push([sx, sy]);
-      if (Math.abs(sx - pond.x) <= 1 && Math.abs(sy - pond.y) <= 1) break;
-      const dx = Math.sign(pond.x - sx);
-      const dy = Math.sign(pond.y - sy);
-      if (Math.abs(pond.x - sx) > Math.abs(pond.y - sy)) sx += dx;
-      else sy += dy;
-      if (sy <= peak.y + 1) sy += 1;
+      sy += 1;
     }
+    const bankCells = [];
     const terrace = ridge.filter(([x, y]) => Math.abs(x - peak.x) < 2 && Math.abs(y - peak.y) < 2);
-    const spots = spotList(w, 2).filter((s) => Math.abs(s.x - peak.x) + Math.abs(s.y - peak.y) < 12).slice(0, 4);
-    const houseCells = cluster((spots.length >= 3 ? spots : spotList(w, 2).slice(-4)).map((s) => [s.x, s.y]), 8);
+    const spots = spotList(w, 2)
+      .filter((s) => s.x > 5 && s.x < W - 6 && s.y > 4 && s.y < H - 5)
+      .filter((s) => s.y > peak.y + 1 && s.y < peak.y + 9 && Math.abs(s.x - peak.x) < 7)
+      .sort((a, b) => Math.abs(a.x - peak.x) + Math.abs(a.y - peak.y) - (Math.abs(b.x - peak.x) + Math.abs(b.y - peak.y)))
+      .slice(0, 4);
+    const houseCells = cluster((spots.length >= 3 ? spots : spotList(w, 2).filter((s) => s.x > 5 && s.x < W - 6 && s.y > 6 && s.y < H - 6).slice(-4)).map((s) => [s.x, s.y]), 8);
     const trees = pickGrass(w, 10, { x: peak.x, y: peak.y + 4, z: 0 });
     const zones = [
       zoneOf(ridge, { label: '山脊台地', color: '#9C8A5E' }),
@@ -2809,13 +2854,14 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
       zoneOf(trees, ZONE.grove),
     ].filter(Boolean);
     return {
-      title: '建一座带溪流的山坡村落',
-      summary: '塑山脊、引溪入湾，沿台地安置房屋，最后铺巷种树。',
+      title: stream.length ? '建一座带溪流的山坡村落' : '建一座山坡村落',
+      summary: stream.length ? '塑山脊、引溪入湾，沿台地安置房屋，最后铺巷种树。' : '塑山脊、沿台地安置房屋，最后铺巷种树。',
       read: readLine(w) + ` 主峰在(${peak.x}, ${peak.y})，高 ${peak.z} 层。`,
       zones,
       stages: [
         { label: '塑出山脊', kind: 'terrain', checkpoint: true, detail: `垫高 ${terraced(ridge).length} 格台地`, ops: [{ t: 'raise', cells: terraced(ridge) }] },
-        { label: '引溪入湾', kind: 'water', detail: `${stream.length} 格水道，从山上落到水塘`, ops: [{ t: 'water', cells: stream }] },
+        ...(bankCells.length ? [{ label: '削出溪岸', kind: 'terrain', detail: `${bankCells.length} 格坡脚削成河岸`, ops: [{ t: 'lower', cells: bankCells }, { t: 'lower', cells: bankCells }] }] : []),
+        ...(stream.length ? [{ label: '引溪入湾', kind: 'water', detail: `${stream.length} 格水道，从水塘通向海边`, ops: [{ t: 'water', cells: stream }] }] : []),
         {
           label: '沿台地安置房屋', kind: 'build', checkpoint: true, detail: `${houseCells.length} 间，门口朝南`,
           ops: [{ t: 'objects', kind: 'house', cells: houseCells }],
@@ -3095,7 +3141,7 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
       case 'await-step': return { title: '等你点头', sub: `第 ${(t.stageIdx || 0) + 1} 步，共 ${total} 步` };
       case 'building': return { title: '正在施工', sub: `第 ${Math.min(total, (t.stageIdx || 0) + 1)} 步，共 ${total} 步` };
       case 'paused': return { title: '已暂停', sub: '停在这一步，随时继续' };
-      case 'done': return { title: '全部完成', sub: `${t.changeCount || 0} 处改动` };
+      case 'done': return t.undone ? { title: '已撤回', sub: '岛回到开工前' } : { title: '全部完成', sub: `${t.changeCount || 0} 处改动` };
       case 'stopped': return { title: '已停止', sub: '已经建好的部分留在岛上' };
       case 'clarify': return { title: '想确认一下', sub: '还差一点信息' };
       default: return { title: '等待指令', sub: '' };
@@ -3294,7 +3340,7 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
     const r = t.receipt || {};
     const thumb = t.thumb || '';
     return `<div class="sheet">
-      <span class="result-badge">✓ 已建成</span>
+      <span class="result-badge">${t.undone ? '↩ 已撤回' : '✓ 已建成'}</span>
       <h3 class="sheet-title" style="margin-top:10px">${esc(t.plan.title)}</h3>
       <img class="thumb" src="${thumb}" alt="这次建成的样子">
       <div class="stats">
@@ -3683,7 +3729,7 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
     World.restore(world, t.baseline);
     t.undone = true;
     t.changeCount = 0;
-    t.receipt = { tiles: 0, objects: 0, summary: '已撤回，岛回到开工前。' };
+    t.receipt = { ...(t.receipt || {}), summary: '已撤回，岛回到开工前。' };
     renderer.invalidate();
     renderer.setZones([]);
     session.state = 'idle';
@@ -3792,6 +3838,10 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
     session.settings.real = false;
     session.connected = true;
     session.state = 'idle';
+    try {
+      const s = session.settings;
+      localStorage.setItem('petit-clone-settings', JSON.stringify({ provider: s.provider, model: s.model, base: s.base, real: s.real, supervision: s.supervision }));
+    } catch (e) { /* 忽略 */ }
     render();
     toast('本地规划器已就位');
   }
@@ -3906,9 +3956,11 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
     renderer = opts.renderer;
     try {
       const saved = JSON.parse(localStorage.getItem('petit-clone-settings') || 'null');
-      if (saved) Object.assign(session.settings, saved);
+      if (saved) {
+        Object.assign(session.settings, saved);
+        session.connected = saved.provider === 'local' ? true : !!saved.key;
+      }
     } catch (e) {}
-    if (session.settings.provider !== 'local' && session.settings.key) session.connected = true;
     render();
 
     const ta = $('composer');
@@ -3987,9 +4039,10 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
 (function () {
   const $ = (id) => document.getElementById(id);
   const canvas = $('map');
-  const world = World.makeWorld();
+  const world = World.loadState(readSave());
   const renderer = new Renderer(canvas);
   renderer.setWorld(world);
+  autosave();
 
   let tool = 'browse';
   let undoStack = [];
@@ -4009,6 +4062,19 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
   };
 
   const TOOL_NAMES = { browse: '浏览', raise: '山体', water: '水体', road: '路面', tree: '种树', house: '房屋', erase: '橡皮' };
+
+  const SAVE_KEY = 'petit-clone-world';
+  function readSave() {
+    try { return JSON.parse(localStorage.getItem('petit-clone-world') || 'null'); } catch (e) { return null; }
+  }
+  function autosave() {
+    let last = -1;
+    setInterval(() => {
+      if (world.version === last) return;
+      last = world.version;
+      try { localStorage.setItem(SAVE_KEY, JSON.stringify(World.saveState(world))); } catch (e) { /* 存不下就算了 */ }
+    }, 1200);
+  }
 
   function setTool(next) {
     tool = next;
@@ -4275,8 +4341,38 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
     Panel.toast('存档已存到下载文件夹');
   });
 
-  /* ---------- 启动 ---------- */
+  $('importJson').addEventListener('click', () => $('importFile').click());
 
+  $('importFile').addEventListener('change', async (e) => {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    try {
+      const data = JSON.parse(await f.text());
+      if (!data || !Array.isArray(data.height) || data.height.length !== World.W * World.H) throw new Error('bad');
+      World.restore(world, {
+        height: data.height,
+        type: data.type,
+        pier: data.pier || new Array(World.W * World.H).fill(0),
+        objects: data.objects || [],
+      });
+      try { localStorage.setItem(SAVE_KEY, JSON.stringify(World.saveState(world))); } catch (err) { /* 忽略 */ }
+      renderer.invalidate();
+      renderer.fit(0.9);
+      renderer.draw();
+      $('shareModal').classList.remove('is-open');
+      Panel.toast('存档已打开');
+    } catch (err) {
+      Panel.toast('这份存档读不了');
+    }
+    e.target.value = '';
+  });
+
+  $('resetWorld').addEventListener('click', () => {
+    try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* 忽略 */ }
+    location.reload();
+  });
+
+  /* ---------- 启动 ---------- */
   function boot() {
     renderer.resize();
     renderer.fit(0.9);

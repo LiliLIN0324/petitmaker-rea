@@ -2,9 +2,10 @@
 (function () {
   const $ = (id) => document.getElementById(id);
   const canvas = $('map');
-  const world = World.makeWorld();
+  const world = World.loadState(readSave());
   const renderer = new Renderer(canvas);
   renderer.setWorld(world);
+  autosave();
 
   let tool = 'browse';
   let undoStack = [];
@@ -24,6 +25,19 @@
   };
 
   const TOOL_NAMES = { browse: '浏览', raise: '山体', water: '水体', road: '路面', tree: '种树', house: '房屋', erase: '橡皮' };
+
+  const SAVE_KEY = 'petit-clone-world';
+  function readSave() {
+    try { return JSON.parse(localStorage.getItem('petit-clone-world') || 'null'); } catch (e) { return null; }
+  }
+  function autosave() {
+    let last = -1;
+    setInterval(() => {
+      if (world.version === last) return;
+      last = world.version;
+      try { localStorage.setItem(SAVE_KEY, JSON.stringify(World.saveState(world))); } catch (e) { /* 存不下就算了 */ }
+    }, 1200);
+  }
 
   function setTool(next) {
     tool = next;
@@ -290,8 +304,38 @@
     Panel.toast('存档已存到下载文件夹');
   });
 
-  /* ---------- 启动 ---------- */
+  $('importJson').addEventListener('click', () => $('importFile').click());
 
+  $('importFile').addEventListener('change', async (e) => {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    try {
+      const data = JSON.parse(await f.text());
+      if (!data || !Array.isArray(data.height) || data.height.length !== World.W * World.H) throw new Error('bad');
+      World.restore(world, {
+        height: data.height,
+        type: data.type,
+        pier: data.pier || new Array(World.W * World.H).fill(0),
+        objects: data.objects || [],
+      });
+      try { localStorage.setItem(SAVE_KEY, JSON.stringify(World.saveState(world))); } catch (err) { /* 忽略 */ }
+      renderer.invalidate();
+      renderer.fit(0.9);
+      renderer.draw();
+      $('shareModal').classList.remove('is-open');
+      Panel.toast('存档已打开');
+    } catch (err) {
+      Panel.toast('这份存档读不了');
+    }
+    e.target.value = '';
+  });
+
+  $('resetWorld').addEventListener('click', () => {
+    try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* 忽略 */ }
+    location.reload();
+  });
+
+  /* ---------- 启动 ---------- */
   function boot() {
     renderer.resize();
     renderer.fit(0.9);

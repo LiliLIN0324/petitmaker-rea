@@ -74,7 +74,7 @@
       case 'await-step': return { title: '等你点头', sub: `第 ${(t.stageIdx || 0) + 1} 步，共 ${total} 步` };
       case 'building': return { title: '正在施工', sub: `第 ${Math.min(total, (t.stageIdx || 0) + 1)} 步，共 ${total} 步` };
       case 'paused': return { title: '已暂停', sub: '停在这一步，随时继续' };
-      case 'done': return { title: '全部完成', sub: `${t.changeCount || 0} 处改动` };
+      case 'done': return t.undone ? { title: '已撤回', sub: '岛回到开工前' } : { title: '全部完成', sub: `${t.changeCount || 0} 处改动` };
       case 'stopped': return { title: '已停止', sub: '已经建好的部分留在岛上' };
       case 'clarify': return { title: '想确认一下', sub: '还差一点信息' };
       default: return { title: '等待指令', sub: '' };
@@ -273,7 +273,7 @@
     const r = t.receipt || {};
     const thumb = t.thumb || '';
     return `<div class="sheet">
-      <span class="result-badge">✓ 已建成</span>
+      <span class="result-badge">${t.undone ? '↩ 已撤回' : '✓ 已建成'}</span>
       <h3 class="sheet-title" style="margin-top:10px">${esc(t.plan.title)}</h3>
       <img class="thumb" src="${thumb}" alt="这次建成的样子">
       <div class="stats">
@@ -662,7 +662,7 @@
     World.restore(world, t.baseline);
     t.undone = true;
     t.changeCount = 0;
-    t.receipt = { tiles: 0, objects: 0, summary: '已撤回，岛回到开工前。' };
+    t.receipt = { ...(t.receipt || {}), summary: '已撤回，岛回到开工前。' };
     renderer.invalidate();
     renderer.setZones([]);
     session.state = 'idle';
@@ -771,6 +771,10 @@
     session.settings.real = false;
     session.connected = true;
     session.state = 'idle';
+    try {
+      const s = session.settings;
+      localStorage.setItem('petit-clone-settings', JSON.stringify({ provider: s.provider, model: s.model, base: s.base, real: s.real, supervision: s.supervision }));
+    } catch (e) { /* 忽略 */ }
     render();
     toast('本地规划器已就位');
   }
@@ -885,9 +889,11 @@
     renderer = opts.renderer;
     try {
       const saved = JSON.parse(localStorage.getItem('petit-clone-settings') || 'null');
-      if (saved) Object.assign(session.settings, saved);
+      if (saved) {
+        Object.assign(session.settings, saved);
+        session.connected = saved.provider === 'local' ? true : !!saved.key;
+      }
     } catch (e) {}
-    if (session.settings.provider !== 'local' && session.settings.key) session.connected = true;
     render();
 
     const ta = $('composer');

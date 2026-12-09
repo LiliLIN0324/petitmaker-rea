@@ -87,7 +87,7 @@
       const h = World.heightAt(world, x, y);
       const t = World.typeAt(world, x, y);
       if (h < 0) return -0.04;
-      if (t === T.WATER) return h - 0.14;
+      if (t === T.WATER) return h - 0.07;
       return h;
     }
 

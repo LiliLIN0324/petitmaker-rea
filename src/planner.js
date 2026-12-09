@@ -203,24 +203,25 @@
       }
     }
     const stream = [];
-    let sx = peak.x;
-    let sy = peak.y + 2;
-    const pond = { x: 11, y: 25 };
-    for (let step = 0; step < 22; step++) {
+    const pond = World.findPond ? World.findPond(w) : { x: 11, y: 25 };
+    let sx = pond.x;
+    let sy = pond.y + 1;
+    for (let step = 0; step < 18; step++) {
       if (!World.inside(sx, sy)) break;
       const i = World.idx(sx, sy);
       if (w.height[i] < 0) break;
+      if (w.height[i] > 1) break;
       if (w.type[i] !== T.WATER) stream.push([sx, sy]);
-      if (Math.abs(sx - pond.x) <= 1 && Math.abs(sy - pond.y) <= 1) break;
-      const dx = Math.sign(pond.x - sx);
-      const dy = Math.sign(pond.y - sy);
-      if (Math.abs(pond.x - sx) > Math.abs(pond.y - sy)) sx += dx;
-      else sy += dy;
-      if (sy <= peak.y + 1) sy += 1;
+      sy += 1;
     }
+    const bankCells = [];
     const terrace = ridge.filter(([x, y]) => Math.abs(x - peak.x) < 2 && Math.abs(y - peak.y) < 2);
-    const spots = spotList(w, 2).filter((s) => Math.abs(s.x - peak.x) + Math.abs(s.y - peak.y) < 12).slice(0, 4);
-    const houseCells = cluster((spots.length >= 3 ? spots : spotList(w, 2).slice(-4)).map((s) => [s.x, s.y]), 8);
+    const spots = spotList(w, 2)
+      .filter((s) => s.x > 5 && s.x < W - 6 && s.y > 4 && s.y < H - 5)
+      .filter((s) => s.y > peak.y + 1 && s.y < peak.y + 9 && Math.abs(s.x - peak.x) < 7)
+      .sort((a, b) => Math.abs(a.x - peak.x) + Math.abs(a.y - peak.y) - (Math.abs(b.x - peak.x) + Math.abs(b.y - peak.y)))
+      .slice(0, 4);
+    const houseCells = cluster((spots.length >= 3 ? spots : spotList(w, 2).filter((s) => s.x > 5 && s.x < W - 6 && s.y > 6 && s.y < H - 6).slice(-4)).map((s) => [s.x, s.y]), 8);
     const trees = pickGrass(w, 10, { x: peak.x, y: peak.y + 4, z: 0 });
     const zones = [
       zoneOf(ridge, { label: '山脊台地', color: '#9C8A5E' }),
@@ -229,13 +230,14 @@
       zoneOf(trees, ZONE.grove),
     ].filter(Boolean);
     return {
-      title: '建一座带溪流的山坡村落',
-      summary: '塑山脊、引溪入湾，沿台地安置房屋，最后铺巷种树。',
+      title: stream.length ? '建一座带溪流的山坡村落' : '建一座山坡村落',
+      summary: stream.length ? '塑山脊、引溪入湾，沿台地安置房屋，最后铺巷种树。' : '塑山脊、沿台地安置房屋，最后铺巷种树。',
       read: readLine(w) + ` 主峰在(${peak.x}, ${peak.y})，高 ${peak.z} 层。`,
       zones,
       stages: [
         { label: '塑出山脊', kind: 'terrain', checkpoint: true, detail: `垫高 ${terraced(ridge).length} 格台地`, ops: [{ t: 'raise', cells: terraced(ridge) }] },
-        { label: '引溪入湾', kind: 'water', detail: `${stream.length} 格水道，从山上落到水塘`, ops: [{ t: 'water', cells: stream }] },
+        ...(bankCells.length ? [{ label: '削出溪岸', kind: 'terrain', detail: `${bankCells.length} 格坡脚削成河岸`, ops: [{ t: 'lower', cells: bankCells }, { t: 'lower', cells: bankCells }] }] : []),
+        ...(stream.length ? [{ label: '引溪入湾', kind: 'water', detail: `${stream.length} 格水道，从水塘通向海边`, ops: [{ t: 'water', cells: stream }] }] : []),
         {
           label: '沿台地安置房屋', kind: 'build', checkpoint: true, detail: `${houseCells.length} 间，门口朝南`,
           ops: [{ t: 'objects', kind: 'house', cells: houseCells }],

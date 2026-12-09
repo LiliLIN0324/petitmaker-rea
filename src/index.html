@@ -164,9 +164,14 @@
       <div class="share-grid">
         <button class="share-opt" id="exportPng"><b>一张图片</b><span>PNG · 适合发给朋友看</span></button>
         <button class="share-opt" id="exportJson"><b>一份存档</b><span>JSON · 下次还能打开继续改</span></button>
+        <button class="share-opt" id="importJson"><b>打开一份存档</b><span>JSON · 接着上次的样子改</span></button>
       </div>
-      <div class="legal">图片会连同当前视角、天气和计划标注一起导出。</div>
-      <div class="modal-actions"><button class="btn btn-ghost" data-close>关闭</button></div>
+      <input type="file" id="importFile" accept="application/json,.json" hidden>
+      <div class="legal">图片会连同当前视角、天气和计划标注一起导出；存档只认这个页面导出的 JSON。</div>
+      <div class="modal-actions">
+        <button class="text-link" id="resetWorld">把这座岛恢复成刚打开时的样子</button>
+        <button class="btn btn-ghost" data-close>关闭</button>
+      </div>
     </div>
   </div>
 

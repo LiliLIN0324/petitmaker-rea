@@ -272,6 +272,31 @@
     w.version++;
   }
 
+  /* ---------- 存档 ---------- */
+
+  function saveState(w) {
+    return {
+      v: 1,
+      height: Array.from(w.height),
+      type: Array.from(w.type),
+      pier: Array.from(w.pier),
+      objects: JSON.parse(JSON.stringify(w.objects.filter((o) => !o.dead))),
+    };
+  }
+
+  function loadState(data) {
+    const w = makeWorld();
+    if (!data || data.v !== 1 || !Array.isArray(data.height) || data.height.length !== W * H) return w;
+    try {
+      w.height.set(data.height);
+      w.type.set(data.type);
+      w.pier.set(data.pier || new Array(W * H).fill(0));
+      w.objects = Array.isArray(data.objects) ? data.objects : [];
+      w.version++;
+    } catch (e) { /* 存档坏了就回到默认岛 */ }
+    return w;
+  }
+
   /* ---------- 地图阅读 ---------- */
 
   function shoreCells(w) {
@@ -321,6 +346,20 @@
       }
     }
     return best;
+  }
+
+  function findPond(w) {
+    const cells = [];
+    for (let y = 0; y < H; y++) {
+      for (let x = 0; x < W; x++) {
+        if (typeAt(w, x, y) === T.WATER && heightAt(w, x, y) >= 0) cells.push([x, y]);
+      }
+    }
+    if (!cells.length) return { x: 11, y: 25 };
+    const cx = cells.reduce((s, c) => s + c[0], 0) / cells.length;
+    const cy = cells.reduce((s, c) => s + c[1], 0) / cells.length;
+    cells.sort((a, b) => (Math.abs(a[0] - cx) + Math.abs(a[1] - cy)) - (Math.abs(b[0] - cx) + Math.abs(b[1] - cy)));
+    return { x: cells[0][0], y: cells[0][1] };
   }
 
   function stats(w) {
@@ -438,7 +477,7 @@
   window.World = {
     W, H, T, idx, inside, at, heightAt, typeAt, isLand,
     makeWorld, addObject, objectAt, setType, setHeight,
-    snapshot, restore, shoreCells, flatAreas, hillPeak, stats, regionName,
-    applyOps, labelOf, footprintFree,
+    snapshot, restore, shoreCells, flatAreas, hillPeak, findPond, stats, regionName,
+    applyOps, labelOf, footprintFree, saveState, loadState,
   };
 })();
