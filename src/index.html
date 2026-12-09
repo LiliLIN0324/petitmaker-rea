@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>谷地工坊 · 智能体复刻</title>
+<style>/*__CSS__*/</style>
+</head>
+<body>
+  <main class="stage" id="stage">
+    <canvas id="map"></canvas>
+    <div class="stage-vignette"></div>
+
+    <div class="shelf-wrap">
+      <div class="shelf" id="tools" role="toolbar" aria-label="工具">
+        <button class="tool is-active" data-tool="browse" title="浏览（拖动地图，右键旋转）">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12"/><path d="M11 12V4.5a1.5 1.5 0 0 1 3 0V12"/><path d="M14 12V6.5a1.5 1.5 0 0 1 3 0V13"/><path d="M17 13v-1a1.5 1.5 0 0 1 3 0v4a6 6 0 0 1-6 6h-2.5a5 5 0 0 1-3.8-1.8L4 15.5a1.7 1.7 0 0 1 2.5-2.3L8 15"/></svg>
+          <span>浏览</span>
+        </button>
+        <button class="tool" data-tool="raise" title="山体：按住拖动堆高地面">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19h18"/><path d="M4 19l6-11 3.5 6L16 9l4 10"/><path d="M8.5 11.5l2.5 2"/></svg>
+          <span>山体</span>
+        </button>
+        <button class="tool" data-tool="water" title="水体：画出水塘与溪流">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5s6 6.3 6 10.2A6 6 0 0 1 6 13.7C6 9.8 12 3.5 12 3.5z"/><path d="M9 14.5c1 .8 2 .8 3 0s2-.8 3 0"/></svg>
+          <span>水体</span>
+        </button>
+        <button class="tool" data-tool="road" title="路面：铺出小径与广场">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 20l3-16"/><path d="M15 20l1-5"/><path d="M18 11l-.6-3"/><path d="M19.5 4.5l-.4-2"/></svg>
+          <span>路面</span>
+        </button>
+        <button class="tool" data-tool="tree" title="种树：点一下种一棵">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l5 6h-2.5l4 5.5H14v2h-4v-2H5.5l4-5.5H7z"/><path d="M12 16.5V21"/></svg>
+          <span>种树</span>
+        </button>
+        <button class="tool" data-tool="house" title="房屋：放在平地上">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-6 8 6"/><path d="M6 10v9h12v-9"/><path d="M10.5 19v-4.5h3V19"/></svg>
+          <span>房屋</span>
+        </button>
+        <button class="tool" data-tool="erase" title="橡皮：收走物件或削低地面">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 19l-3.5-3.5a2 2 0 0 1 0-2.8l7-7a2 2 0 0 1 2.8 0l3.5 3.5a2 2 0 0 1 0 2.8L13 19z"/><path d="M7 10.5l6.5 6.5"/><path d="M8 19h11"/></svg>
+          <span>橡皮</span>
+        </button>
+      </div>
+      <button class="agent-entry is-active" id="agentEntry" title="智能体面板">
+        <canvas id="entryMascot"></canvas>
+      </button>
+    </div>
+
+    <div class="view-rail">
+      <button class="rail-btn" id="viewBtn" title="切换 2D / 3D">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>
+      </button>
+      <span class="rail-caption" id="viewLabel">3D</span>
+      <button class="rail-btn" id="layerBtn" title="图层">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12.5l9 5 9-5"/><path d="M3 17l9 5 9-5"/></svg>
+      </button>
+      <button class="rail-btn" id="fitBtn" title="适应视图">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+      </button>
+      <button class="rail-btn" id="shareBtn" title="保存与分享">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="M7.5 8.5L12 4l4.5 4.5"/><path d="M5 14v5.5h14V14"/></svg>
+      </button>
+    </div>
+
+    <div class="hud-left">
+      <div class="hint" id="hint"><b>拖动</b>平移 · <b>滚轮</b>缩放 · <b>右键</b>转视角</div>
+    </div>
+
+    <div class="hud-right">
+      <button class="chip-btn" id="sceneBtn"><span class="chip-dot"></span>正午</button>
+      <button class="chip-btn" id="gridBtn">网格</button>
+    </div>
+
+    <div class="popover" id="layersPop">
+      <h4>图层</h4>
+      <label class="check-row"><input type="checkbox" id="cbGrid"> 网格</label>
+      <label class="check-row"><input type="checkbox" id="cbObjects" checked> 物件</label>
+      <label class="check-row"><input type="checkbox" id="cbZones" checked> 计划标注</label>
+      <label class="check-row"><input type="checkbox" id="cbLabels" checked> 标注文字</label>
+    </div>
+  </main>
+
+  <aside class="panel" id="panel" aria-label="智能体面板">
+    <div class="panel-head">
+      <div class="mascot" id="mascotWrap"><canvas id="mascot"></canvas></div>
+      <div class="state-card" id="stateCard" data-state="offline">
+        <span class="beta">Beta</span>
+        <div class="state-row"><span class="state-title" id="stateTitle">在桌前打盹</span><span class="state-caret">▾</span></div>
+        <div class="state-sub" id="stateSub">还没有连接模型</div>
+        <div class="state-time" id="stateTime">--:--</div>
+        <button class="state-gear" id="gearBtn" title="助手设置">⚙</button>
+      </div>
+      <div class="dock-btns">
+        <button class="dock-btn" id="dockBtn" title="换到另一侧">⇄</button>
+        <button class="dock-btn" id="hideBtn" title="收起面板">✕</button>
+      </div>
+    </div>
+    <div class="record" id="record"></div>
+    <div class="composer-wrap">
+      <div class="composer">
+        <textarea id="composer" rows="1" placeholder="输入你要建的东西"></textarea>
+        <button class="send" id="sendBtn" title="发送">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.4l17.5-8.4a.6.6 0 0 0 0-1.1L3.4 2.6a.6.6 0 0 0-.85.7L4.5 11H13a1 1 0 0 1 0 2H4.5l-1.95 7.7a.6.6 0 0 0 .85.7z"/></svg>
+        </button>
+      </div>
+      <div class="disclaimer" id="disclaimer">我会出错，也可能破坏你的设计。</div>
+    </div>
+  </aside>
+
+  <div class="modal-mask" id="settingsModal">
+    <div class="modal" role="dialog" aria-label="助手设置">
+      <h3>连接一个模型</h3>
+      <p class="lead">密钥只从浏览器直连服务商，不经过任何中转。也可以不连接，直接用页面里的本地规划器。</p>
+      <div class="field">
+        <label for="setProvider">服务商</label>
+        <select id="setProvider">
+          <option value="local">本地规划器（无需密钥）</option>
+          <option value="auto">自动识别密钥</option>
+          <option value="openrouter">OpenRouter</option>
+          <option value="openai">OpenAI</option>
+          <option value="anthropic">Anthropic</option>
+          <option value="deepseek">DeepSeek</option>
+          <option value="moonshot">Moonshot</option>
+          <option value="custom">自定义 OpenAI 兼容接口</option>
+        </select>
+      </div>
+      <div class="field only-real">
+        <label for="setKey">API 密钥</label>
+        <input id="setKey" type="password" placeholder="sk-..." autocomplete="off">
+        <div class="hint-line" id="keyHint">密钥只存在本机浏览器里，不会经过任何中转服务器。</div>
+      </div>
+      <div class="field only-real">
+        <label for="setModel">模型</label>
+        <input id="setModel" type="text" placeholder="gpt-4o-mini">
+      </div>
+      <div class="field only-custom">
+        <label for="setBase">接口地址</label>
+        <input id="setBase" type="url" placeholder="https://your-gateway/v1">
+      </div>
+      <div class="field only-real">
+        <label class="check-row" style="padding:0"><input type="checkbox" id="setReal"> 让模型自己拟计划（实验，失败时自动回落到本地规划器）</label>
+      </div>
+      <div class="field">
+        <label>监督的严格程度</label>
+        <div class="seg" id="supervisionSeg">
+          <button data-mode="strict">每次改动前都问</button>
+          <button data-mode="checkpoint" class="is-on">只在大范围改动前问</button>
+          <button data-mode="auto">放手让它做</button>
+        </div>
+      </div>
+      <div class="legal">这是个人学习用的非官方复刻，与谷地工坊、米哈游及 HoYoverse 均无隶属关系。</div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" data-close>取消</button>
+        <button class="btn btn-primary" id="saveSettings" style="flex:none">保存并连接</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-mask" id="shareModal">
+    <div class="modal" role="dialog" aria-label="保存与分享">
+      <h3>保存与分享</h3>
+      <p class="lead">这张岛保存在浏览器里；要带走，就存成一张图或一份存档。</p>
+      <div class="share-grid">
+        <button class="share-opt" id="exportPng"><b>一张图片</b><span>PNG · 适合发给朋友看</span></button>
+        <button class="share-opt" id="exportJson"><b>一份存档</b><span>JSON · 下次还能打开继续改</span></button>
+      </div>
+      <div class="legal">图片会连同当前视角、天气和计划标注一起导出。</div>
+      <div class="modal-actions"><button class="btn btn-ghost" data-close>关闭</button></div>
+    </div>
+  </div>
+
+  <div class="modal-mask" id="logModal">
+    <div class="modal" role="dialog" aria-label="建造过程">
+      <h3>建造过程</h3>
+      <p class="lead">这次任务的每一步，以及地图上的结果。</p>
+      <div id="logBody"></div>
+      <div class="modal-actions"><button class="btn btn-ghost" data-close>关闭</button></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+<script>/*__WORLD__*/</script>
+<script>/*__RENDER__*/</script>
+<script>/*__PLANNER__*/</script>
+<script>/*__PANEL__*/</script>
+<script>/*__MAIN__*/</script>
+</body>
+</html>
