@@ -2877,7 +2877,17 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
   }
 
   function fieldPlan(w, order) {
-    const area = World.flatAreas(w, 6, 4)[0] || { x: 6, y: 28, w: 6, h: 4, z: 0 };
+    let areas = World.flatAreas(w, 6, 4);
+    if (!areas.length) areas = [{ x: 6, y: 28, w: 6, h: 4, z: 0 }];
+    if (areas.length > 1) {
+      const wantE = has(order, ['东', '右']);
+      const wantS = has(order, ['南', '下']);
+      const wantN = has(order, ['北', '上']);
+      const wantW = has(order, ['西', '左']);
+      const score = (a) => (wantE ? a.x : 0) - (wantW ? a.x : 0) + (wantS ? a.y : 0) - (wantN ? a.y : 0);
+      areas = areas.slice().sort((a, b) => score(b) - score(a));
+    }
+    const area = areas[0];
     const cells = [];
     for (let y = area.y; y < area.y + area.h; y++) {
       for (let x = area.x; x < area.x + area.w; x++) cells.push([x, y]);
