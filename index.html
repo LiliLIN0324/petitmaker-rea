@@ -1,0 +1,4934 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>谷地工坊 · 智能体复刻</title>
+<style>:root {
+  --cream: #fbf7dd;
+  --cream-2: #f4eecb;
+  --cream-3: #ece4bd;
+  --paper: #fffdf2;
+  --ink: #463c2b;
+  --ink-soft: #7d6f55;
+  --ink-faint: #a1957a;
+  --line: #e3dab4;
+  --line-strong: #cfc49a;
+  --amber: #f2ce8d;
+  --amber-deep: #d9a850;
+  --green: #bad46e;
+  --green-deep: #7ea83f;
+  --clay: #c97b5a;
+  --sky: #a9c7d8;
+  --radius: 18px;
+  --shadow-soft: 0 10px 24px rgba(92, 76, 42, 0.1);
+  --shadow: 0 22px 50px rgba(92, 76, 42, 0.16);
+  --sans: "PingFang SC", "Microsoft YaHei", "阿里巴巴普惠体 3", "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  display: flex;
+  flex-direction: row;
+  overflow: hidden;
+  background: var(--cream);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 14px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+button {
+  font-family: inherit;
+  color: inherit;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  padding: 0;
+}
+
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid #a88a4e;
+  outline-offset: 2px;
+}
+
+/* ---------- stage ---------- */
+
+.stage {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  background: linear-gradient(178deg, #f8f4d8 0%, #f0eed6 46%, #dcece8 100%);
+}
+
+#map {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: grab;
+  touch-action: none;
+}
+
+#map.is-painting { cursor: crosshair; }
+#map.is-orbit { cursor: ew-resize; }
+
+.stage-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(120% 90% at 50% 6%, rgba(255, 253, 236, 0.35), transparent 58%);
+}
+
+/* top shelf */
+
+.shelf-wrap {
+  position: absolute;
+  top: 16px;
+  left: 18px;
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  pointer-events: none;
+}
+
+.shelf {
+  display: flex;
+  gap: 4px;
+  padding: 6px;
+  border-radius: 20px;
+  background: rgba(255, 253, 240, 0.86);
+  border: 1px solid rgba(207, 196, 154, 0.75);
+  box-shadow: var(--shadow-soft);
+  backdrop-filter: blur(8px);
+  pointer-events: auto;
+}
+
+.tool {
+  position: relative;
+  width: 56px;
+  height: 58px;
+  border-radius: 15px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  color: var(--ink-soft);
+  transition: background 0.18s, transform 0.18s, color 0.18s;
+}
+
+.tool svg { width: 26px; height: 26px; display: block; }
+.tool span { font-size: 10.5px; letter-spacing: 0.04em; }
+
+.tool:hover { background: rgba(244, 238, 203, 0.9); color: var(--ink); }
+.tool:active { transform: translateY(1px) scale(0.97); }
+.tool.is-active {
+  background: var(--amber);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px rgba(180, 141, 70, 0.45);
+}
+
+.tool.is-active::after {
+  content: "";
+  position: absolute;
+  bottom: 5px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #7a5a26;
+}
+
+/* assistant entry */
+
+.agent-entry {
+  margin-left: 2px;
+  width: 58px;
+  height: 58px;
+  border-radius: 18px;
+  background: rgba(255, 253, 240, 0.88);
+  border: 1px solid rgba(207, 196, 154, 0.75);
+  box-shadow: var(--shadow-soft);
+  display: grid;
+  place-items: center;
+  pointer-events: auto;
+  transition: transform 0.18s, background 0.18s;
+}
+
+.agent-entry:hover { transform: translateY(-2px); background: #fffdf0; }
+.agent-entry.is-active { background: var(--amber); }
+.agent-entry canvas { width: 40px; height: 36px; image-rendering: pixelated; }
+
+/* view controls */
+
+.view-rail {
+  position: absolute;
+  right: 18px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+}
+
+.rail-btn {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: rgba(255, 253, 240, 0.9);
+  border: 1px solid rgba(207, 196, 154, 0.8);
+  box-shadow: 0 6px 14px rgba(92, 76, 42, 0.1);
+  display: grid;
+  place-items: center;
+  color: var(--ink-soft);
+  transition: transform 0.16s, background 0.16s, color 0.16s;
+}
+
+.rail-btn:hover { background: #fffdf0; color: var(--ink); transform: scale(1.04); }
+.rail-btn:active { transform: scale(0.95); }
+.rail-btn.is-on { background: var(--amber); color: var(--ink); }
+.rail-btn svg { width: 22px; height: 22px; }
+
+.rail-caption {
+  font-size: 10px;
+  color: var(--ink-faint);
+  letter-spacing: 0.08em;
+  text-align: center;
+}
+
+/* bottom hud */
+
+.hud-left {
+  position: absolute;
+  left: 20px;
+  bottom: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-start;
+  pointer-events: none;
+}
+
+.hint {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: rgba(255, 253, 240, 0.82);
+  border: 1px solid rgba(207, 196, 154, 0.7);
+  color: var(--ink-soft);
+  font-size: 12px;
+  backdrop-filter: blur(6px);
+}
+
+.hint b { color: var(--ink); font-weight: 600; }
+
+.hud-right {
+  position: absolute;
+  right: 96px;
+  bottom: 18px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.chip-btn {
+  height: 34px;
+  padding: 0 13px;
+  border-radius: 999px;
+  background: rgba(255, 253, 240, 0.86);
+  border: 1px solid rgba(207, 196, 154, 0.7);
+  color: var(--ink-soft);
+  font-size: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 4px 10px rgba(92, 76, 42, 0.06);
+}
+
+.chip-btn:hover { color: var(--ink); background: #fffdf0; }
+.chip-btn.is-on { background: var(--amber); color: var(--ink); border-color: #c9a768; }
+
+.chip-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--green-deep);
+}
+
+/* popovers */
+
+.popover {
+  position: absolute;
+  z-index: 30;
+  min-width: 200px;
+  padding: 12px;
+  border-radius: 16px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+  display: none;
+  animation: pop-in 0.16s ease-out;
+}
+
+.popover.is-open { display: block; }
+.popover h4 { margin: 0 0 8px; font-size: 12px; color: var(--ink-faint); font-weight: 600; letter-spacing: 0.08em; }
+
+.check-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 6px 4px;
+  font-size: 13px;
+  border-radius: 8px;
+}
+
+.check-row:hover { background: var(--cream-2); }
+.check-row input { accent-color: #7d6a3f; }
+
+/* ---------- panel ---------- */
+
+.panel {
+  position: relative;
+  width: 396px;
+  flex: 0 0 396px;
+  margin: 14px 16px 14px 0;
+  border-radius: 30px;
+  border: 1px solid var(--line-strong);
+  background: linear-gradient(180deg, #fdfae6 0%, #f8f2d5 100%);
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transition: margin 0.32s cubic-bezier(0.4, 0.1, 0.2, 1), flex-basis 0.32s cubic-bezier(0.4, 0.1, 0.2, 1), opacity 0.24s;
+}
+
+body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
+
+.panel.is-hidden {
+  flex-basis: 0;
+  width: 0;
+  margin-right: 0;
+  margin-left: 0;
+  opacity: 0;
+  border-width: 0;
+  pointer-events: none;
+}
+
+.panel-head {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 18px 54px 12px 18px;
+}
+
+.mascot {
+  width: 56px;
+  height: 56px;
+  flex: none;
+  margin-top: 4px;
+  display: grid;
+  place-items: center;
+}
+
+.mascot canvas {
+  width: 56px;
+  height: 52px;
+  image-rendering: pixelated;
+  animation: mascot-bob 3.6s ease-in-out infinite;
+}
+
+.mascot.is-working canvas { animation-duration: 1.4s; }
+
+.state-card {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  border-radius: 16px;
+  padding: 9px 40px 10px 14px;
+  background: var(--amber);
+  box-shadow: inset 0 0 0 1px rgba(172, 129, 57, 0.18);
+  transition: background 0.35s;
+}
+
+.state-card[data-state="building"] { background: var(--green); }
+.state-card[data-state="done"] { background: #ece7d3; }
+.state-card[data-state="paused"] { background: #e9e0bf; }
+.state-card[data-state="stopped"] { background: #e2d9bd; }
+.state-card[data-state="offline"] { background: #efe8cd; }
+
+.state-row {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.state-title {
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.state-caret {
+  font-size: 11px;
+  opacity: 0.6;
+}
+
+.state-sub {
+  margin-top: 1px;
+  font-size: 12.5px;
+  color: rgba(70, 60, 43, 0.72);
+  min-height: 18px;
+}
+
+.state-time {
+  position: absolute;
+  right: 40px;
+  bottom: 10px;
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  color: rgba(70, 60, 43, 0.62);
+}
+
+.state-gear {
+  position: absolute;
+  right: 8px;
+  top: 8px;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  color: rgba(70, 60, 43, 0.6);
+}
+
+.state-gear:hover { background: rgba(255, 255, 255, 0.35); color: var(--ink); }
+
+.beta {
+  position: absolute;
+  left: 10px;
+  top: -9px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #f7f1d8;
+  border: 1px solid rgba(180, 150, 90, 0.4);
+  color: var(--ink-soft);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+}
+
+.dock-btns {
+  position: absolute;
+  right: 14px;
+  top: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.dock-btn {
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  color: var(--ink-faint);
+  background: rgba(255, 253, 238, 0.55);
+  border: 1px solid rgba(207, 196, 154, 0.6);
+  font-size: 12px;
+}
+
+.dock-btn:hover { color: var(--ink); background: #fffdf0; }
+
+/* record */
+
+.record {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 6px 16px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  scrollbar-width: thin;
+  scrollbar-color: #d6caa1 transparent;
+}
+
+.record::-webkit-scrollbar { width: 8px; }
+.record::-webkit-scrollbar-thumb { background: #ded2ab; border-radius: 8px; border: 2px solid transparent; background-clip: content-box; }
+
+.sheet {
+  background: var(--paper);
+  border: 1px solid #e8dfb9;
+  border-radius: var(--radius);
+  padding: 14px;
+  box-shadow: 0 2px 0 rgba(120, 98, 50, 0.04);
+  animation: sheet-in 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.sheet.plain { background: transparent; border: 0; box-shadow: none; padding: 2px 4px; }
+
+.order-text {
+  font-size: 14px;
+  color: var(--ink);
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.order-text .who {
+  flex: none;
+  font-size: 10px;
+  color: var(--ink-faint);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 0 6px;
+  margin-top: 2px;
+}
+
+.sheet-title {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.35;
+  margin: 0 0 8px;
+  letter-spacing: 0.01em;
+}
+
+.striped {
+  height: 7px;
+  border-radius: 999px;
+  background: repeating-linear-gradient(115deg, #e6dcb5 0 7px, #d9cda2 7px 12px);
+  overflow: hidden;
+}
+
+.striped i {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: 999px;
+  background: repeating-linear-gradient(115deg, #b7cf6a 0 7px, #a4bf56 7px 12px);
+  transition: width 0.4s ease;
+}
+
+.striped.on-amber i { background: repeating-linear-gradient(115deg, #d8ab5f 0 7px, #c79a4e 7px 12px); }
+
+.progress-line {
+  margin-top: 8px;
+  font-size: 12.5px;
+  color: var(--ink-soft);
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.plan-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 0 10px;
+}
+
+.plan-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.plan-meta { font-size: 12px; color: var(--ink-faint); }
+
+.plan-note {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #f7f1d3;
+  color: var(--ink-soft);
+  font-size: 12.5px;
+  margin-bottom: 10px;
+}
+
+.stages { list-style: none; margin: 0; padding: 0; }
+
+.stage-item {
+  display: flex;
+  gap: 10px;
+  padding: 7px 0;
+  font-size: 14px;
+  align-items: flex-start;
+}
+
+.stage-no {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #efe7c6;
+  border: 1px solid #ddd0a5;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  color: var(--ink-soft);
+  margin-top: 1px;
+}
+
+.stage-item.is-checkpoint .stage-no {
+  background: #f6d79a;
+  border-color: #dcb46a;
+  color: #6b4d1c;
+}
+
+.stage-item .stage-name { flex: 1; }
+.stage-item .flag {
+  font-size: 11px;
+  color: #b08a45;
+  margin-left: 6px;
+}
+
+.plan-foot {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed #e0d5ad;
+  font-size: 12.5px;
+  color: var(--ink-soft);
+}
+
+.btn-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.btn {
+  height: 44px;
+  border-radius: 13px;
+  padding: 0 18px;
+  font-size: 14px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: transform 0.14s, filter 0.14s, background 0.14s;
+}
+
+.btn:active { transform: translateY(1px) scale(0.985); }
+.btn-primary { flex: 1; background: #4b4030; color: #fbf7dd; box-shadow: 0 6px 0 rgba(75, 64, 48, 0.12); }
+.btn-primary:hover { filter: brightness(1.08); }
+.btn-ghost { background: #efe8c4; border: 1px solid #ded3a6; color: #5a4d36; }
+.btn-ghost:hover { background: #f6f0d2; }
+.btn-danger { background: #efe8c4; border: 1px solid #ded3a6; color: #8a5b3f; }
+.btn-small { height: 34px; font-size: 12.5px; padding: 0 12px; border-radius: 10px; }
+.btn[disabled] { opacity: 0.45; pointer-events: none; }
+
+.text-link {
+  font-size: 12.5px;
+  color: var(--ink-soft);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: #cfc49a;
+}
+
+/* running checklist */
+
+.todo { list-style: none; margin: 4px 0 0; padding: 0; }
+
+.todo li {
+  position: relative;
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 6px 0;
+  font-size: 13.5px;
+}
+
+.todo .mark {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1.5px solid #cfc49a;
+  display: grid;
+  place-items: center;
+  font-size: 10px;
+  color: transparent;
+  margin-top: 1px;
+}
+
+.todo li.done .mark { background: #6f5a33; border-color: #6f5a33; color: #fbf7dd; }
+.todo li.doing .mark { background: var(--amber); border-color: #c9a768; color: #6b4d1c; }
+.todo li.done .label { color: var(--ink-soft); }
+.todo li.doing .label { font-weight: 600; }
+.todo .count {
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--ink-faint);
+  background: #f4edd0;
+  border: 1px solid #e5d9b0;
+  border-radius: 999px;
+  padding: 0 7px;
+  white-space: nowrap;
+}
+
+.subtask { margin-left: 28px; }
+.subtask .todo li { font-size: 12.5px; color: var(--ink-soft); }
+
+.step-note {
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--ink-faint);
+}
+
+/* result / receipt */
+
+.result-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: #dce9b0;
+  border: 1px solid #c2d68a;
+  color: #4e6320;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.result-badge.err {
+  background: #f6ddd2;
+  border-color: #e6bfae;
+  color: #8a4a32;
+}
+
+.err-text {
+  margin: 10px 0 0;
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--ink);
+}
+
+.err-detail {
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #f4ecd3;
+  border: 1px solid #e6dab2;
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+  word-break: break-word;
+}
+
+.btn-row.wrap {
+  flex-wrap: wrap;
+}
+
+.step-list {
+  padding-left: 16px;
+  margin: 8px 0 0;
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.step-list li.is-undone {
+  color: var(--ink-faint);
+}
+
+.step-list li.is-undone s,
+.step-list li.is-undone {
+  text-decoration: line-through;
+  text-decoration-color: rgba(120, 110, 90, 0.45);
+}
+
+.step-undo {
+  margin-left: 4px;
+  font-size: 11px;
+}
+
+.confirm-box {
+  background: #fbeee4;
+  border: 1px solid #e8cdb8;
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+
+.confirm-box p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: #7d4a30;
+}
+
+.receipt {
+  position: relative;
+}
+
+.receipt-panel {
+  background: #fbf6de;
+  border: 1px solid #e8deba;
+  border-radius: 14px;
+  padding: 12px;
+  animation: fade-in 0.22s ease-out;
+}
+
+.receipt-front {
+  min-height: 86px;
+  padding-bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.receipt-panel h5 { margin: 0 0 6px; font-size: 12.5px; }
+.receipt-panel ul { margin: 0; padding-left: 16px; font-size: 12px; color: var(--ink-soft); line-height: 1.7; }
+
+.thumb {
+  width: 100%;
+  border-radius: 12px;
+  border: 1px solid #e0d5ab;
+  display: block;
+  margin: 10px 0;
+  background: #dfeecb;
+}
+
+.stats { display: flex; gap: 8px; }
+
+.stat {
+  flex: 1;
+  background: #fbf6de;
+  border: 1px solid #e8deba;
+  border-radius: 12px;
+  padding: 8px 10px;
+}
+
+.stat b { display: block; font-size: 19px; line-height: 1.2; }
+.stat span { font-size: 11px; color: var(--ink-faint); }
+
+.receipt-back h5 { margin: 0 0 8px; font-size: 13px; }
+.receipt-back ul { margin: 0; padding-left: 18px; font-size: 12.5px; color: var(--ink-soft); }
+.receipt-back li { margin: 4px 0; }
+
+.flip-hint {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 5px;
+  font-size: 11px;
+  color: var(--ink-faint);
+  gap: 4px;
+  align-items: center;
+}
+
+/* sketch */
+
+.sketch {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 8px;
+  border-radius: 14px;
+  background: #f7f2d8;
+  border: 1px dashed #d8cba0;
+  cursor: pointer;
+  transition: background 0.16s, transform 0.16s;
+}
+
+.sketch:hover { background: #fbf7e2; transform: translateY(-1px); }
+.sketch img { width: 54px; height: 54px; border-radius: 9px; object-fit: cover; border: 1px solid #ded3a6; }
+.sketch p { margin: 0; font-size: 12.5px; color: var(--ink-soft); }
+.sketch b { display: block; font-size: 10.5px; color: var(--ink-faint); font-weight: 500; margin-top: 2px; letter-spacing: 0.05em; }
+
+/* offline board */
+
+.board {
+  margin: 2px 2px 4px;
+  padding: 12px;
+  border-radius: 14px;
+  background: #f7f1d6;
+  border: 1px solid #e7dcb4;
+}
+
+.board h4 { margin: 0 0 8px; font-size: 12.5px; color: var(--ink-soft); font-weight: 600; }
+.board-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.board-chips span {
+  font-size: 12px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: #fffdf1;
+  border: 1px solid #e3d8b2;
+  color: var(--ink-soft);
+}
+
+.nap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--ink-faint);
+  padding: 6px 4px;
+}
+
+.zzz { animation: zzz 2.6s ease-in-out infinite; }
+
+/* composer */
+
+.composer-wrap {
+  padding: 8px 16px 14px;
+  background: linear-gradient(180deg, rgba(248, 242, 213, 0), rgba(248, 242, 213, 0.92) 26%);
+}
+
+.composer {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 8px 8px 8px 14px;
+  border-radius: 18px;
+  background: #f1eac8;
+  border: 1px solid #ded3a6;
+  transition: border-color 0.16s, background 0.16s;
+}
+
+.composer:focus-within { border-color: #bfa96d; background: #f6f0d2; }
+
+.composer textarea {
+  flex: 1;
+  border: 0;
+  background: transparent;
+  resize: none;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink);
+  max-height: 84px;
+  min-height: 24px;
+  padding: 4px 0;
+  outline: none;
+}
+
+.composer textarea::placeholder { color: #a2957a; }
+
+.send {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #4b4030;
+  color: #fbf7dd;
+  display: grid;
+  place-items: center;
+  transition: transform 0.15s, background 0.15s;
+}
+
+.send:hover { background: #5a4c39; }
+.send:active { transform: scale(0.94); }
+.send[disabled] { opacity: 0.4; pointer-events: none; }
+.send svg { width: 18px; height: 18px; margin-left: 2px; }
+
+.disclaimer {
+  text-align: center;
+  font-size: 11px;
+  color: #a2957a;
+  margin-top: 7px;
+}
+
+/* modal */
+
+.modal-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(64, 54, 36, 0.32);
+  backdrop-filter: blur(3px);
+  display: none;
+  place-items: center;
+  padding: 24px;
+}
+
+.modal-mask.is-open { display: grid; animation: fade-in 0.16s ease-out; }
+
+.modal {
+  width: min(560px, 100%);
+  max-height: 86vh;
+  overflow: auto;
+  border-radius: 24px;
+  background: var(--paper);
+  border: 1px solid var(--line-strong);
+  box-shadow: 0 30px 70px rgba(60, 48, 26, 0.3);
+  padding: 22px;
+  animation: modal-in 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.modal h3 { margin: 0 0 4px; font-size: 20px; }
+.modal p.lead { margin: 0 0 16px; color: var(--ink-soft); font-size: 13px; }
+
+.field { margin: 10px 0; }
+.field label { display: block; font-size: 12px; color: var(--ink-soft); margin-bottom: 5px; }
+
+.field input[type="text"],
+.field input[type="password"],
+.field input[type="url"],
+.field select {
+  width: 100%;
+  height: 40px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: #fbf7e4;
+  padding: 0 11px;
+  font-family: inherit;
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.field input:focus, .field select:focus { outline: 2px solid #d9c08a; outline-offset: 1px; }
+
+.hint-line { font-size: 11.5px; color: var(--ink-faint); margin-top: 5px; }
+
+.seg {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  background: #f2ebcd;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.seg button {
+  flex: 1;
+  height: 32px;
+  border-radius: 9px;
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+
+.seg button.is-on { background: #fffdf2; color: var(--ink); box-shadow: 0 1px 3px rgba(90, 70, 30, 0.14); font-weight: 600; }
+
+.modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 18px; }
+
+.legal { font-size: 11px; color: var(--ink-faint); margin-top: 12px; line-height: 1.6; }
+
+/* share modal */
+
+.share-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0; }
+.share-opt {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 12px;
+  background: #fbf7e4;
+  text-align: left;
+}
+.share-opt:hover { border-color: #c9b67f; }
+.share-opt b { display: block; font-size: 13.5px; margin-bottom: 2px; }
+.share-opt span { font-size: 11.5px; color: var(--ink-faint); }
+
+/* toast */
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 28px;
+  transform: translate(-50%, 20px);
+  background: #4b4030;
+  color: #fbf7dd;
+  padding: 9px 16px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s, transform 0.2s;
+  z-index: 80;
+}
+
+.toast.is-on { opacity: 1; transform: translate(-50%, 0); }
+
+/* animations */
+
+@keyframes sheet-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes pop-in { from { opacity: 0; transform: translateY(6px) scale(0.98); } to { opacity: 1; transform: none; } }
+@keyframes modal-in { from { opacity: 0; transform: translateY(14px) scale(0.98); } to { opacity: 1; transform: none; } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes mascot-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
+@keyframes zzz { 0%, 100% { opacity: 0.25; transform: translateY(0); } 50% { opacity: 0.9; transform: translateY(-3px); } }
+@keyframes pulse-dot { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.35); opacity: 0.55; } }
+
+.thinking .state-title::after {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-left: 6px;
+  border-radius: 50%;
+  background: #7a5a26;
+  animation: pulse-dot 1s infinite;
+  vertical-align: 4px;
+}
+
+@media (max-width: 1180px) {
+  .panel { width: 356px; flex-basis: 356px; }
+  .hud-right { display: none; }
+}
+
+@media (max-width: 900px) {
+  body { flex-direction: column; }
+  .panel { width: auto; flex: 0 0 46vh; margin: 0 10px 10px; }
+  body.panel-left .panel { margin: 0 10px 10px; }
+  .shelf { overflow-x: auto; max-width: calc(100vw - 140px); }
+}
+</style>
+</head>
+<body>
+  <main class="stage" id="stage">
+    <canvas id="map"></canvas>
+    <div class="stage-vignette"></div>
+
+    <div class="shelf-wrap">
+      <div class="shelf" id="tools" role="toolbar" aria-label="工具">
+        <button class="tool is-active" data-tool="browse" title="浏览（拖动地图，右键旋转）">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12"/><path d="M11 12V4.5a1.5 1.5 0 0 1 3 0V12"/><path d="M14 12V6.5a1.5 1.5 0 0 1 3 0V13"/><path d="M17 13v-1a1.5 1.5 0 0 1 3 0v4a6 6 0 0 1-6 6h-2.5a5 5 0 0 1-3.8-1.8L4 15.5a1.7 1.7 0 0 1 2.5-2.3L8 15"/></svg>
+          <span>浏览</span>
+        </button>
+        <button class="tool" data-tool="raise" title="山体：按住拖动堆高地面">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19h18"/><path d="M4 19l6-11 3.5 6L16 9l4 10"/><path d="M8.5 11.5l2.5 2"/></svg>
+          <span>山体</span>
+        </button>
+        <button class="tool" data-tool="water" title="水体：画出水塘与溪流">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5s6 6.3 6 10.2A6 6 0 0 1 6 13.7C6 9.8 12 3.5 12 3.5z"/><path d="M9 14.5c1 .8 2 .8 3 0s2-.8 3 0"/></svg>
+          <span>水体</span>
+        </button>
+        <button class="tool" data-tool="road" title="路面：铺出小径与广场">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 20l3-16"/><path d="M15 20l1-5"/><path d="M18 11l-.6-3"/><path d="M19.5 4.5l-.4-2"/></svg>
+          <span>路面</span>
+        </button>
+        <button class="tool" data-tool="tree" title="种树：点一下种一棵">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l5 6h-2.5l4 5.5H14v2h-4v-2H5.5l4-5.5H7z"/><path d="M12 16.5V21"/></svg>
+          <span>种树</span>
+        </button>
+        <button class="tool" data-tool="house" title="房屋：放在平地上">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-6 8 6"/><path d="M6 10v9h12v-9"/><path d="M10.5 19v-4.5h3V19"/></svg>
+          <span>房屋</span>
+        </button>
+        <button class="tool" data-tool="erase" title="橡皮：收走物件或削低地面">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 19l-3.5-3.5a2 2 0 0 1 0-2.8l7-7a2 2 0 0 1 2.8 0l3.5 3.5a2 2 0 0 1 0 2.8L13 19z"/><path d="M7 10.5l6.5 6.5"/><path d="M8 19h11"/></svg>
+          <span>橡皮</span>
+        </button>
+      </div>
+      <button class="agent-entry is-active" id="agentEntry" title="智能体面板">
+        <canvas id="entryMascot"></canvas>
+      </button>
+    </div>
+
+    <div class="view-rail">
+      <button class="rail-btn" id="viewBtn" title="切换 2D / 3D">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>
+      </button>
+      <span class="rail-caption" id="viewLabel">3D</span>
+      <button class="rail-btn" id="layerBtn" title="图层">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12.5l9 5 9-5"/><path d="M3 17l9 5 9-5"/></svg>
+      </button>
+      <button class="rail-btn" id="fitBtn" title="适应视图">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+      </button>
+      <button class="rail-btn" id="shareBtn" title="保存与分享">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="M7.5 8.5L12 4l4.5 4.5"/><path d="M5 14v5.5h14V14"/></svg>
+      </button>
+    </div>
+
+    <div class="hud-left">
+      <div class="hint" id="hint"><b>拖动</b>平移 · <b>滚轮</b>缩放 · <b>右键</b>转视角</div>
+    </div>
+
+    <div class="hud-right">
+      <button class="chip-btn" id="sceneBtn"><span class="chip-dot"></span>正午</button>
+      <button class="chip-btn" id="gridBtn">网格</button>
+    </div>
+
+    <div class="popover" id="layersPop">
+      <h4>图层</h4>
+      <label class="check-row"><input type="checkbox" id="cbGrid"> 网格</label>
+      <label class="check-row"><input type="checkbox" id="cbObjects" checked> 物件</label>
+      <label class="check-row"><input type="checkbox" id="cbZones" checked> 计划标注</label>
+      <label class="check-row"><input type="checkbox" id="cbLabels" checked> 标注文字</label>
+    </div>
+  </main>
+
+  <aside class="panel" id="panel" aria-label="智能体面板">
+    <div class="panel-head">
+      <div class="mascot" id="mascotWrap"><canvas id="mascot"></canvas></div>
+      <div class="state-card" id="stateCard" data-state="offline">
+        <span class="beta">Beta</span>
+        <div class="state-row"><span class="state-title" id="stateTitle">在桌前打盹</span><span class="state-caret">▾</span></div>
+        <div class="state-sub" id="stateSub">还没有连接模型</div>
+        <div class="state-time" id="stateTime">--:--</div>
+        <button class="state-gear" id="gearBtn" title="助手设置">⚙</button>
+      </div>
+      <div class="dock-btns">
+        <button class="dock-btn" id="dockBtn" title="换到另一侧">⇄</button>
+        <button class="dock-btn" id="hideBtn" title="收起面板">✕</button>
+      </div>
+    </div>
+    <div class="record" id="record"></div>
+    <div class="composer-wrap">
+      <div class="composer">
+        <textarea id="composer" rows="1" placeholder="输入你要建的东西"></textarea>
+        <button class="send" id="sendBtn" title="发送">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.4l17.5-8.4a.6.6 0 0 0 0-1.1L3.4 2.6a.6.6 0 0 0-.85.7L4.5 11H13a1 1 0 0 1 0 2H4.5l-1.95 7.7a.6.6 0 0 0 .85.7z"/></svg>
+        </button>
+      </div>
+      <div class="disclaimer" id="disclaimer">我会出错，也可能破坏你的设计。</div>
+    </div>
+  </aside>
+
+  <div class="modal-mask" id="settingsModal">
+    <div class="modal" role="dialog" aria-label="助手设置">
+      <h3>连接一个模型</h3>
+      <p class="lead">密钥只从浏览器直连服务商，不经过任何中转。也可以不连接，直接用页面里的本地规划器。</p>
+      <div class="field">
+        <label for="setProvider">服务商</label>
+        <select id="setProvider">
+          <option value="local">本地规划器（无需密钥）</option>
+          <option value="auto">自动识别密钥</option>
+          <option value="openrouter">OpenRouter</option>
+          <option value="openai">OpenAI</option>
+          <option value="anthropic">Anthropic</option>
+          <option value="deepseek">DeepSeek</option>
+          <option value="moonshot">Moonshot</option>
+          <option value="custom">自定义 OpenAI 兼容接口</option>
+        </select>
+      </div>
+      <div class="field only-real">
+        <label for="setKey">API 密钥</label>
+        <input id="setKey" type="password" placeholder="sk-..." autocomplete="off">
+        <div class="hint-line" id="keyHint">密钥只存在本机浏览器里，不会经过任何中转服务器。</div>
+        <div class="hint-line" id="keyNote" hidden></div>
+        <button class="text-link" id="forgetKey" type="button" style="margin-top:8px;display:none">移除这把密钥</button>
+      </div>
+      <div class="field only-real">
+        <label for="setModel">模型</label>
+        <input id="setModel" type="text" placeholder="gpt-4o-mini">
+      </div>
+      <div class="field only-custom">
+        <label for="setBase">接口地址</label>
+        <input id="setBase" type="url" placeholder="https://your-gateway/v1">
+        <div class="hint-line" id="baseHint">只接受 https；本机回环地址可以用 http。以网关页面代替接口的地址会被认出来。</div>
+        <button class="text-link" id="checkBase" type="button" style="margin-top:8px">检查这个地址</button>
+      </div>
+      <div class="field only-real">
+        <label class="check-row" style="padding:0"><input type="checkbox" id="setReal"> 让模型自己拟计划（实验，失败时自动回落到本地规划器）</label>
+      </div>
+      <div class="field">
+        <label>监督的严格程度</label>
+        <div class="seg" id="supervisionSeg">
+          <button data-mode="strict">每次改动前都问</button>
+          <button data-mode="checkpoint" class="is-on">只在大范围改动前问</button>
+          <button data-mode="auto">放手让它做</button>
+        </div>
+      </div>
+      <div class="legal">这是个人学习用的非官方复刻，与谷地工坊、米哈游及 HoYoverse 均无隶属关系。</div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" data-close>取消</button>
+        <button class="btn btn-primary" id="saveSettings" style="flex:none">保存并连接</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-mask" id="shareModal">
+    <div class="modal" role="dialog" aria-label="保存与分享">
+      <h3>保存与分享</h3>
+      <p class="lead">这张岛保存在浏览器里；要带走，就存成一张图或一份存档。</p>
+      <div class="share-grid">
+        <button class="share-opt" id="exportPng"><b>一张图片</b><span>PNG · 适合发给朋友看</span></button>
+        <button class="share-opt" id="exportJson"><b>一份存档</b><span>JSON · 下次还能打开继续改</span></button>
+        <button class="share-opt" id="importJson"><b>打开一份存档</b><span>JSON · 接着上次的样子改</span></button>
+      </div>
+      <input type="file" id="importFile" accept="application/json,.json" hidden>
+      <div class="legal">图片会连同当前视角、天气和计划标注一起导出；存档只认这个页面导出的 JSON。</div>
+      <div class="modal-actions">
+        <button class="text-link" id="resetWorld">把这座岛恢复成刚打开时的样子</button>
+        <button class="btn btn-ghost" data-close>关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-mask" id="logModal">
+    <div class="modal" role="dialog" aria-label="建造过程">
+      <h3>建造过程</h3>
+      <p class="lead">这次任务的每一步，以及地图上的结果。</p>
+      <div id="logBody"></div>
+      <div class="modal-actions"><button class="btn btn-ghost" data-close>关闭</button></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+<script>/* 谷地工坊 Agent 复刻 —— 世界模型
+   纯数据层：地形网格 + 物件 + 快照撤销，不依赖 DOM。 */
+(function () {
+  const W = 38;
+  const H = 38;
+
+  const T = { GRASS: 0, SAND: 1, WATER: 2, ROAD: 3, FIELD: 4, STONE: 5 };
+
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return function () {
+      a = (a + 0x6d2b79f5) >>> 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function hash01(x, y) {
+    let h = Math.imul(x * 374761393 + y * 668265263, 1274126177);
+    h = (h ^ (h >>> 13)) >>> 0;
+    return h / 4294967295;
+  }
+
+  function makeWorld() {
+    const w = {
+      w: W,
+      h: H,
+      height: new Int8Array(W * H).fill(-1),
+      type: new Uint8Array(W * H).fill(T.WATER),
+      pier: new Uint8Array(W * H),
+      objects: [],
+      version: 0,
+      userEdits: 0,
+    };
+    generate(w);
+    return w;
+  }
+
+  const idx = (x, y) => y * W + x;
+  const inside = (x, y) => x >= 0 && y >= 0 && x < W && y < H;
+  const at = (w, x, y) => (inside(x, y) ? idx(x, y) : -1);
+  const heightAt = (w, x, y) => (inside(x, y) ? w.height[idx(x, y)] : -1);
+  const typeAt = (w, x, y) => (inside(x, y) ? w.type[idx(x, y)] : T.WATER);
+  const isLand = (w, x, y) => heightAt(w, x, y) >= 0;
+
+  function generate(w) {
+    const rnd = mulberry32(20261209);
+
+    // 岛屿轮廓：椭圆 + 两层角度噪声，东南留一个海湾
+    for (let y = 0; y < H; y++) {
+      for (let x = 0; x < W; x++) {
+        const dx = (x + 0.5 - 19) / 15.6;
+        const dy = (y + 0.5 - 19) / 13.8;
+        const ang = Math.atan2(dy, dx);
+        const wobble =
+          0.05 * Math.sin(ang * 3 + 1.2) +
+          0.035 * Math.sin(ang * 5 - 0.6) +
+          0.025 * Math.sin(ang * 9 + 2.1);
+        const d = Math.hypot(dx, dy) + wobble;
+        const bay = Math.exp(-(((x - 29) ** 2) / 26 + ((y - 28) ** 2) / 20)) * 0.9;
+        const i = idx(x, y);
+        if (d + bay * 0.55 > 1) {
+          w.height[i] = -1;
+          w.type[i] = T.WATER;
+        } else {
+          w.height[i] = 0;
+          w.type[i] = d > 0.84 + 0.03 * Math.sin(ang * 7) ? T.SAND : T.GRASS;
+        }
+      }
+    }
+
+    // 两座山：西北主山、东北矮丘；先算连续高度，再平滑成台地
+    const raw = new Float32Array(W * H);
+    for (let y = 0; y < H; y++) {
+      for (let x = 0; x < W; x++) {
+        const i = idx(x, y);
+        if (w.height[i] < 0) continue;
+        const g1 = Math.exp(-(((x - 12) ** 2) / 46 + ((y - 12) ** 2) / 38)) * 3.8;
+        const g2 = Math.exp(-(((x - 27) ** 2) / 30 + ((y - 13) ** 2) / 26)) * 2.2;
+        const g3 = Math.exp(-(((x - 21) ** 2) / 26 + ((y - 31) ** 2) / 20)) * 1.1;
+        raw[i] = g1 + g2 + g3 + (rnd() - 0.5) * 0.22;
+      }
+    }
+    // 一次 3×3 平滑，山体有台地感但不至于变成一堵墙
+    for (let pass = 0; pass < 1; pass++) {
+      const copy = Float32Array.from(raw);
+      for (let y = 1; y < H - 1; y++) {
+        for (let x = 1; x < W - 1; x++) {
+          const i = idx(x, y);
+          if (w.height[i] < 0) continue;
+          let sum = 0;
+          let n = 0;
+          for (let dy = -1; dy <= 1; dy++) {
+            for (let dx = -1; dx <= 1; dx++) {
+              const j = idx(x + dx, y + dy);
+              if (w.height[j] < 0) continue;
+              sum += copy[j];
+              n++;
+            }
+          }
+          raw[i] = sum / Math.max(1, n);
+        }
+      }
+    }
+    for (let y = 0; y < H; y++) {
+      for (let x = 0; x < W; x++) {
+        const i = idx(x, y);
+        if (w.height[i] < 0) continue;
+        w.height[i] = Math.max(0, Math.min(3, Math.round(raw[i] * 1.02)));
+      }
+    }
+
+    // 山体保持草色，只有最高的零散地块露出石头
+    for (let y = 0; y < H; y++) {
+      for (let x = 0; x < W; x++) {
+        const i = idx(x, y);
+        if (w.height[i] >= 3 && hash01(x, y) > 0.55) w.type[i] = T.STONE;
+      }
+    }
+
+    // 水塘 + 蜿蜒的溪流
+    const pond = { x: 11, y: 25, rx: 3.1, ry: 2.4 };
+    for (let y = 0; y < H; y++) {
+      for (let x = 0; x < W; x++) {
+        const i = idx(x, y);
+        if (w.height[i] < 0) continue;
+        const wob = 1 + 0.12 * Math.sin(y * 1.7 + x);
+        const d = ((x + 0.5 - pond.x) / pond.rx) ** 2 + ((y + 0.5 - pond.y) / pond.ry) ** 2;
+        if (d < wob) {
+          w.height[i] = 0;
+          w.type[i] = T.WATER;
+        }
+      }
+    }
+    for (let sy = 10; sy <= 22; sy++) {
+      const sx = Math.round(15 - (sy - 10) * 0.3 + Math.sin((sy - 10) * 0.85) * 1.3);
+      for (const ox of [0, 1]) {
+        const i = at(w, sx + ox, sy);
+        if (i < 0) continue;
+        w.height[i] = Math.min(w.height[i], 0);
+        w.type[i] = T.WATER;
+        w.pier[i] = 0;
+      }
+    }
+
+    // 东南村庄：先抹平一块地
+    for (let y = 19; y <= 27; y++) {
+      for (let x = 21; x <= 30; x++) {
+        const i = at(w, x, y);
+        if (i < 0 || w.height[i] < 0 || w.type[i] === T.WATER) continue;
+        w.height[i] = 0;
+        if (w.type[i] !== T.SAND) w.type[i] = T.GRASS;
+      }
+    }
+    // 村中广场与主路
+    for (let x = 21; x <= 28; x++) setType(w, x, 24, T.ROAD);
+    for (let y = 21; y <= 27; y++) setType(w, 25, y, T.ROAD);
+    for (const [x, y] of [[22, 22], [23, 22], [26, 22], [27, 22], [22, 26], [23, 26], [26, 26], [27, 26]]) {
+      setType(w, x, y, T.ROAD);
+    }
+
+    // 西侧梯田
+    for (let y = 28; y <= 32; y++) {
+      for (let x = 5; x <= 10; x++) {
+        const i = at(w, x, y);
+        if (i < 0 || w.height[i] !== 0 || w.type[i] === T.WATER || w.type[i] === T.SAND) continue;
+        if ((x + y) % 2 === 0) setType(w, x, y, T.FIELD);
+      }
+    }
+
+    // 房屋
+    const houses = [
+      [22, 21, 0], [27, 21, 1], [22, 27, 0], [28, 26, 1],
+    ];
+    for (const [x, y, rot] of houses) addObject(w, { type: 'house', x, y, rot });
+    addObject(w, { type: 'windmill', x: 17, y: 29, rot: 0 });
+    // 码头
+    for (let y = 29; y <= 32; y++) {
+      const i = at(w, 27, y);
+      if (i >= 0 && w.type[i] === T.WATER) {
+        w.pier[i] = 1;
+        w.height[i] = 0;
+      }
+    }
+
+    // 树与灯
+    const trees = [
+      [8, 16], [9, 17], [7, 18], [10, 20], [8, 21], [15, 21], [17, 18],
+      [18, 14], [20, 12], [22, 10], [24, 9], [26, 11], [28, 9], [30, 12],
+      [31, 16], [30, 19], [33, 22], [31, 24], [14, 27], [16, 31], [20, 32],
+      [23, 31], [29, 30], [32, 27], [34, 19], [6, 23], [6, 13], [11, 7],
+      [17, 6], [23, 6], [29, 6], [33, 8], [34, 25], [18, 26],
+    ];
+    for (const [x, y] of trees) {
+      if (typeAt(w, x, y) === T.GRASS && heightAt(w, x, y) >= 0) addObject(w, { type: 'pine', x, y, rot: 0 });
+    }
+    for (const [x, y] of [[21, 24], [26, 23], [25, 27], [28, 24], [19, 24], [30, 20], [14, 24]]) {
+      addObject(w, { type: 'lamp', x, y, rot: 0 });
+    }
+    for (const [x, y] of [[12, 30], [13, 30], [12, 31], [20, 20], [19, 20], [8, 20], [9, 20], [30, 15], [31, 15]]) {
+      if (heightAt(w, x, y) === 0) addObject(w, { type: 'flower', x, y, rot: 0 });
+    }
+
+    w.version++;
+  }
+
+  function setType(w, x, y, t) {
+    const i = at(w, x, y);
+    if (i < 0) return;
+    w.type[i] = t;
+    if (t === T.WATER) {
+      w.height[i] = 0;
+      w.pier[i] = 0;
+    }
+    w.version++;
+  }
+
+  function setHeight(w, x, y, h) {
+    const i = at(w, x, y);
+    if (i < 0) return;
+    w.height[i] = h;
+    if (h < 0) w.type[i] = T.WATER;
+    w.version++;
+  }
+
+  function objectAt(w, x, y) {
+    return w.objects.find((o) => !o.dead && o.x === x && o.y === y);
+  }
+
+  function footprintFree(w, o) {
+    const size = o.type === 'house' ? 2 : 1;
+    for (let dy = 0; dy < size; dy++) {
+      for (let dx = 0; dx < size; dx++) {
+        const x = o.x + dx;
+        const y = o.y + dy;
+        if (!isLand(w, x, y)) return false;
+        if (typeAt(w, x, y) === T.WATER) return false;
+        if (objectAt(w, x, y)) return false;
+        if (heightAt(w, x, y) !== heightAt(w, o.x, o.y)) return false;
+      }
+    }
+    return true;
+  }
+
+  function addObject(w, o) {
+    const obj = { rot: 0, ...o, id: 'o' + Math.random().toString(36).slice(2, 8) };
+    if (!footprintFree(w, obj)) return false;
+    w.objects.push(obj);
+    w.version++;
+    return true;
+  }
+
+  /* ---------- 快照撤销 ---------- */
+
+  function snapshot(w, label, by) {
+    return {
+      height: Array.from(w.height),
+      type: Array.from(w.type),
+      pier: Array.from(w.pier),
+      objects: JSON.parse(JSON.stringify(w.objects)),
+      label: label || '编辑',
+      by: by || 'user',
+      job: null,
+    };
+  }
+
+  function restore(w, s) {
+    w.height.set(s.height);
+    w.type.set(s.type);
+    w.pier.set(s.pier);
+    w.objects = JSON.parse(JSON.stringify(s.objects));
+    w.version++;
+  }
+
+  /* ---------- 存档 ---------- */
+
+  function saveState(w) {
+    return {
+      v: 1,
+      height: Array.from(w.height),
+      type: Array.from(w.type),
+      pier: Array.from(w.pier),
+      objects: JSON.parse(JSON.stringify(w.objects.filter((o) => !o.dead))),
+    };
+  }
+
+  function loadState(data) {
+    const w = makeWorld();
+    if (!data || data.v !== 1 || !Array.isArray(data.height) || data.height.length !== W * H) return w;
+    try {
+      w.height.set(data.height);
+      w.type.set(data.type);
+      w.pier.set(data.pier || new Array(W * H).fill(0));
+      w.objects = Array.isArray(data.objects) ? data.objects : [];
+      w.version++;
+    } catch (e) { /* 存档坏了就回到默认岛 */ }
+    return w;
+  }
+
+  /* ---------- 地图阅读 ---------- */
+
+  function shoreCells(w) {
+    const out = [];
+    for (let y = 1; y < H - 1; y++) {
+      for (let x = 1; x < W - 1; x++) {
+        if (heightAt(w, x, y) < 0) continue;
+        if (typeAt(w, x, y) === T.WATER) continue;
+        let near = false;
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          if (typeAt(w, x + dx, y + dy) === T.WATER && heightAt(w, x + dx, y + dy) >= 0) near = true;
+        }
+        if (near) out.push([x, y]);
+      }
+    }
+    return out;
+  }
+
+  function flatAreas(w, sizeW, sizeH) {
+    const res = [];
+    for (let y = 1; y < H - sizeH; y++) {
+      for (let x = 1; x < W - sizeW; x++) {
+        let ok = true;
+        let h0 = null;
+        for (let dy = 0; dy < sizeH && ok; dy++) {
+          for (let dx = 0; dx < sizeW && ok; dx++) {
+            const i = at(w, x + dx, y + dy);
+            if (i < 0) ok = false;
+            else if (w.height[i] < 0 || w.type[i] === T.WATER || w.type[i] === T.SAND) ok = false;
+            else if (objectAt(w, x + dx, y + dy)) ok = false;
+            else if (h0 === null) h0 = w.height[i];
+            else if (w.height[i] !== h0) ok = false;
+          }
+        }
+        if (ok) res.push({ x, y, w: sizeW, h: sizeH, z: h0 });
+      }
+    }
+    return res;
+  }
+
+  function hillPeak(w) {
+    let best = { x: 12, y: 12, z: 0 };
+    for (let y = 0; y < H; y++) {
+      for (let x = 0; x < W; x++) {
+        const h = heightAt(w, x, y);
+        if (h > best.z) best = { x, y, z: h };
+      }
+    }
+    return best;
+  }
+
+  function findPond(w) {
+    const cells = [];
+    for (let y = 0; y < H; y++) {
+      for (let x = 0; x < W; x++) {
+        if (typeAt(w, x, y) === T.WATER && heightAt(w, x, y) >= 0) cells.push([x, y]);
+      }
+    }
+    if (!cells.length) return { x: 11, y: 25 };
+    const cx = cells.reduce((s, c) => s + c[0], 0) / cells.length;
+    const cy = cells.reduce((s, c) => s + c[1], 0) / cells.length;
+    cells.sort((a, b) => (Math.abs(a[0] - cx) + Math.abs(a[1] - cy)) - (Math.abs(b[0] - cx) + Math.abs(b[1] - cy)));
+    return { x: cells[0][0], y: cells[0][1] };
+  }
+
+  function stats(w) {
+    let land = 0;
+    let water = 0;
+    let raised = 0;
+    for (let i = 0; i < w.height.length; i++) {
+      if (w.height[i] >= 0) land++;
+      if (w.type[i] === T.WATER) water++;
+      if (w.height[i] > 0) raised++;
+    }
+    return { land, water, raised, objects: w.objects.filter((o) => !o.dead).length };
+  }
+
+  function regionName(x, y) {
+    const ns = y < 14 ? '北' : y > 25 ? '南' : '';
+    const ew = x < 14 ? '西' : x > 26 ? '东' : '';
+    if (!ns && !ew) return '中部';
+    return (ew || '中') + (ns || '') + '侧';
+  }
+
+  /* ---------- 执行智能体操作 ---------- */
+
+  function applyOps(w, ops) {
+    const result = { tiles: 0, objects: 0, cleared: 0, refused: [], touches: [] };
+    for (const op of ops) {
+      if (op.t === 'raise' || op.t === 'lower' || op.t === 'water') {
+        for (const [x, y] of op.cells) {
+          const i = at(w, x, y);
+          if (i < 0) continue;
+          if (op.t === 'raise') {
+            if (w.height[i] < 0) { pushRefused(result, '规则 · 地基', '水面上不能堆山'); continue; }
+            if (w.type[i] === T.WATER) { pushRefused(result, '规则 · 水系', '水面要先把水抽干才能堆山'); continue; }
+            if (w.height[i] >= 3) { pushRefused(result, '规则 · 高差', '这里已经是最高一层'); continue; }
+            w.height[i] += 1;
+            if (w.type[i] === T.ROAD || w.type[i] === T.FIELD) w.type[i] = T.GRASS;
+            result.tiles++;
+          } else if (op.t === 'lower') {
+            if (w.height[i] <= 0) { pushRefused(result, '规则 · 高差', '这里没有可以削掉的高度'); continue; }
+            w.height[i] -= 1;
+            result.tiles++;
+          } else {
+            if (w.height[i] < 0) { pushRefused(result, '规则 · 地基', '这里已经是水面'); continue; }
+            if (objectAt(w, x, y)) { pushRefused(result, '规则 · 摆放', '水面上有物件，先挪走'); continue; }
+            w.height[i] = 0;
+            w.type[i] = T.WATER;
+            w.pier[i] = 0;
+            result.tiles++;
+          }
+        }
+      } else if (op.t === 'road' || op.t === 'field') {
+        for (const [x, y] of op.cells) {
+          const i = at(w, x, y);
+          if (i < 0) continue;
+          if (w.height[i] < 0) {
+            if (op.t === 'road' && op.pier) {
+              w.height[i] = 0;
+              w.type[i] = T.ROAD;
+              w.pier[i] = 1;
+              result.tiles++;
+            } else {
+              pushRefused(result, '规则 · 地基', '路要铺在陆地上');
+            }
+            continue;
+          }
+          if (w.type[i] === T.WATER && !op.pier) {
+            pushRefused(result, '规则 · 地基', op.t === 'road' ? '路要铺在陆地上' : '农田不能开在水里');
+            continue;
+          }
+          if (objectAt(w, x, y)) { pushRefused(result, '规则 · 摆放', '这里有物件挡着'); continue; }
+          if (op.t === 'road') {
+            if (op.pier) { w.pier[i] = 1; w.height[i] = 0; }
+            w.type[i] = T.ROAD;
+          } else {
+            if (w.height[i] !== 0) { pushRefused(result, '规则 · 高差', '农田要开在平地上'); continue; }
+            w.type[i] = T.FIELD;
+          }
+          result.tiles++;
+        }
+      } else if (op.t === 'clear') {
+        for (const [x, y] of op.cells) {
+          const i = at(w, x, y);
+          if (i < 0) continue;
+          if (w.height[i] < 0) continue;
+          if (w.height[i] > 0) { w.height[i] = 0; result.tiles++; }
+          if (w.type[i] === T.ROAD || w.type[i] === T.FIELD) { w.type[i] = T.GRASS; result.tiles++; }
+          const objs = w.objects.filter((o) => !o.dead && o.x === x && o.y === y);
+          for (const o of objs) { o.dead = true; result.cleared++; }
+        }
+        w.objects = w.objects.filter((o) => !o.dead);
+      } else if (op.t === 'objects') {
+        const cells = op.cells || [];
+        for (const c of cells) {
+          const x = Array.isArray(c) ? c[0] : c.x;
+          const y = Array.isArray(c) ? c[1] : c.y;
+          const rot = Array.isArray(c) && c.length > 2 ? c[2] : op.rot || 0;
+          const o = { type: op.kind, x, y, rot };
+          if (addObject(w, o)) result.objects++;
+          else pushRefused(result, '规则 · 摆放', '这块地放不下' + labelOf(op.kind));
+        }
+      }
+    }
+    w.version++;
+    return result;
+  }
+
+  function pushRefused(result, rule, msg) {
+    if (result.refused.length < 3) result.refused.push({ rule, msg });
+  }
+
+  function labelOf(kind) {
+    return { pine: '松树', tree: '树', house: '房屋', lamp: '路灯', windmill: '风车', flower: '花丛', rock: '石头' }[kind] || '物件';
+  }
+
+  window.World = {
+    W, H, T, idx, inside, at, heightAt, typeAt, isLand,
+    makeWorld, addObject, objectAt, setType, setHeight,
+    snapshot, restore, shoreCells, flatAreas, hillPeak, findPond, stats, regionName,
+    applyOps, labelOf, footprintFree, saveState, loadState,
+  };
+})();
+</script>
+<script>/* 谷地工坊 Agent 复刻 —— 等距渲染器
+   自写投影 + 画家算法，不依赖任何 3D 库。 */
+(function () {
+  const W = World.W;
+  const H = World.H;
+  const T = World.T;
+
+  const COLORS = {
+    grass: [163, 209, 132],
+    grassSide: [126, 176, 99],
+    sand: [240, 221, 174],
+    sandSide: [214, 190, 140],
+    water: [124, 200, 224],
+    waterDeep: [92, 172, 205],
+    waterSide: [96, 172, 201],
+    road: [230, 206, 162],
+    roadSide: [198, 172, 129],
+    field: [200, 216, 118],
+    fieldSide: [168, 186, 88],
+    stone: [196, 190, 168],
+    stoneSide: [162, 156, 134],
+  };
+
+  const OBJECT_LABEL = {
+    pine: '松树', tree: '阔叶树', house: '房屋', lamp: '路灯',
+    windmill: '风车', flower: '花丛', rock: '石头',
+  };
+
+  function hash(x, y) {
+    let h = Math.imul(x * 374761393 + y * 668265263, 1274126177);
+    h = (h ^ (h >>> 13)) >>> 0;
+    return h / 4294967295;
+  }
+
+  function rgba(c, k, a) {
+    return `rgba(${Math.round(c[0] * k)},${Math.round(c[1] * k)},${Math.round(c[2] * k)},${a == null ? 1 : a})`;
+  }
+
+  function Renderer(canvas) {
+    const ctx = canvas.getContext('2d');
+    const cam = { yaw: -0.62, pitch: 0.96, scale: 24, ox: 0, oy: 0 };
+    const goal = { yaw: -0.62, pitch: 0.96, scale: 24, ox: 0, oy: 0 };
+    let world = null;
+    let dpr = 1;
+    let cw = 0;
+    let ch = 0;
+    let zones = [];
+    let layers = { grid: false, objects: true, zones: true, labels: true };
+    let scene = 'day';
+    let hover = null;
+    let ghost = null;
+    let puffs = [];
+    let anim = null;
+    let time = 0;
+    let needs = true;
+    let lastFrame = 0;
+
+    function resize() {
+      const rect = canvas.getBoundingClientRect();
+      dpr = Math.min(2, window.devicePixelRatio || 1);
+      cw = rect.width;
+      ch = rect.height;
+      canvas.width = Math.max(1, Math.round(cw * dpr));
+      canvas.height = Math.max(1, Math.round(ch * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      needs = true;
+    }
+
+    const cx = W / 2;
+    const cy = H / 2;
+
+    function project(x, y, z) {
+      const dx = x - cx;
+      const dy = y - cy;
+      const c = Math.cos(cam.yaw);
+      const s = Math.sin(cam.yaw);
+      const rx = dx * c - dy * s;
+      const ry = dx * s + dy * c;
+      return {
+        x: cam.ox + rx * cam.scale,
+        y: cam.oy + ry * cam.scale * Math.sin(cam.pitch) - z * cam.scale * Math.cos(cam.pitch),
+        ry,
+      };
+    }
+
+    function topZ(x, y) {
+      const h = World.heightAt(world, x, y);
+      const t = World.typeAt(world, x, y);
+      if (h < 0) return -0.04;
+      if (t === T.WATER) return h - 0.07;
+      return h;
+    }
+
+    function fit(pad) {
+      const p = pad == null ? 0.82 : pad;
+      // 用陆地包围盒取景，海面自然铺出画面
+      let x0 = W;
+      let y0 = H;
+      let x1 = 0;
+      let y1 = 0;
+      for (let y = 0; y < H; y++) {
+        for (let x = 0; x < W; x++) {
+          if (World.heightAt(world, x, y) < 0) continue;
+          if (x < x0) x0 = x;
+          if (x > x1) x1 = x;
+          if (y < y0) y0 = y;
+          if (y > y1) y1 = y;
+        }
+      }
+      x0 -= 1.5; y0 -= 1.5; x1 += 2.5; y1 += 2.5;
+      const pts = [];
+      for (const [x, y] of [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]) {
+        for (const z of [0, 3]) pts.push(project(x, y, z));
+      }
+      const minX = Math.min(...pts.map((q) => q.x));
+      const maxX = Math.max(...pts.map((q) => q.x));
+      const minY = Math.min(...pts.map((q) => q.y));
+      const maxY = Math.max(...pts.map((q) => q.y));
+      // 反算到「scale = 1」的屏幕空间，再求目标缩放
+      const unitW = Math.max(1, (maxX - minX) / cam.scale);
+      const unitH = Math.max(1, (maxY - minY) / cam.scale);
+      const centerUx = ((minX + maxX) / 2 - cam.ox) / cam.scale;
+      const centerUy = ((minY + maxY) / 2 - cam.oy) / cam.scale;
+      goal.scale = Math.min((cw * p) / unitW, (ch * p) / unitH);
+      goal.ox = cw / 2 - centerUx * goal.scale;
+      goal.oy = ch / 2 - centerUy * goal.scale;
+    }
+
+    function setScene(name) {
+      scene = name;
+      needs = true;
+    }
+
+    function setLayers(patch) {
+      Object.assign(layers, patch);
+      needs = true;
+    }
+
+    function setZones(z) {
+      zones = z || [];
+      needs = true;
+    }
+
+    function addPuff(x, y, kind) {
+      const z = topZ(x, y) + 0.05;
+      puffs.push({ x, y, z, t: 0, life: 0.75, kind: kind || 'dust' });
+    }
+
+    function burst(cells, kind) {
+      const step = Math.max(1, Math.floor(cells.length / 10));
+      for (let i = 0; i < cells.length; i += step) puffAt(cells[i], kind);
+    }
+
+    function puffAt(c, kind) {
+      const x = Array.isArray(c) ? c[0] : c.x;
+      const y = Array.isArray(c) ? c[1] : c.y;
+      addPuff(x, y, kind);
+    }
+
+    /* ---------- 地形绘制 ---------- */
+
+    function tileKind(x, y) {
+      const h = World.heightAt(world, x, y);
+      const t = World.typeAt(world, x, y);
+      if (h < 0) return 'waterDeep';
+      if (t === T.WATER) return 'water';
+      if (t === T.SAND) return 'sand';
+      if (t === T.ROAD) return 'road';
+      if (t === T.FIELD) return 'field';
+      if (t === T.STONE) return 'stone';
+      return 'grass';
+    }
+
+    function drawSea() {
+      const z = -0.05;
+      const p0 = project(0, 0, z);
+      const p1 = project(W, 0, z);
+      const p2 = project(W, H, z);
+      const p3 = project(0, H, z);
+      const c = project(cx, cy, z);
+      const g = ctx.createRadialGradient(c.x, c.y, cam.scale * 2.5, c.x, c.y, cam.scale * 15.5);
+      if (scene === 'night') {
+        g.addColorStop(0, 'rgba(92,132,150,0.98)');
+        g.addColorStop(0.7, 'rgba(84,124,142,0.96)');
+        g.addColorStop(1, 'rgba(84,124,142,0)');
+      } else if (scene === 'dusk') {
+        g.addColorStop(0, 'rgba(150,196,204,0.98)');
+        g.addColorStop(0.7, 'rgba(146,190,200,0.96)');
+        g.addColorStop(1, 'rgba(146,190,200,0)');
+      } else {
+        g.addColorStop(0, 'rgba(124,200,224,0.98)');
+        g.addColorStop(0.7, 'rgba(120,196,221,0.95)');
+        g.addColorStop(1, 'rgba(120,196,221,0)');
+      }
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(p0.x, p0.y);
+      ctx.lineTo(p1.x, p1.y);
+      ctx.lineTo(p2.x, p2.y);
+      ctx.lineTo(p3.x, p3.y);
+      ctx.closePath();
+      ctx.fillStyle = g;
+      ctx.fill();
+      ctx.clip();
+
+      // 水面上的手绘波纹
+      ctx.strokeStyle = scene === 'night' ? 'rgba(210,230,235,0.1)' : 'rgba(255,255,255,0.24)';
+      ctx.lineWidth = 1.4;
+      const step = Math.max(18, cam.scale * 0.9);
+      for (let y = -step; y < ch + step; y += step) {
+        ctx.beginPath();
+        for (let x = -20; x < cw + 20; x += 12) {
+          const yy = y + Math.sin(x * 0.03 + time * 0.8 + y) * 2.4;
+          if (x < 0) ctx.moveTo(x, yy);
+          else ctx.lineTo(x, yy);
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // 浅滩：贴着陆地的一圈海水更亮
+      for (let y = 0; y < H; y++) {
+        for (let x = 0; x < W; x++) {
+          if (World.heightAt(world, x, y) >= 0) continue;
+          let near = false;
+          for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+            if (World.heightAt(world, x + dx, y + dy) >= 0) near = true;
+          }
+          if (!near) continue;
+          const q = [
+            project(x, y, z), project(x + 1, y, z), project(x + 1, y + 1, z), project(x, y + 1, z),
+          ];
+          ctx.beginPath();
+          ctx.moveTo(q[0].x, q[0].y);
+          for (let i = 1; i < 4; i++) ctx.lineTo(q[i].x, q[i].y);
+          ctx.closePath();
+          ctx.fillStyle = scene === 'night' ? 'rgba(132,176,186,0.55)' : 'rgba(168,226,238,0.6)';
+          ctx.fill();
+        }
+      }
+    }
+
+    function drawTile(x, y) {
+      const z = topZ(x, y);
+      const t = World.typeAt(world, x, y);
+      const kind = tileKind(x, y);
+      if (kind === 'waterDeep') return;
+      const base = COLORS[kind];
+      const side = COLORS[kind + 'Side'] || COLORS.waterSide;
+      const jitter = 1 + (hash(x, y) - 0.5) * 0.07;
+
+      // 侧壁：邻格更低才画
+      const edges = [
+        { dx: 0, dy: 1, quad: [[x, y + 1], [x + 1, y + 1]], light: 0.78 },
+        { dx: 1, dy: 0, quad: [[x + 1, y], [x + 1, y + 1]], light: 0.88 },
+        { dx: 0, dy: -1, quad: [[x, y], [x + 1, y]], light: 0.92 },
+        { dx: -1, dy: 0, quad: [[x, y], [x, y + 1]], light: 0.84 },
+      ];
+      for (const e of edges) {
+        const nh = World.heightAt(world, x + e.dx, y + e.dy);
+        const nz = nh < 0 ? -0.04 : World.typeAt(world, x + e.dx, y + e.dy) === T.WATER ? nh - 0.14 : nh;
+        if (nz >= z - 0.02) continue;
+        const a = project(e.quad[0][0], e.quad[0][1], z);
+        const b = project(e.quad[1][0], e.quad[1][1], z);
+        const c = project(e.quad[1][0], e.quad[1][1], nz);
+        const d = project(e.quad[0][0], e.quad[0][1], nz);
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.lineTo(c.x, c.y);
+        ctx.lineTo(d.x, d.y);
+        ctx.closePath();
+        ctx.fillStyle = rgba(side, e.light * jitter);
+        ctx.fill();
+      }
+
+      // 顶面
+      const p0 = project(x, y, z);
+      const p1 = project(x + 1, y, z);
+      const p2 = project(x + 1, y + 1, z);
+      const p3 = project(x, y + 1, z);
+      const isWater = kind === 'water' || kind === 'waterDeep';
+      const ripple = isWater ? Math.sin((x * 1.7 + y * 2.3) * 0.7 + time * 1.4) * 0.05 : 0;
+      ctx.beginPath();
+      ctx.moveTo(p0.x, p0.y);
+      ctx.lineTo(p1.x, p1.y);
+      ctx.lineTo(p2.x, p2.y);
+      ctx.lineTo(p3.x, p3.y);
+      ctx.closePath();
+      ctx.fillStyle = rgba(base, (isWater ? 1 : jitter) + ripple);
+      ctx.fill();
+
+      // 顶面纹理
+      if (kind === 'grass') {
+        if (hash(x, y) > 0.62) {
+          const q = project(x + 0.28 + hash(y, x) * 0.4, y + 0.3, z);
+          ctx.fillStyle = 'rgba(96,150,74,0.26)';
+          ctx.fillRect(q.x - 1, q.y - 1, 2.4, 2.4);
+        }
+        if (hash(x + 7, y + 3) > 0.86) {
+          const q = project(x + 0.6, y + 0.62, z);
+          ctx.fillStyle = 'rgba(180,220,140,0.4)';
+          ctx.fillRect(q.x - 1, q.y - 2, 1.6, 3);
+        }
+      } else if (kind === 'sand') {
+        if (hash(x, y) > 0.78) {
+          const q = project(x + 0.5, y + 0.5, z);
+          ctx.fillStyle = 'rgba(190,158,100,0.22)';
+          ctx.fillRect(q.x - 1, q.y - 1, 2, 2);
+        }
+      } else if (kind === 'field') {
+        ctx.strokeStyle = 'rgba(110,130,50,0.32)';
+        ctx.lineWidth = 0.8;
+        for (let k = 1; k < 4; k++) {
+          const a = project(x + 0.2, y + k / 4, z);
+          const b = project(x + 0.8, y + k / 4, z);
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.stroke();
+        }
+      } else if (kind === 'road') {
+        ctx.strokeStyle = 'rgba(160,128,86,0.22)';
+        ctx.lineWidth = 0.8;
+        const a = project(x + 0.5, y + 0.08, z);
+        const b = project(x + 0.5, y + 0.92, z);
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.stroke();
+      } else if (kind === 'water' || kind === 'waterDeep') {
+        const wob = Math.sin(time * 1.8 + x * 0.9 + y * 0.6);
+        if (wob > 0.55) {
+          const a = project(x + 0.24, y + 0.52, z);
+          const b = project(x + 0.62, y + 0.52, z);
+          ctx.strokeStyle = 'rgba(255,255,255,0.42)';
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.stroke();
+        }
+      }
+
+      // 木栈道
+      if (World.at(world, x, y) >= 0 && world.pier[World.idx(x, y)]) {
+        const dz = 0.34;
+        const a = project(x + 0.06, y + 0.06, dz);
+        const b = project(x + 0.94, y + 0.06, dz);
+        const c = project(x + 0.94, y + 0.94, dz);
+        const d = project(x + 0.06, y + 0.94, dz);
+        ctx.fillStyle = '#B98A58';
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.lineTo(c.x, c.y);
+        ctx.lineTo(d.x, d.y);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(110,74,40,0.35)';
+        ctx.lineWidth = 1;
+        for (let k = 1; k < 3; k++) {
+          const s = project(x + 0.06, y + 0.06 + (k * 0.88) / 3, dz);
+          const e = project(x + 0.94, y + 0.06 + (k * 0.88) / 3, dz);
+          ctx.beginPath();
+          ctx.moveTo(s.x, s.y);
+          ctx.lineTo(e.x, e.y);
+          ctx.stroke();
+        }
+      }
+
+      // 网格
+      if (layers.grid) {
+        ctx.strokeStyle = 'rgba(70,60,40,0.13)';
+        ctx.lineWidth = 0.6;
+        ctx.beginPath();
+        ctx.moveTo(p0.x, p0.y);
+        ctx.lineTo(p1.x, p1.y);
+        ctx.lineTo(p2.x, p2.y);
+        ctx.lineTo(p3.x, p3.y);
+        ctx.closePath();
+        ctx.stroke();
+      }
+    }
+
+    /* ---------- 物件 ---------- */
+
+    function poly(points, fill, stroke) {
+      ctx.beginPath();
+      ctx.moveTo(points[0].x, points[0].y);
+      for (let i = 1; i < points.length; i++) ctx.lineTo(points[i].x, points[i].y);
+      ctx.closePath();
+      ctx.fillStyle = fill;
+      ctx.fill();
+      if (stroke) {
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+    }
+
+    function box(x, y, z, w, d, h, color, shade) {
+      const s = shade == null ? 1 : shade;
+      const x0 = x;
+      const x1 = x + w;
+      const y0 = y;
+      const y1 = y + d;
+      const z0 = z;
+      const z1 = z + h;
+      const top = [project(x0, y0, z1), project(x1, y0, z1), project(x1, y1, z1), project(x0, y1, z1)];
+      const south = [project(x0, y1, z1), project(x1, y1, z1), project(x1, y1, z0), project(x0, y1, z0)];
+      const east = [project(x1, y0, z1), project(x1, y1, z1), project(x1, y1, z0), project(x1, y0, z0)];
+      poly(south, rgba(color, 0.74 * s));
+      poly(east, rgba(color, 0.86 * s));
+      poly(top, rgba(color, 1 * s), 'rgba(60,50,30,0.13)');
+    }
+
+    function pyramid(x, y, z, w, d, h, color) {
+      const x0 = x;
+      const x1 = x + w;
+      const y0 = y;
+      const y1 = y + d;
+      const z0 = z;
+      const z1 = z + h;
+      const apex = project((x0 + x1) / 2, (y0 + y1) / 2, z1);
+      poly([project(x0, y0, z0), project(x1, y0, z0), apex], rgba(color, 1.02));
+      poly([project(x1, y0, z0), project(x1, y1, z0), apex], rgba(color, 0.78));
+      poly([project(x1, y1, z0), project(x0, y1, z0), apex], rgba(color, 0.7));
+      poly([project(x0, y1, z0), project(x0, y0, z0), apex], rgba(color, 0.9));
+    }
+
+    function shadow(x, y, z, r) {
+      const p = project(x, y, z);
+      ctx.save();
+      ctx.globalAlpha = scene === 'night' ? 0.14 : 0.2;
+      ctx.fillStyle = '#3d4a2a';
+      ctx.beginPath();
+      ctx.ellipse(p.x, p.y, r * cam.scale * 0.9, r * cam.scale * 0.45 * Math.sin(cam.pitch), 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawObject(o) {
+      const z = topZ(o.x, o.y);
+      const wob = Math.sin(time * 1.3 + o.x * 0.7) * 0.012;
+      if (o.type === 'pine' || o.type === 'tree') {
+        shadow(o.x + 0.5, o.y + 0.5, z, 0.36);
+        box(o.x + 0.43, o.y + 0.43, z, 0.14, 0.14, 0.34, [116, 82, 52]);
+        if (o.type === 'pine') {
+          box(o.x + 0.17, o.y + 0.17, z + 0.3 + wob, 0.66, 0.66, 0.4, [56, 126, 70]);
+          box(o.x + 0.28, o.y + 0.28, z + 0.66 + wob, 0.44, 0.44, 0.34, [72, 150, 82]);
+          box(o.x + 0.39, o.y + 0.39, z + 0.96 + wob, 0.22, 0.22, 0.26, [96, 176, 98]);
+        } else {
+          box(o.x + 0.14, o.y + 0.14, z + 0.34 + wob, 0.72, 0.72, 0.5, [100, 178, 90], 1);
+          box(o.x + 0.29, o.y + 0.24, z + 0.8 + wob, 0.42, 0.5, 0.26, [124, 199, 104]);
+        }
+      } else if (o.type === 'house') {
+        shadow(o.x + 1, o.y + 1, z, 0.62);
+        const c = o.rot % 2 === 1 ? [242, 226, 190] : [245, 235, 206];
+        box(o.x + 0.22, o.y + 0.22, z, 1.56, 1.3, 0.56, c);
+        box(o.x + 0.2, o.y + 0.2, z + 0.56, 1.6, 1.34, 0.06, [214, 196, 158]);
+        pyramid(o.x + 0.14, o.y + 0.14, z + 0.6, 1.72, 1.46, 0.62, o.rot % 2 === 1 ? [188, 108, 84] : [201, 123, 90]);
+        box(o.x + 0.78, o.y + 1.42, z + 0.02, 0.4, 0.12, 0.4, [124, 92, 58]);
+        box(o.x + 1.34, o.y + 0.7, z + 0.2, 0.12, 0.34, 0.26, [122, 160, 172]);
+        box(o.x + 0.36, o.y + 0.7, z + 0.2, 0.12, 0.34, 0.26, [122, 160, 172]);
+      } else if (o.type === 'lamp') {
+        shadow(o.x + 0.5, o.y + 0.5, z, 0.16);
+        box(o.x + 0.45, o.y + 0.45, z, 0.1, 0.1, 0.92, [92, 78, 58]);
+        const p = project(o.x + 0.5, o.y + 0.5, z + 0.98);
+        if (scene === 'night' || scene === 'dusk') {
+          const g = ctx.createRadialGradient(p.x, p.y, 1, p.x, p.y, cam.scale * 0.9);
+          g.addColorStop(0, 'rgba(255,214,126,0.55)');
+          g.addColorStop(1, 'rgba(255,214,126,0)');
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, cam.scale * 0.9, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        box(o.x + 0.4, o.y + 0.4, z + 0.92, 0.2, 0.2, 0.16, [255, 216, 130]);
+      } else if (o.type === 'windmill') {
+        shadow(o.x + 0.75, o.y + 0.75, z, 0.55);
+        box(o.x + 0.32, o.y + 0.32, z, 0.9, 0.9, 1.2, [240, 226, 195]);
+        pyramid(o.x + 0.26, o.y + 0.26, z + 1.2, 1.02, 1.02, 0.44, [178, 112, 88]);
+        const hub = project(o.x + 0.78, o.y + 0.78, z + 1.42);
+        const r = cam.scale * 0.62;
+        const a0 = time * 1.6;
+        ctx.save();
+        ctx.translate(hub.x, hub.y);
+        for (let i = 0; i < 4; i++) {
+          const a = a0 + (i * Math.PI) / 2;
+          ctx.save();
+          ctx.rotate(a);
+          ctx.fillStyle = 'rgba(252,246,222,0.95)';
+          ctx.strokeStyle = 'rgba(120,96,60,0.5)';
+          ctx.lineWidth = 0.8;
+          ctx.beginPath();
+          ctx.rect(2, -r * 0.06, r, r * 0.13);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        }
+        ctx.beginPath();
+        ctx.arc(0, 0, cam.scale * 0.06, 0, Math.PI * 2);
+        ctx.fillStyle = '#7a6340';
+        ctx.fill();
+        ctx.restore();
+      } else if (o.type === 'flower') {
+        const c = ['#E58FA6', '#F3C969', '#E8E2F0'][Math.floor(hash(o.x, o.y) * 3)];
+        const p = project(o.x + 0.5, o.y + 0.5, z + 0.06);
+        ctx.fillStyle = c;
+        for (let i = 0; i < 3; i++) {
+          const dx = (hash(o.x + i, o.y) - 0.5) * cam.scale * 0.38;
+          const dy = (hash(o.x, o.y + i) - 0.5) * cam.scale * 0.2;
+          ctx.beginPath();
+          ctx.arc(p.x + dx, p.y + dy, Math.max(1.2, cam.scale * 0.055), 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else if (o.type === 'rock') {
+        box(o.x + 0.3, o.y + 0.4, z, 0.4, 0.3, 0.22, [170, 164, 148]);
+      }
+    }
+
+    /* ---------- 计划标注 ---------- */
+
+    function drawZones() {
+      if (!layers.zones || !zones.length) return;
+      const boxes = [];
+      for (const zn of zones) {
+        const z = topZ(zn.x, zn.y) + 0.04;
+        const pts = [
+          project(zn.x, zn.y, z),
+          project(zn.x + zn.w, zn.y, z),
+          project(zn.x + zn.w, zn.y + zn.h, z),
+          project(zn.x, zn.y + zn.h, z),
+        ];
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(pts[0].x, pts[0].y);
+        for (let i = 1; i < 4; i++) ctx.lineTo(pts[i].x, pts[i].y);
+        ctx.closePath();
+        ctx.fillStyle = hexA(zn.color, 0.2);
+        ctx.fill();
+        ctx.setLineDash([5, 4]);
+        ctx.lineWidth = 1.4;
+        ctx.strokeStyle = hexA(zn.color, 0.85);
+        ctx.stroke();
+        ctx.restore();
+
+        if (layers.labels) {
+          const c = project(zn.x + zn.w / 2, zn.y + zn.h / 2, z);
+          ctx.save();
+          ctx.font = '600 11px ' + getComputedStyle(document.body).fontFamily;
+          const label = zn.label;
+          const tw = ctx.measureText(label).width + 14;
+          let bx = c.x - tw / 2;
+          let by = c.y - 24;
+          for (const b of boxes) {
+            if (Math.abs(b.cx - c.x) < (b.tw + tw) / 2 + 6 && Math.abs(b.by - by) < 20) by = b.by - 21;
+          }
+          boxes.push({ cx: c.x, by, tw });
+          ctx.fillStyle = 'rgba(255,253,242,0.94)';
+          roundRect(bx, by, tw, 19, 9);
+          ctx.fill();
+          ctx.strokeStyle = hexA(zn.color, 0.7);
+          ctx.lineWidth = 1;
+          roundRect(bx, by, tw, 19, 9);
+          ctx.stroke();
+          ctx.fillStyle = '#463c2b';
+          ctx.fillText(label, bx + 7, by + 13);
+          ctx.restore();
+        }
+      }
+    }
+
+    function hexA(hex, a) {
+      const n = parseInt(hex.slice(1), 16);
+      return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
+    }
+
+    function roundRect(x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    /* ---------- 交互辅助 ---------- */
+
+    function hitTest(px, py) {
+      let best = null;
+      const order = cellOrder();
+      for (let i = order.length - 1; i >= 0; i--) {
+        const c = order[i];
+        const z = topZ(c.x, c.y);
+        const pts = [
+          project(c.x, c.y, z),
+          project(c.x + 1, c.y, z),
+          project(c.x + 1, c.y + 1, z),
+          project(c.x, c.y + 1, z),
+        ];
+        if (pointInPoly(px, py, pts)) {
+          if (!best || World.heightAt(world, c.x, c.y) > World.heightAt(world, best.x, best.y)) best = c;
+        }
+      }
+      return best;
+    }
+
+    function pointInPoly(px, py, pts) {
+      let inside = false;
+      for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+        const xi = pts[i].x;
+        const yi = pts[i].y;
+        const xj = pts[j].x;
+        const yj = pts[j].y;
+        if (yi > py !== yj > py && px < ((xj - xi) * (py - yi)) / (yj - yi) + xi) inside = !inside;
+      }
+      return inside;
+    }
+
+    let orderCache = null;
+    let orderVersion = -1;
+    let orderCam = '';
+
+    function cellOrder() {
+      const key = [cam.yaw, world.version].join('|');
+      if (orderCache && orderCam === key) return orderCache;
+      const arr = [];
+      for (let y = 0; y < H; y++) {
+        for (let x = 0; x < W; x++) {
+          const ry = (x - cx) * Math.sin(cam.yaw) + (y - cy) * Math.cos(cam.yaw);
+          arr.push({ x, y, d: ry + (World.heightAt(world, x, y) || 0) * 0.45 });
+        }
+      }
+      arr.sort((a, b) => a.d - b.d);
+      orderCache = arr;
+      orderCam = key;
+      orderVersion = world.version;
+      return arr;
+    }
+
+    /* ---------- 主绘制 ---------- */
+
+    function frame(ts) {
+      const dt = Math.min(0.05, (ts - lastFrame) / 1000 || 0.016);
+      lastFrame = ts;
+      time += dt;
+
+      let moving = false;
+      for (const k of ['yaw', 'pitch', 'scale', 'ox', 'oy']) {
+        const d = goal[k] - cam[k];
+        if (Math.abs(d) > 0.0005) {
+          cam[k] += d * Math.min(1, dt * 9);
+          moving = true;
+        } else cam[k] = goal[k];
+      }
+
+      if (puffs.length) {
+        for (const p of puffs) p.t += dt;
+        puffs = puffs.filter((p) => p.t < p.life);
+        needs = true;
+      }
+
+      if (moving || needs || hasLiveAnim()) {
+        draw();
+        needs = false;
+      }
+      requestAnimationFrame(frame);
+    }
+
+    function hasLiveAnim() {
+      return scene !== null && (world && world.objects.some((o) => o.type === 'windmill')) || puffs.length > 0;
+    }
+
+    function draw() {
+      if (!world) return;
+      // 天空
+      const sky = ctx.createLinearGradient(0, 0, 0, ch);
+      if (scene === 'dusk') {
+        sky.addColorStop(0, '#F6E3C0');
+        sky.addColorStop(0.55, '#EADFC4');
+        sky.addColorStop(1, '#BFD4D8');
+      } else if (scene === 'night') {
+        sky.addColorStop(0, '#3C4756');
+        sky.addColorStop(0.6, '#55636C');
+        sky.addColorStop(1, '#7C8B84');
+      } else {
+        sky.addColorStop(0, '#F8F4D8');
+        sky.addColorStop(0.5, '#F1EFD9');
+        sky.addColorStop(1, '#D9EBEA');
+      }
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, cw, ch);
+
+      // 背景网格
+      ctx.save();
+      ctx.strokeStyle = scene === 'night' ? 'rgba(255,255,255,0.05)' : 'rgba(120,110,80,0.07)';
+      ctx.lineWidth = 1;
+      const gs = 48;
+      const off = (time * 2) % gs;
+      for (let x = -gs + off; x < cw; x += gs) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, ch);
+        ctx.stroke();
+      }
+      for (let y = -gs + off; y < ch; y += gs) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(cw, y);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      drawSea();
+
+      // 岛影
+      const c = project(cx, cy, 0);
+      ctx.save();
+      ctx.globalAlpha = scene === 'night' ? 0.16 : 0.18;
+      ctx.fillStyle = '#5B6B4A';
+      ctx.beginPath();
+      ctx.ellipse(c.x, c.y + cam.scale * 1.4, cam.scale * 11, cam.scale * 5.4, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      const order = cellOrder();
+      for (const cell of order) drawTile(cell.x, cell.y);
+
+      if (layers.objects) {
+        for (const cell of order) {
+          const objs = world.objects.filter((o) => !o.dead && o.x === cell.x && o.y === cell.y);
+          if (objs.length) objs.forEach(drawObject);
+        }
+      }
+
+      drawZones();
+      drawPuffs();
+
+      if (hover) {
+        const z = topZ(hover.x, hover.y) + 0.02;
+        const pts = [
+          project(hover.x, hover.y, z),
+          project(hover.x + 1, hover.y, z),
+          project(hover.x + 1, hover.y + 1, z),
+          project(hover.x, hover.y + 1, z),
+        ];
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(pts[0].x, pts[0].y);
+        for (let i = 1; i < 4; i++) ctx.lineTo(pts[i].x, pts[i].y);
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(255,255,255,0.18)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.92)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      if (scene === 'night') {
+        ctx.save();
+        ctx.globalCompositeOperation = 'multiply';
+        ctx.fillStyle = 'rgba(120,140,165,0.45)';
+        ctx.fillRect(0, 0, cw, ch);
+        ctx.restore();
+      } else if (scene === 'dusk') {
+        ctx.save();
+        ctx.fillStyle = 'rgba(255,176,96,0.12)';
+        ctx.fillRect(0, 0, cw, ch);
+        ctx.restore();
+      }
+
+      // 四周留白，让海水像褪进纸里
+      const vg = ctx.createRadialGradient(cw / 2, ch / 2, Math.min(cw, ch) * 0.44, cw / 2, ch / 2, Math.max(cw, ch) * 0.82);
+      vg.addColorStop(0, 'rgba(251,247,221,0)');
+      vg.addColorStop(1, scene === 'night' ? 'rgba(30,38,48,0.45)' : 'rgba(251,247,221,0.72)');
+      ctx.fillStyle = vg;
+      ctx.fillRect(0, 0, cw, ch);
+    }
+
+    function drawPuffs() {
+      for (const p of puffs) {
+        const k = p.t / p.life;
+        const pos = project(p.x + 0.5, p.y + 0.5, p.z + k * 0.5);
+        ctx.save();
+        ctx.globalAlpha = (1 - k) * 0.5;
+        ctx.fillStyle = p.kind === 'water' ? '#BFE6F2' : p.kind === 'green' ? '#DDEBB4' : '#FFF6D8';
+        ctx.beginPath();
+        ctx.arc(pos.x, pos.y, cam.scale * (0.12 + k * 0.4), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    function snapshotThumb(w, h) {
+      const off = document.createElement('canvas');
+      off.width = w;
+      off.height = h;
+      const octx = off.getContext('2d');
+      const prevCam = { ...cam };
+      const prevGoal = { ...goal };
+      const prevLabels = layers.labels;
+      const prevZones = layers.zones;
+      layers.labels = false;
+      layers.zones = false;
+      fit(1.12);
+      cam.scale = goal.scale;
+      cam.ox = goal.ox;
+      cam.oy = goal.oy;
+      draw();
+      const bg = octx.createLinearGradient(0, 0, 0, h);
+      bg.addColorStop(0, '#F3EFD3');
+      bg.addColorStop(1, '#CFE8E4');
+      octx.fillStyle = bg;
+      octx.fillRect(0, 0, w, h);
+      const ar = w / h;
+      let sw = canvas.width;
+      let sh = sw / ar;
+      if (sh > canvas.height) { sh = canvas.height; sw = sh * ar; }
+      const sx = (canvas.width - sw) / 2;
+      const sy = (canvas.height - sh) * 0.46;
+      octx.drawImage(canvas, sx, sy, sw, sh, 0, 0, w, h);
+      layers.labels = prevLabels;
+      layers.zones = prevZones;
+      Object.assign(cam, prevCam);
+      Object.assign(goal, prevGoal);
+      draw();
+      return off.toDataURL('image/png');
+    }
+
+    function resizeTo(w, h) {
+      resize();
+      fit(0.84);
+      goal.ox = cw / 2 + (goal.ox - cw / 2);
+      draw();
+    }
+
+    function zoomAt(factor, px, py) {
+      const before = { x: (px - cam.ox) / cam.scale, y: (py - cam.oy) / cam.scale };
+      goal.scale = Math.max(10, Math.min(70, goal.scale * factor));
+      const after = { x: (px - cam.ox) / goal.scale, y: (py - cam.oy) / goal.scale };
+      goal.ox += (before.x - after.x) * goal.scale;
+      goal.oy += (before.y - after.y) * goal.scale;
+    }
+
+    function setView(mode) {
+      if (mode === '3d') {
+        goal.pitch = 0.62;
+        goal.yaw = -0.62;
+        goal.scale = Math.min(34, Math.max(18, cam.scale * 1.02));
+      } else {
+        goal.pitch = 1.06;
+        goal.yaw = 0;
+        goal.scale = Math.min(40, Math.max(16, cam.scale * 0.98));
+      }
+      goal.ox = cw / 2;
+      goal.oy = ch / 2 + cam.scale * 1.2;
+    }
+
+    function spin(delta) {
+      goal.yaw += delta;
+    }
+
+    function tick(dt) {
+      time += dt;
+      needs = true;
+    }
+
+    function attach(nativeCanvas, onFrame) {
+      canvas = nativeCanvas;
+      const loop = (ts) => {
+        const dt = Math.min(0.05, (ts - lastFrame) / 1000 || 0.016);
+        lastFrame = ts;
+        time += dt;
+        let moving = false;
+        for (const k of ['yaw', 'pitch', 'scale', 'ox', 'oy']) {
+          const d = goal[k] - cam[k];
+          if (Math.abs(d) > 0.0004) {
+            cam[k] += d * Math.min(1, dt * 9);
+            moving = true;
+          } else cam[k] = goal[k];
+        }
+        if (puffs.length) {
+          for (const p of puffs) p.t += dt;
+          puffs = puffs.filter((p) => p.t < p.life);
+          needs = true;
+        }
+        if (moving) needs = true;
+        if (needs) {
+          draw();
+          needs = false;
+        }
+        requestAnimationFrame(loop);
+      };
+      requestAnimationFrame(loop);
+    }
+
+    return {
+      canvas: () => canvas,
+      attach,
+      resize,
+      fit,
+      draw,
+      setWorld: (w0) => { world = w0; orderCache = null; },
+      setScene,
+      setLayers,
+      setZones,
+      addPuff,
+      burst,
+      hitTest,
+      zoomAt,
+      setView,
+      spin,
+      snapshotThumb,
+      project,
+      goal,
+      cam,
+      invalidate: () => { needs = true; },
+      setHover: (h) => { hover = h; needs = true; },
+      setGhost: (g) => { ghost = g; },
+      getScene: () => scene,
+    };
+  }
+
+  window.Renderer = Renderer;
+  window.OBJECT_LABEL = OBJECT_LABEL;
+})();
+</script>
+<script>/* 谷地工坊 Agent 复刻 —— 本地规划器
+   读地图、拟计划、拆阶段；不联网也能跑完整流程。 */
+(function () {
+  const W = World.W;
+  const H = World.H;
+  const T = World.T;
+
+  const ZONE = {
+    house: { label: '住宅区', color: '#C97B5A' },
+    dock: { label: '木栈道', color: '#5A9BC4' },
+    grove: { label: '松林', color: '#6BA05A' },
+    field: { label: '农田', color: '#A8B84E' },
+    water: { label: '水系', color: '#66B6D6' },
+    path: { label: '小径', color: '#C2A05E' },
+    plaza: { label: '广场', color: '#B99A6A' },
+    clear: { label: '清空范围', color: '#B0745C' },
+  };
+
+  const CN = { 一: 1, 二: 2, 两: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9, 十: 10, 几: 3, 半: 1 };
+
+  function numOf(text, fallback) {
+    const m = text.match(/(\d+)/);
+    if (m) return Math.max(1, Math.min(12, parseInt(m[1], 10)));
+    const c = text.match(/([一二两三四五六七八九十几])\s*(个|座|间|栋|棵|片|排|条|盏|块)/);
+    if (c) return CN[c[1]] || fallback;
+    return fallback;
+  }
+
+  function has(text, words) {
+    return words.some((w) => text.includes(w));
+  }
+
+  /* ---------- 选址 ---------- */
+
+  function spotList(w, minGap) {
+    const spots = [];
+    const used = [];
+    for (let y = 1; y < H - 2; y++) {
+      for (let x = 1; x < W - 2; x++) {
+        let ok = true;
+        for (let dy = 0; dy < 2 && ok; dy++) {
+          for (let dx = 0; dx < 2 && ok; dx++) {
+            const i = World.at(w, x + dx, y + dy);
+            if (i < 0) ok = false;
+            else if (w.height[i] < 0 || w.type[i] === T.WATER) ok = false;
+            else if (World.objectAt(w, x + dx, y + dy)) ok = false;
+          }
+        }
+        if (!ok) continue;
+        const z0 = w.height[World.idx(x, y)];
+        if (z0 !== w.height[World.idx(x + 1, y)] || z0 !== w.height[World.idx(x, y + 1)] || z0 !== w.height[World.idx(x + 1, y + 1)]) continue;
+        if (used.some((u) => Math.abs(u.x - x) < minGap && Math.abs(u.y - y) < minGap)) continue;
+        used.push({ x, y });
+        spots.push({ x, y, z: w.height[World.idx(x, y)] });
+      }
+    }
+    return spots;
+  }
+
+  function pickShoreRun(w, count) {
+    // 伸进水里的那几格：海面紧挨着陆地，适合铺木栈道
+    const cells = [];
+    for (let y = 1; y < H - 1; y++) {
+      for (let x = 1; x < W - 1; x++) {
+        if (World.heightAt(w, x, y) >= 0) continue;
+        let near = false;
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          if (World.heightAt(w, x + dx, y + dy) >= 0) near = true;
+        }
+        if (near && y > 18) cells.push([x, y]);
+      }
+    }
+    cells.sort((a, b) => b[1] - a[1] || b[0] - a[0]);
+    const chosen = [];
+    for (const c of cells) {
+      if (chosen.every((o) => Math.abs(o[0] - c[0]) + Math.abs(o[1] - c[1]) <= 2)) chosen.push(c);
+      if (chosen.length >= count) break;
+    }
+    return chosen.slice(0, count);
+  }
+
+  function freeCell(w, x, y) {
+    const i = World.at(w, x, y);
+    if (i < 0 || w.height[i] < 0 || w.type[i] === T.WATER) return false;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (World.objectAt(w, x + dx, y + dy)) return false;
+    return true;
+  }
+
+  function pickGrass(w, count, near) {
+    const cells = [];
+    for (let y = 1; y < H - 1; y++) {
+      for (let x = 1; x < W - 1; x++) {
+        const i = World.idx(x, y);
+        if (w.height[i] < 0 || w.type[i] !== T.GRASS) continue;
+        if (World.objectAt(w, x, y)) continue;
+        if (w.height[i] !== (near ? near.z : w.height[i])) continue;
+        let score = Math.random();
+        if (near) score = -(Math.abs(x - near.x) + Math.abs(y - near.y)) + Math.random() * 2;
+        cells.push({ x, y, score });
+      }
+    }
+    cells.sort((a, b) => b.score - a.score);
+    return cells.slice(0, count).map((c) => [c.x, c.y]);
+  }
+
+  function zoneOf(cells, tag) {
+    if (!cells.length) return null;
+    const xs = cells.map((c) => (Array.isArray(c) ? c[0] : c.x));
+    const ys = cells.map((c) => (Array.isArray(c) ? c[1] : c.y));
+    const x = Math.max(0, Math.min(...xs) - 1);
+    const y = Math.max(0, Math.min(...ys) - 1);
+    const x2 = Math.min(W, Math.max(...xs) + 2);
+    const y2 = Math.min(H, Math.max(...ys) + 2);
+    return { x, y, w: x2 - x, h: y2 - y, label: tag.label, color: tag.color };
+  }
+
+  function cluster(cells, radius) {
+    if (!cells.length) return cells;
+    const seed = cells[0];
+    const sx = Array.isArray(seed) ? seed[0] : seed.x;
+    const sy = Array.isArray(seed) ? seed[1] : seed.y;
+    const out = cells.filter((c) => {
+      const x = Array.isArray(c) ? c[0] : c.x;
+      const y = Array.isArray(c) ? c[1] : c.y;
+      return Math.abs(x - sx) + Math.abs(y - sy) <= radius;
+    });
+    return out.length >= 2 ? out : cells.slice(0, 2);
+  }
+
+  function readLine(w) {
+    const s = World.stats(w);
+    const shore = World.shoreCells(w).length;
+    const spots = spotList(w, 3).length;
+    return `先看了一遍地图：陆地 ${s.land} 格、可用岸线 ${shore} 格，村里还有 ${spots} 处 2×2 空地。`;
+  }
+
+  /* ---------- 计划模板 ---------- */
+
+  function shoreVillage(w, order, variant) {
+    const houses = Math.min(8, Math.max(3, numOf(order, 5)));
+    const shore = pickShoreRun(w, 5);
+    const anchor = shore[0] || [24, 24];
+    const dist = (s) => Math.abs(s.x - anchor[0]) + Math.abs(s.y - anchor[1]);
+    let spots = spotList(w, 2)
+      .filter((s) => s.y > 14 && dist(s) <= 11)
+      .sort((a, b) => dist(a) - dist(b));
+    if (spots.length < 3) spots = spotList(w, 2).filter((s) => s.y > 14).sort((a, b) => dist(a) - dist(b));
+    if (!spots.length) spots = spotList(w, 2);
+    const houseCells = spots.slice(0, houses).map((s) => [s.x, s.y]);
+    const treeNear = houseCells[0] ? { x: houseCells[0][0], y: houseCells[0][1], z: 0 } : null;
+    const trees = pickGrass(w, 8, treeNear);
+    const lampCells = [];
+    for (const [hx, hy] of houseCells) {
+      if (lampCells.length >= 3) break;
+      for (const [dx, dy] of [[1, 0], [0, 1], [-1, 0], [0, -1], [2, 0], [0, 2]]) {
+        const x = hx + dx, y = hy + dy;
+        if (freeCell(w, x, y) && lampCells.every((c) => c[0] !== x || c[1] !== y)) { lampCells.push([x, y]); break; }
+      }
+    }
+    const zones = [
+      zoneOf(houseCells, ZONE.house),
+      zoneOf(shore, ZONE.dock),
+      zoneOf(trees, ZONE.grove),
+    ].filter(Boolean);
+    return {
+      title: has(order, ['海']) ? '在海湾边建一座渔村' : '在岸线旁建一座渔村',
+      summary: `木栈道落 ${shore.length} 格，房屋 ${houseCells.length} 间，屋后补一片松林。`,
+      read: readLine(w),
+      zones,
+      stages: [
+        { label: '查看海岸线', kind: 'read', detail: `沿海 ${World.shoreCells(w).length} 格可以落脚`, ops: [] },
+        {
+          label: '铺设木栈道', kind: 'road', detail: `${shore.length} 格栈道伸到水边`,
+          ops: [{ t: 'road', cells: shore, pier: true }],
+        },
+        {
+          label: '盖起房屋', kind: 'build', checkpoint: true, detail: `${houseCells.length} 间，沿栈道排开`,
+          ops: [{ t: 'objects', kind: 'house', cells: houseCells }],
+          children: [{ label: '放置房屋', kind: 'house', count: houseCells.length }],
+        },
+        {
+          label: '栽种松树', kind: 'plant', detail: `${trees.length} 棵，挡住海风`,
+          ops: [{ t: 'objects', kind: 'pine', cells: trees }],
+        },
+        {
+          label: '沿栈道点灯', kind: 'decor', detail: `${lampCells.length} 盏灯`,
+          ops: [{ t: 'objects', kind: 'lamp', cells: lampCells }],
+        },
+      ],
+    };
+  }
+
+  function hillVillage(w, order, variant) {
+    const peak = World.hillPeak(w);
+    const ridge = [];
+    for (let y = peak.y - 2; y <= peak.y + 3; y++) {
+      for (let x = peak.x - 3; x <= peak.x + 3; x++) {
+        if (!World.inside(x, y)) continue;
+        const i = World.idx(x, y);
+        if (w.height[i] < 0 || w.type[i] === T.WATER) continue;
+        if (w.height[i] >= 3) continue;
+        ridge.push([x, y]);
+      }
+    }
+    const stream = [];
+    const pond = World.findPond ? World.findPond(w) : { x: 11, y: 25 };
+    let sx = pond.x;
+    let sy = pond.y + 1;
+    for (let step = 0; step < 18; step++) {
+      if (!World.inside(sx, sy)) break;
+      const i = World.idx(sx, sy);
+      if (w.height[i] < 0) break;
+      if (w.height[i] > 1) break;
+      if (w.type[i] !== T.WATER) stream.push([sx, sy]);
+      sy += 1;
+    }
+    const bankCells = [];
+    const terrace = ridge.filter(([x, y]) => Math.abs(x - peak.x) < 2 && Math.abs(y - peak.y) < 2);
+    const spots = spotList(w, 2)
+      .filter((s) => s.x > 5 && s.x < W - 6 && s.y > 4 && s.y < H - 5)
+      .filter((s) => s.y > peak.y + 1 && s.y < peak.y + 9 && Math.abs(s.x - peak.x) < 7)
+      .sort((a, b) => Math.abs(a.x - peak.x) + Math.abs(a.y - peak.y) - (Math.abs(b.x - peak.x) + Math.abs(b.y - peak.y)))
+      .slice(0, 4);
+    const houseCells = cluster((spots.length >= 3 ? spots : spotList(w, 2).filter((s) => s.x > 5 && s.x < W - 6 && s.y > 6 && s.y < H - 6).slice(-4)).map((s) => [s.x, s.y]), 8);
+    const trees = pickGrass(w, 10, { x: peak.x, y: peak.y + 4, z: 0 });
+    const zones = [
+      zoneOf(ridge, { label: '山脊台地', color: '#9C8A5E' }),
+      zoneOf(stream, ZONE.water),
+      zoneOf(houseCells, ZONE.house),
+      zoneOf(trees, ZONE.grove),
+    ].filter(Boolean);
+    return {
+      title: stream.length ? '建一座带溪流的山坡村落' : '建一座山坡村落',
+      summary: stream.length ? '塑山脊、引溪入湾，沿台地安置房屋，最后铺巷种树。' : '塑山脊、沿台地安置房屋，最后铺巷种树。',
+      read: readLine(w) + ` 主峰在(${peak.x}, ${peak.y})，高 ${peak.z} 层。`,
+      zones,
+      stages: [
+        { label: '塑出山脊', kind: 'terrain', checkpoint: true, detail: `垫高 ${terraced(ridge).length} 格台地`, ops: [{ t: 'raise', cells: terraced(ridge) }] },
+        ...(bankCells.length ? [{ label: '削出溪岸', kind: 'terrain', detail: `${bankCells.length} 格坡脚削成河岸`, ops: [{ t: 'lower', cells: bankCells }, { t: 'lower', cells: bankCells }] }] : []),
+        ...(stream.length ? [{ label: '引溪入湾', kind: 'water', detail: `${stream.length} 格水道，从水塘通向海边`, ops: [{ t: 'water', cells: stream }] }] : []),
+        {
+          label: '沿台地安置房屋', kind: 'build', checkpoint: true, detail: `${houseCells.length} 间，门口朝南`,
+          ops: [{ t: 'objects', kind: 'house', cells: houseCells }],
+          children: [{ label: '放置房屋', kind: 'house', count: houseCells.length }],
+        },
+        { label: '铺巷种树', kind: 'plant', detail: `${trees.length} 棵树沿巷道`, ops: [{ t: 'objects', kind: 'pine', cells: trees }] },
+      ],
+    };
+  }
+
+  function terraced(cells) {
+    return cells.slice(0, 14);
+  }
+
+  function fieldPlan(w, order) {
+    let areas = World.flatAreas(w, 6, 4);
+    if (!areas.length) areas = [{ x: 6, y: 28, w: 6, h: 4, z: 0 }];
+    if (areas.length > 1) {
+      const wantE = has(order, ['东', '右']);
+      const wantS = has(order, ['南', '下']);
+      const wantN = has(order, ['北', '上']);
+      const wantW = has(order, ['西', '左']);
+      const score = (a) => (wantE ? a.x : 0) - (wantW ? a.x : 0) + (wantS ? a.y : 0) - (wantN ? a.y : 0);
+      areas = areas.slice().sort((a, b) => score(b) - score(a));
+    }
+    const area = areas[0];
+    const cells = [];
+    for (let y = area.y; y < area.y + area.h; y++) {
+      for (let x = area.x; x < area.x + area.w; x++) cells.push([x, y]);
+    }
+    const rows = cells.filter(([x, y]) => (x + y) % 2 === 0);
+    const trees = pickGrass(w, 6, { x: area.x, y: area.y, z: 0 });
+    const high = cells.filter(([x, y]) => (w.height[World.idx(x, y)] || 0) > 0);
+    const low = cells.filter(([x, y]) => (w.height[World.idx(x, y)] || 0) < 0);
+    const flatten = [];
+    if (high.length) flatten.push({ t: 'lower', cells: high });
+    if (low.length) flatten.push({ t: 'raise', cells: low });
+    return {
+      title: '把这块空地改成梯田',
+      summary: `${cells.length} 格田地，围边补 6 棵树。`,
+      read: readLine(w),
+      zones: [zoneOf(cells, ZONE.field), zoneOf(trees, ZONE.grove)].filter(Boolean),
+      stages: [
+        { label: '平整土地', kind: 'terrain', checkpoint: true, detail: flatten.length ? `${high.length + low.length} 格要垫平` : '这块地本来就是平的', ops: flatten },
+        { label: '开垦农田', kind: 'field', detail: `${rows.length} 格田垄`, ops: [{ t: 'field', cells: rows }] },
+        { label: '围边种树', kind: 'plant', detail: '6 棵', ops: [{ t: 'objects', kind: 'pine', cells: trees }] },
+      ],
+    };
+  }
+
+  function streamPlan(w) {
+    const peak = World.hillPeak(w);
+    const path = [];
+    let sx = peak.x;
+    let sy = peak.y + 1;
+    for (let i = 0; i < 18; i++) {
+      if (!World.inside(sx, sy)) break;
+      const idx = World.idx(sx, sy);
+      if (w.height[idx] < 0 || w.type[idx] === T.WATER) break;
+      path.push([sx, sy]);
+      if (i % 3 === 0) sx += 1;
+      sy += 1;
+    }
+    return {
+      title: '从山上引一条溪流下来',
+      summary: `${path.length} 格水道，顺着山势落到山脚。`,
+      read: readLine(w),
+      zones: [zoneOf(path, ZONE.water)].filter(Boolean),
+      stages: [
+        { label: '找一条下山的线', kind: 'read', detail: `从主峰 (${peak.x}, ${peak.y}) 往下`, ops: [] },
+        { label: '开出水道', kind: 'water', checkpoint: true, detail: `${path.length} 格`, ops: [{ t: 'water', cells: path }] },
+        { label: '岸边点几丛花', kind: 'decor', detail: '4 丛', ops: [{ t: 'objects', kind: 'flower', cells: path.slice(0, 4).map(([x, y]) => [x + 1, y]) }] },
+      ],
+    };
+  }
+
+  function treePlan(w, order) {
+    const n = Math.min(14, Math.max(4, numOf(order, 8)));
+    const cells = pickGrass(w, n, { x: 18, y: 18, z: 0 });
+    return {
+      title: `在空地种 ${n} 棵树`,
+      summary: '一排松树，留出走路的位置。',
+      read: readLine(w),
+      zones: [zoneOf(cells, ZONE.grove)].filter(Boolean),
+      stages: [{ label: '种下树苗', kind: 'plant', detail: `${cells.length} 棵`, ops: [{ t: 'objects', kind: 'pine', cells }] }],
+    };
+  }
+
+  function roadPlan(w) {
+    const path = [];
+    for (let x = 21; x <= 33; x++) path.push([x, 24]);
+    for (let y = 24; y <= 28; y++) path.push([33, y]);
+    return {
+      title: '修一条从广场到海边的小路',
+      summary: `${path.length} 格路面，接到东侧岸边。`,
+      read: readLine(w),
+      zones: [zoneOf(path, ZONE.path)].filter(Boolean),
+      stages: [{ label: '铺出路面', kind: 'road', detail: `${path.length} 格`, ops: [{ t: 'road', cells: path }] }],
+    };
+  }
+
+  function housePlan(w, order) {
+    const n = Math.min(6, Math.max(2, numOf(order, 3)));
+    const cells = spotList(w, 3).slice(0, n).map((s) => [s.x, s.y]);
+    const trees = pickGrass(w, 4, { x: cells[0] ? cells[0][0] : 18, y: cells[0] ? cells[0][1] : 18, z: 0 });
+    return {
+      title: `盖 ${n} 间小屋`,
+      summary: '挑平一点的地，门口留出院子的位置。',
+      read: readLine(w),
+      zones: [zoneOf(cells, ZONE.house)].filter(Boolean),
+      stages: [
+        { label: '找平地', kind: 'read', detail: `${cells.length} 处`, ops: [] },
+        { label: '立起房屋', kind: 'build', checkpoint: true, detail: `${cells.length} 间`, ops: [{ t: 'objects', kind: 'house', cells }] },
+        { label: '院子种树', kind: 'plant', detail: `${trees.length} 棵`, ops: [{ t: 'objects', kind: 'pine', cells: trees }] },
+      ],
+    };
+  }
+
+  function clearPlan(w, order) {
+    const region = has(order, ['东南']) ? { x: 26, y: 27, w: 5, h: 4 } : { x: 3, y: 3, w: 5, h: 4 };
+    const cells = [];
+    for (let y = region.y; y < region.y + region.h; y++) {
+      for (let x = region.x; x < region.x + region.w; x++) if (World.inside(x, y)) cells.push([x, y]);
+    }
+    return {
+      title: `清空${has(order, ['东南']) ? '东南角' : '这块地'}`,
+      summary: `${cells.length} 格的物件与高差一起收回。`,
+      read: readLine(w),
+      zones: [zoneOf(cells, ZONE.clear)].filter(Boolean),
+      stages: [
+        { label: '清空地面', kind: 'clear', checkpoint: true, detail: `${cells.length} 格`, ops: [{ t: 'clear', cells }] },
+        { label: '铺回草地', kind: 'terrain', detail: '收拾平整', ops: [{ t: 'lower', cells }] },
+      ],
+    };
+  }
+
+  function plan(order, w, variant) {
+    const text = String(order || '');
+    if (!text.trim()) return { clarify: '说说你想在岛上做什么？比如「在山坡上建一个带溪流的小村」。', suggest: ['在湾边建一座渔村', '在山坡上建一个小村，带溪流', '把一块空地改成梯田'] };
+    if (has(text, ['清空', '拆掉', '移除', '删掉', '铲平'])) return clearPlan(w, text);
+    if (has(text, ['渔村', '栈道', '码头', '海岸', '海边'])) return shoreVillage(w, text, variant);
+    if (has(text, ['山坡', '山村', '溪流', '村落', '山谷', '山脊'])) return hillVillage(w, text, variant);
+    if (has(text, ['梯田', '农田', '田', '菜地', '耕地'])) return fieldPlan(w, text);
+    if (has(text, ['溪', '河', '水道', '引水'])) return streamPlan(w, text);
+    if (has(text, ['路', '小径', '街道', '栈道'])) return roadPlan(w, text);
+    if (has(text, ['树', '林', '绿化', '松'])) return treePlan(w, text);
+    if (has(text, ['房', '屋', '家', '建筑'])) return housePlan(w, text);
+    return {
+      clarify: '这件事我想先确认一下：你是想动地形（山、水），还是铺路、盖房、种树？也可以直接说个范围，比如「西北山坡」。',
+      suggest: ['在湾边建一座渔村', '在山坡上建一个小村，带溪流', '把一块空地改成梯田', '清空西南角的地面'],
+    };
+  }
+
+  /* 施工中追加的备注 → 一个小阶段 */
+  function noteStage(note, w) {
+    const text = String(note || '');
+    if (has(text, ['树', '林', '松'])) {
+      const cells = pickGrass(w, 5, { x: 20, y: 20, z: 0 });
+      return { label: '按备注补树', kind: 'plant', detail: `${cells.length} 棵`, ops: [{ t: 'objects', kind: 'pine', cells }] };
+    }
+    if (has(text, ['灯'])) {
+      const cells = pickGrass(w, 3, null);
+      return { label: '按备注点灯', kind: 'decor', detail: '3 盏', ops: [{ t: 'objects', kind: 'lamp', cells }] };
+    }
+    if (has(text, ['房', '屋'])) {
+      const cells = spotList(w, 2).slice(0, 2).map((s) => [s.x, s.y]);
+      return { label: '按备注加建', kind: 'build', detail: '2 间', ops: [{ t: 'objects', kind: 'house', cells }] };
+    }
+    if (has(text, ['水', '溪', '池'])) {
+      const cells = [];
+      for (let y = 20; y < 24; y++) for (let x = 15; x < 18; x++) cells.push([x, y]);
+      return { label: '按备注加水', kind: 'water', detail: `${cells.length} 格`, ops: [{ t: 'water', cells }] };
+    }
+    if (has(text, ['路'])) {
+      const cells = [];
+      for (let x = 18; x < 25; x++) cells.push([x, 18]);
+      return { label: '按备注铺路', kind: 'road', detail: `${cells.length} 格`, ops: [{ t: 'road', cells }] };
+    }
+    return null;
+  }
+
+  /* 空闲时的草图建议 */
+  function sketch(w) {
+    const shore = World.shoreCells(w);
+    const spots = spotList(w, 4);
+    const s = World.stats(w);
+    const options = [
+      {
+        icon: 'path',
+        text: '东侧岸边还有一段空着的岸线，画一条小路接到水边？',
+        fill: '从广场往东修一条小路，一直通到岸边',
+      },
+      {
+        icon: 'water',
+        text: '山脚这块洼地空着，挖一个小水塘，边上种两棵树？',
+        fill: '在山脚挖一个小水塘，岸边种几棵树',
+      },
+      {
+        icon: 'house',
+        text: `村里还剩 ${spots.length} 处 2×2 空地，再盖两间小屋试试？`,
+        fill: '在村里的空地再盖两间小屋',
+      },
+      {
+        icon: 'tree',
+        text: '南坡光秃秃的，种一排松树会好看很多。',
+        fill: '在南坡种一排松树',
+      },
+    ];
+    return options[Math.floor(Math.random() * options.length)];
+  }
+
+  window.Planner = { plan, noteStage, sketch, readLine, ZONE };
+})();
+</script>
+<script>/* 谷地工坊 Agent 复刻 —— 助手面板与任务引擎 */
+(function () {
+  const $ = (id) => document.getElementById(id);
+
+  const PROVIDERS = {
+    local: { name: '本地规划器', model: '谷地规则引擎', local: true },
+    openrouter: { name: 'OpenRouter', model: 'openai/gpt-4o-mini', base: 'https://openrouter.ai/api/v1' },
+    openai: { name: 'OpenAI', model: 'gpt-4o-mini', base: 'https://api.openai.com/v1' },
+    anthropic: { name: 'Anthropic', model: 'claude-3-5-haiku', base: 'https://api.anthropic.com/v1' },
+    deepseek: { name: 'DeepSeek', model: 'deepseek-chat', base: 'https://api.deepseek.com/v1' },
+    moonshot: { name: 'Moonshot', model: 'moonshot-v1-8k', base: 'https://api.moonshot.cn/v1' },
+    custom: { name: '自定义接口', model: '', base: '' },
+  };
+
+  const session = {
+    state: 'offline',
+    connected: false,
+    settings: { provider: 'local', key: '', model: '', base: '', real: false, supervision: 'checkpoint' },
+    turns: [],
+    active: null,
+    variant: 0,
+    panelOpen: true,
+  };
+
+  let world = null;
+  let renderer = null;
+  let job = null;
+  let clock = null;
+  let noteHandler = null;
+
+  const JOB_KEY = 'petit-clone-job';
+  const VAULT_KEY = 'petit-clone-vault';
+
+  /* 密钥不在明面上存放：过一层可逆混淆，和原站「不以明文保存」的做法对齐（ASST-03） */
+  function sealKey(k) {
+    try {
+      return btoa(unescape(encodeURIComponent('pk:' + k))).split('').reverse().join('');
+    } catch (e) { return ''; }
+  }
+  function unsealKey(v) {
+    try {
+      const raw = decodeURIComponent(escape(atob(String(v || '').split('').reverse().join(''))));
+      return raw.indexOf('pk:') === 0 ? raw.slice(3) : '';
+    } catch (e) { return ''; }
+  }
+  function saveVault() {
+    try {
+      if (session.settings.key) localStorage.setItem(VAULT_KEY, sealKey(session.settings.key));
+      else localStorage.removeItem(VAULT_KEY);
+    } catch (e) { /* 忽略 */ }
+  }
+  function readVault() {
+    try { return unsealKey(localStorage.getItem(VAULT_KEY)); } catch (e) { return ''; }
+  }
+
+  function persistJob() {
+    const t = session.active;
+    if (!t || !t.plan || !['building', 'paused', 'await-step'].includes(t.status)) {
+      try { localStorage.removeItem(JOB_KEY); } catch (e) { /* 忽略 */ }
+      return;
+    }
+    try {
+      localStorage.setItem(JOB_KEY, JSON.stringify({
+        order: t.order,
+        plan: t.plan,
+        results: t.results,
+        stageIdx: t.stageIdx,
+        changeCount: t.changeCount,
+        baseline: t.baseline,
+        notes: t.notes,
+        startedAt: t.startedAt,
+        userBase: t.userBase || 0,
+        queue: job ? job.queue : null,
+        agg: job ? job.agg : null,
+      }));
+    } catch (e) { /* 存不下就算了 */ }
+  }
+
+  function clearPersistedJob() {
+    try { localStorage.removeItem(JOB_KEY); } catch (e) { /* 忽略 */ }
+  }
+
+  function readPersistedJob() {
+    try { return JSON.parse(localStorage.getItem(JOB_KEY) || 'null'); } catch (e) { return null; }
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  function fmtTime(ms) {
+    const s = Math.max(0, Math.floor(ms / 1000));
+    return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  }
+
+  function providerOf() {
+    return PROVIDERS[session.settings.provider] || PROVIDERS.local;
+  }
+
+  function isLocal() {
+    return !session.settings.real || providerOf().local || !session.settings.key;
+  }
+
+  /* ---------- 顶部状态卡 ---------- */
+
+  function visualState() {
+    const t = session.active;
+    if (!session.connected) return 'offline';
+    if (!t) return 'idle';
+    if (t.status === 'thinking') return 'thinking';
+    if (t.status === 'await') return 'await';
+    if (t.status === 'await-step') return 'await';
+    if (t.status === 'building') return 'building';
+    if (t.status === 'paused') return 'paused';
+    if (t.status === 'done') return 'done';
+    if (t.status === 'stopped') return 'stopped';
+    if (t.status === 'error') return 'stopped';
+    if (t.status === 'clarify') return 'idle';
+    return 'idle';
+  }
+
+  function headerInfo() {
+    const t = session.active;
+    if (!session.connected) return { title: '在桌前打盹', sub: '还没有连接模型' };
+    if (!t) return { title: '等待指令', sub: '地图在旁边，随时开工' };
+    const plan = t.plan;
+    const total = plan ? plan.stages.length : 0;
+    switch (t.status) {
+      case 'thinking': return { title: '正在理解', sub: '把你的话对照地图看一遍' };
+      case 'await': return { title: '等你确认', sub: `${total} 步` };
+      case 'await-step': return { title: '等你点头', sub: `第 ${(t.stageIdx || 0) + 1} 步，共 ${total} 步` };
+      case 'building': return { title: '正在施工', sub: `第 ${Math.min(total, (t.stageIdx || 0) + 1)} 步，共 ${total} 步` };
+      case 'paused': return { title: '已暂停', sub: t.restored ? '关掉页面前停在这里' : '停在这一步，随时继续' };
+      case 'done': return t.undone ? { title: '已撤回', sub: '岛回到开工前' } : { title: '全部完成', sub: `${t.changeCount || 0} 处改动` };
+      case 'stopped': return { title: '已停止', sub: '已经建好的部分留在岛上' };
+      case 'error': return { title: '没连上', sub: '这一步没发出去' };
+      case 'clarify': return { title: '想确认一下', sub: '还差一点信息' };
+      default: return { title: '等待指令', sub: '' };
+    }
+  }
+
+  function renderHeader() {
+    const card = $('stateCard');
+    const vs = visualState();
+    card.dataset.state = vs;
+    const info = headerInfo();
+    $('stateTitle').textContent = info.title;
+    $('stateSub').textContent = info.sub;
+    card.classList.toggle('thinking', vs === 'thinking');
+    $('mascotWrap').classList.toggle('is-working', vs === 'building' || vs === 'thinking');
+    drawMascot($('mascot'), vs === 'offline' || vs === 'paused');
+    drawMascot($('entryMascot'), false);
+    updateClock();
+  }
+
+  function updateClock() {
+    const t = session.active;
+    const node = $('stateTime');
+    if (!t) {
+      node.textContent = '--:--';
+      return;
+    }
+    if (t.status === 'thinking' || t.status === 'await' || t.status === 'await-step' || t.status === 'building' || t.status === 'paused') {
+      node.textContent = fmtTime(Date.now() - t.startedAt);
+    } else if (t.endedAt) {
+      node.textContent = fmtTime(t.endedAt - t.startedAt);
+    } else {
+      node.textContent = '--:--';
+    }
+  }
+
+  /* ---------- 记录区 ---------- */
+
+  function render(opts) {
+    renderHeader();
+    const rec = $('record');
+    const nearBottom = rec.scrollHeight - rec.scrollTop - rec.clientHeight < 90;
+    const prevTop = rec.scrollTop;
+    const t = session.active;
+    let html = '';
+    if (!session.connected && !session.turns.length) {
+      html = offlineSheet();
+    } else if (!t) {
+      html = idleSheet();
+    } else {
+      const history = session.turns.filter((x) => x !== t && x.status === 'done').slice(-2);
+      html = history.map(historySheet).join('') + turnHtml(t);
+    }
+    rec.innerHTML = html;
+    renderComposer();
+    if (opts && opts.top) rec.scrollTop = 0;
+    else if (nearBottom) requestAnimationFrame(() => { rec.scrollTop = rec.scrollHeight; });
+    else rec.scrollTop = prevTop;
+    updateProgressDom();
+  }
+
+  function offlineSheet() {
+    return `
+      <div class="sheet">
+        <div class="nap"><span class="zzz">z z</span><span>她在桌前打了个盹，等一个模型把她叫醒。</span></div>
+        <div class="board">
+          <h4>她能替你做的事</h4>
+          <div class="board-chips">
+            <span>塑地形</span><span>引水系</span><span>铺路种树</span><span>盖房与摆设</span>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary" data-act="settings">连接模型</button>
+          <button class="btn btn-ghost" data-act="local">先用本地规划器</button>
+        </div>
+        <div class="plan-foot">本地规划器不联网、不花钱，先跑通整套流程；接入自己的密钥后，计划会由模型来拟。</div>
+      </div>`;
+  }
+
+  function idleSheet() {
+    const s = Planner.sketch(world);
+    const thumb = renderer ? renderer.snapshotThumb(140, 140) : '';
+    return `
+      <div class="sheet">
+        <div class="plan-note">${esc(Planner.readLine(world))}</div>
+        <div class="sketch" data-act="sketch" data-fill="${esc(s.fill)}">
+          <img src="${thumb}" alt="">
+          <p><b>描图纸上的一个提议</b>${esc(s.text)}</p>
+        </div>
+        <div class="plan-foot">按一下这张草图，会把话填进输入框，不会替你发出去。</div>
+      </div>`;
+  }
+
+  function turnHtml(t) {
+    let h = '';
+    h += `<div class="sheet plain"><div class="order-text"><span class="who">你</span><span>${esc(t.order)}</span></div></div>`;
+    if (t.plan && t.plan.read && t.status !== 'thinking') {
+      h += `<div class="sheet plain"><div class="order-text"><span class="who">她</span><span style="color:var(--ink-soft)">${esc(t.plan.read)}</span></div></div>`;
+    }
+    (t.notes || []).forEach((n) => {
+      const txt = typeof n === 'string' ? n : n.text;
+      h += `<div class="sheet plain"><div class="order-text"><span class="who">你</span><span>${esc(txt)}</span></div>
+        <div style="margin-top:6px;font-size:12px;color:var(--ink-soft)">她：记下了，这一步做完就照办。</div></div>`;
+    });
+    if (t.status === 'thinking') {
+      h += `<div class="sheet"><div class="nap"><span class="zzz">· · ·</span><span>正在读地图、拆步骤…</span></div></div>`;
+    }
+    if (t.status === 'clarify') {
+      const opts = t.suggest || [];
+      h += `<div class="sheet"><p style="margin:0 0 10px">${esc(t.clarify)}</p>
+        ${opts.length ? `<div class="btn-row wrap">${opts.map((o, i) => `<button class="btn btn-ghost btn-small" data-act="draft" data-fill="${esc(o)}">${esc(o)}</button>`).join('')}</div>` : ''}
+        <div class="plan-foot">可以说得具体一点，比如「西北的山坡」「东边靠海的空地」。选一个只会填进输入框，不会替你发出去。</div></div>`;
+    }
+    if (t.status === 'error' && t.error) {
+      h += `<div class="sheet">
+        <span class="result-badge err">! 这一步没发出去</span>
+        <p class="err-text">${esc(t.error.text || '请求失败了。')}</p>
+        ${t.error.detail ? `<div class="err-detail">${esc(t.error.detail)}</div>` : ''}
+        <div class="btn-row">
+          <button class="btn btn-primary btn-small" data-act="retry">重试</button>
+          <button class="btn btn-ghost btn-small" data-act="fix-key">改密钥</button>
+          <button class="btn btn-ghost btn-small" data-act="use-local">用本地规划器</button>
+        </div>
+        <div class="plan-foot">地图没有被改动。</div>
+      </div>`;
+    }
+    if (t.plan && (t.status === 'await' || t.status === 'await-step' || t.status === 'building' || t.status === 'paused' || t.status === 'stopped')) {
+      h += planSheet(t);
+    }
+    if (t.status === 'done') h += receiptSheet(t);
+    if (t.status === 'stopped' && t.plan) h += stoppedSheet(t);
+    return h;
+  }
+
+  function planSheet(t) {
+    const plan = t.plan;
+    const total = plan.stages.length;
+    const done = t.results.length;
+    const checkpoints = plan.stages.filter((s) => s.checkpoint).length;
+    const pct = t.status === 'await' ? 0 : Math.round((done / total) * 100);
+    const building = t.status === 'building' || t.status === 'paused';
+    const awaitingStep = t.status === 'await-step';
+    const progressText = t.status === 'await' ? '等你确认' : building ? (t.status === 'paused' ? '已暂停' : '正在施工') : awaitingStep ? '这一步等你点头' : '进行中';
+
+    let stages = '';
+    if (t.status === 'await') {
+      stages = plan.stages.map((s, i) => `
+        <li class="stage-item ${s.checkpoint ? 'is-checkpoint' : ''}">
+          <span class="stage-no">${i + 1}</span>
+          <span class="stage-name">${esc(s.label)}</span>
+          ${s.checkpoint ? '<span class="flag">检查点</span>' : ''}
+        </li>`).join('');
+    } else {
+      stages = plan.stages.map((s, i) => {
+        const r = t.results[i];
+        const state = r ? 'done' : i === t.results.length && (building || awaitingStep) ? 'doing' : '';
+        return `
+          <li class="todo ${state}">
+            <span class="mark">${r ? '✓' : state === 'doing' ? '●' : ''}</span>
+            <span class="label">${esc(s.label)}</span>
+            ${r ? `<span class="count">${esc(r.short)}</span>` : ''}
+          </li>
+          ${s.children && (state === 'doing' || r) ? `<div class="subtask"><ul class="todo">${s.children.map((c) => `<li class="${r ? 'done' : 'doing'}"><span class="mark">${r ? '✓' : ''}</span><span class="label">${esc(c.label)}</span><span class="count">${c.count}</span></li>`).join('')}</ul></div>` : ''}`;
+      }).join('');
+    }
+
+    const note = t.status === 'await'
+      ? '这份计划是按你的要求拟定的，执行前我会先征求你的意见。'
+      : t.status === 'await-step'
+        ? `下一步是「${esc(plan.stages[t.results.length] ? plan.stages[t.results.length].label : '')}」，它改动的范围比较大，先问你一声。`
+        : building
+          ? (done === 0 ? '先把地基铺开，马上就能看见东西立起来。' : done >= total ? '收尾，对一遍你原话里的要求。' : (done * 2 >= total ? '过半了，' : '还在前半段，') + esc(plan.stages[Math.min(done, total - 1)].label) + '正在进行。')
+          : '';
+
+    const footer = t.status === 'await'
+      ? `<div class="plan-foot">标记 ⚑ 的步骤我会再和你确认。</div>
+         <div class="btn-row">
+           <button class="btn btn-primary" data-act="approve">批准</button>
+           <button class="btn btn-ghost" data-act="replan">换一份计划</button>
+         </div>
+         <div style="margin-top:8px"><button class="text-link" data-act="cancel">取消任务</button></div>`
+      : awaitingStep
+        ? `<div class="btn-row">
+             <button class="btn btn-primary" data-act="approve-step">同意</button>
+             <button class="btn btn-ghost" data-act="skip-step">跳过这步</button>
+           </div>
+           <div class="plan-foot">也可以直接在下面回一句话，那句话会当作指引发出去，这次调用先取消。</div>`
+        : `<div class="btn-row">
+             <button class="btn btn-ghost btn-small" data-act="${t.status === 'paused' ? 'resume' : 'pause'}">${t.status === 'paused' ? '继续' : '暂停'}</button>
+             <button class="btn btn-ghost btn-small" data-act="stop">停止</button>
+           </div>`;
+
+    return `
+      <div class="sheet">
+        <h3 class="sheet-title">${esc(plan.title)}</h3>
+        <div class="striped ${t.status === 'await' ? 'on-amber' : ''}"><i style="width:${pct}%"></i></div>
+        <div class="progress-line"><span>${progressText}</span><span>${done} / ${total}</span></div>
+        <div class="plan-head">
+          <span class="plan-label">▦ 计划</span>
+          <span class="plan-meta">${total} 个阶段${checkpoints ? `、${checkpoints} 个检查点` : ''}</span>
+        </div>
+        <div class="plan-note">${note || esc(plan.summary)}</div>
+        <ul class="${t.status === 'await' ? 'stages' : 'todo'}">${stages}</ul>
+        ${footer}
+      </div>`;
+  }
+
+  function stoppedSheet(t) {
+    return `<div class="sheet">
+      <div class="result-badge" style="background:#e2d9bd;border-color:#cfc49a;color:#6b5c3f">■ 已停止</div>
+      <p style="margin:10px 0 0;font-size:13px;color:var(--ink-soft)">已经建好的 ${t.changeCount || 0} 处改动留在岛上，不会自己消失。你可以继续下一条指令，或者撤回这一单。</p>
+      <div class="btn-row"><button class="btn btn-ghost btn-small" data-act="undo">撤回这一单</button></div>
+    </div>`;
+  }
+
+  function receiptSheet(t) {
+    const r = t.receipt || {};
+    const thumb = t.thumb || '';
+    const changed = (r.tiles || 0) + (r.objects || 0) > 0;
+    const canUndo = !t.undone && changed;
+    return `<div class="sheet">
+      <span class="result-badge">${t.undone ? '↩ 已撤回' : '✓ 已建成'}</span>
+      <h3 class="sheet-title" style="margin-top:10px">${esc(t.plan.title)}</h3>
+      <img class="thumb" src="${thumb}" alt="这次建成的样子">
+      <div class="stats">
+        <div class="stat"><b>${r.tiles || 0}</b><span>格子</span></div>
+        <div class="stat"><b>${r.objects || 0}</b><span>物品</span></div>
+      </div>
+      <p style="margin:10px 0 0;font-size:12.5px;color:var(--ink-soft)">${esc(r.summary || t.plan.summary)}</p>
+      <div class="receipt ${t.flipped ? 'is-flipped' : ''}" style="margin-top:10px">
+        ${t.flipped ? `<div class="receipt-panel">
+          <h5>这次建了什么</h5>
+          <ul class="step-list">${(t.results || []).map((s, i) => `<li>${esc(s.label)} · ${esc(s.detail || s.short)}${!t.undone && i === t.results.length - 1 ? ` <button class="text-link step-undo" data-act="undo-step">撤回这一步</button>` : ''}</li>`).join('')}${(t.undoneList || []).map((s) => `<li class="is-undone">${esc(s.label)} · 已撤回</li>`).join('')}</ul>
+          <h5 style="margin-top:12px">撤回会收回什么</h5>
+          <p style="font-size:12px;color:var(--ink-soft);margin:0 0 8px">${t.undone ? '已经撤回，岛上回到开工前的样子。' : `收回本次 ${t.results.length} 步、共 ${(r.tiles || 0) + (r.objects || 0)} 处改动；其中 ${ownEdits(t)} 处是你自己的编辑。`}</p>
+          ${t.confirmUndo ? `<div class="confirm-box">
+            <p>确认把岛退回开工前？你自己的 ${ownEdits(t)} 处编辑也会一并消失。</p>
+            <div class="btn-row" style="margin-top:8px">
+              <button class="btn btn-danger btn-small" data-act="undo-confirm">确认撤回</button>
+              <button class="btn btn-ghost btn-small" data-act="undo-cancel">再想想</button>
+            </div>
+          </div>` : `<div class="btn-row" style="margin-top:6px">
+            ${canUndo ? '<button class="btn btn-danger btn-small" data-act="undo-ask">撤回这一单</button>' : ''}
+            <button class="btn btn-ghost btn-small" data-act="flip">翻回正面</button>
+          </div>${!t.undone && !canUndo ? '<div class="plan-foot">这一单没有改到岛，没有可收回的东西。</div>' : ''}`}
+        </div>` : `<div class="receipt-panel receipt-front">
+          <div style="font-size:12.5px;color:var(--ink-soft);line-height:1.6">${t.undone ? '这一单已经撤回，岛回到开工前。' : '整单可以一次撤回；撤回只收这一单的改动，你之前的编辑不会被动到。'}</div>
+          <div class="btn-row" style="margin-top:10px">
+            <button class="btn btn-ghost btn-small" data-act="log">建造过程</button>
+            <button class="btn btn-ghost btn-small" data-act="flip">回执背面</button>
+          </div>
+        </div>`}
+        <span class="flip-hint">▤ 回执可以翻面</span>
+      </div>
+    </div>`;
+  }
+
+  function ownEdits(t) {
+    return Math.max(0, (world && world.userEdits ? world.userEdits : 0) - (t.userBase || 0));
+  }
+
+  function undoStep() {
+    const t = session.active;
+    if (!t || !t.stepBase || !t.results.length) return;
+    if (job) {
+      toast('任务还在跑，停下再逐步撤回');
+      return;
+    }
+    const i = t.results.length - 1;
+    const base = t.stepBase[i];
+    if (!base) return;
+    World.restore(world, base);
+    const gone = t.results.splice(i, 1)[0];
+    t.undoneList = t.undoneList || [];
+    t.undoneList.unshift(gone);
+    recountReceipt(t);
+    t.thumb = renderer.snapshotThumb(420, 220);
+    renderer.invalidate();
+    renderer.setZones(t.plan.zones || []);
+    render({ top: true });
+    toast('撤回了一步');
+  }
+
+  function recountReceipt(t) {
+    const base = t.baseline;
+    let tiles = 0;
+    for (let i = 0; i < world.height.length; i++) {
+      if (world.height[i] !== base.height[i] || world.type[i] !== base.type[i]) tiles++;
+    }
+    const before = base.objects.filter((o) => !o.dead).length;
+    const after = world.objects.filter((o) => !o.dead).length;
+    const objects = Math.max(0, after - before);
+    t.changeCount = tiles + objects;
+    t.receipt = { tiles, objects, summary: t.plan.summary };
+  }
+
+  function historySheet(t) {
+    return `<div class="sheet plain">
+      <div class="order-text"><span class="who">你</span><span style="color:var(--ink-soft)">${esc(t.order)}</span></div>
+      <div style="margin-top:4px;font-size:12px;color:var(--ink-faint)">✓ ${esc(t.plan ? t.plan.title : '已完成')} · ${t.changeCount || 0} 处改动</div>
+    </div>`;
+  }
+
+  function bindRecord(rec) {
+    rec.querySelectorAll('[data-act]').forEach((b) => {
+      b.addEventListener('click', () => act(b.dataset.act, b));
+    });
+  }
+
+  function act(name, el) {
+    const t = session.active;
+    switch (name) {
+      case 'settings': openSettings(); break;
+      case 'local': connectLocal(); break;
+      case 'approve': approvePlan(); break;
+      case 'replan': replan(); break;
+      case 'cancel': cancelPlan(); break;
+      case 'approve-step': approveStep(); break;
+      case 'skip-step': skipStep(); break;
+      case 'pause': pauseJob(); break;
+      case 'resume': resumeJob(); break;
+      case 'stop': stopJob(); break;
+      case 'undo': undoJob(); break;
+      case 'undo-ask': if (t) { t.confirmUndo = true; render({ top: true }); } break;
+      case 'undo-cancel': if (t) { t.confirmUndo = false; render({ top: true }); } break;
+      case 'undo-confirm': if (t) { t.confirmUndo = false; undoJob(); } break;
+      case 'undo-step': undoStep(); break;
+      case 'log': openLog(); break;
+      case 'flip': if (t) { t.flipped = !t.flipped; render({ top: true }); } break;
+      case 'retry': retryOrder(); break;
+      case 'fix-key': openSettings(); break;
+      case 'use-local': useLocalInstead(); break;
+      case 'draft': {
+        const fill = el && el.dataset ? el.dataset.fill : '';
+        if (fill) { $('composer').value = fill; autoGrow(); $('composer').focus(); }
+        break;
+      }
+    }
+  }
+
+  /* ---------- 输入 ---------- */
+
+  function renderComposer() {
+    const ta = $('composer');
+    const t = session.active;
+    if (t && (t.status === 'building' || t.status === 'paused')) {
+      ta.placeholder = '为下一步添加备注，或直接说下一步要什么';
+    } else if (!session.connected) {
+      ta.placeholder = '先连接模型，或直接用本地规划器';
+    } else {
+      ta.placeholder = '输入你要建的东西，比如「在山坡上建一个带溪流的小村」';
+    }
+    $('disclaimer').style.visibility = t && (t.status === 'building' || t.status === 'await-step') ? 'hidden' : 'visible';
+  }
+
+  function autoGrow() {
+    const ta = $('composer');
+    ta.style.height = 'auto';
+    ta.style.height = Math.min(84, ta.scrollHeight) + 'px';
+  }
+
+  function sendOrder(text) {
+    const order = String(text || '').trim();
+    if (!order) return;
+    if (!session.connected) {
+      toast('先在设置里连接一个模型，或点「先用本地规划器」');
+      return;
+    }
+    if (session.active && (session.active.status === 'building' || session.active.status === 'paused')) {
+      return noteDuringBuild(order);
+    }
+    if (session.active && session.active.status === 'await-step') {
+      return guidePendingStage(order);
+    }
+    const turn = {
+      id: 't' + Date.now(),
+      order,
+      status: 'thinking',
+      plan: null,
+      results: [],
+      notes: [],
+      startedAt: Date.now(),
+      endedAt: 0,
+      stageIdx: 0,
+      changeCount: 0,
+      flipped: false,
+      undone: false,
+      undoneList: [],
+      stepBase: [],
+      userBase: world.userEdits || 0,
+      baseline: World.snapshot(world, '开工前', 'agent'),
+    };
+    session.turns.push(turn);
+    session.active = turn;
+    session.state = 'thinking';
+    $('composer').value = '';
+    autoGrow();
+    render();
+
+    beginPlan(turn);
+  }
+
+  /* 一单开工时就定下模型与端点，运行中改设置不改变这一单（ASST-14） */
+  function lockOf(t) {
+    return t && t.lock ? t.lock : null;
+  }
+
+  function isLocalFor(t) {
+    const l = lockOf(t);
+    if (!l) return isLocal();
+    return !l.real || (PROVIDERS[l.provider] || {}).local || !l.key;
+  }
+
+  async function requestPlan(order, t) {
+    if (isLocalFor(t)) return { plan: Planner.plan(order, world, session.variant++) };
+    const r = await askModel(order, t);
+    if (r.err) return r;
+    if (!r.plan) return { plan: Planner.plan(order, world, session.variant++), fellBack: true };
+    return r;
+  }
+
+  function beginPlan(turn) {
+    const order = turn.order;
+    const delay = isLocalFor(turn) ? 850 : 0;
+    setTimeout(async () => {
+      const r = await requestPlan(order, turn);
+      if (session.active !== turn) return;
+      if (r.err) {
+        turn.status = 'error';
+        turn.error = r.err;
+        session.state = 'error';
+        render();
+        return;
+      }
+      if (r.fellBack) toast('模型没有给出可用的方案，已用本地规划器兜底');
+      const plan = r.plan;
+      if (plan.clarify) {
+        turn.status = 'clarify';
+        turn.clarify = plan.clarify;
+        turn.suggest = plan.suggest || [];
+        session.active = turn;
+        render();
+        return;
+      }
+      plan.stages.forEach((s) => { if (s.kind === 'read') s.detail = s.detail || ''; });
+      turn.plan = plan;
+      turn.status = 'await';
+      renderer.setZones(plan.zones || []);
+      render();
+      if (session.settings.supervision === 'auto') setTimeout(() => approvePlan(), 650);
+    }, delay);
+  }
+
+  function retryOrder() {
+    const t = session.active;
+    if (!t || t.status !== 'error') return;
+    t.status = 'thinking';
+    t.error = null;
+    session.state = 'thinking';
+    render();
+    beginPlan(t);
+  }
+
+  function useLocalInstead() {
+    const t = session.active;
+    if (!t) return;
+    session.settings.real = false;
+    session.settings.provider = 'local';
+    session.connected = true;
+    t.status = 'thinking';
+    t.error = null;
+    session.state = 'thinking';
+    render();
+    beginPlan(t);
+  }
+
+  function noteDuringBuild(text) {
+    const t = session.active;
+    t.notes.push(text);
+    const st = Planner.noteStage(text, world);
+    if (st) {
+      st.label = st.label + '（你的备注）';
+      t.plan.stages.splice(Math.max(t.results.length, t.stageIdx + 1), 0, st);
+      toast('已排到下一步');
+    } else {
+      toast('记下了，做完这一步就按它改');
+    }
+    $('composer').value = '';
+    autoGrow();
+    render();
+  }
+
+  /* ---------- 审批与执行 ---------- */
+
+  function approvePlan() {
+    const t = session.active;
+    if (!t || !t.plan) return;
+    t.status = 'building';
+    t.startedAt = t.startedAt || Date.now();
+    t.lock = t.lock || { provider: session.settings.provider, model: session.settings.model, base: session.settings.base, key: session.settings.key, real: session.settings.real };
+    job = { turn: t, idx: 0, stop: false, pause: false, timer: null, queue: [], agg: null, baseline: t.baseline, firstApproved: true };
+    session.state = 'building';
+    render();
+    persistJob();
+    nextStage();
+    startClock();
+  }
+
+  function replan() {
+    const t = session.active;
+    if (!t) return;
+    t.status = 'thinking';
+    render();
+    setTimeout(() => {
+      const plan = Planner.plan(t.order, world, session.variant++);
+      t.plan = plan;
+      t.results = [];
+      t.status = 'await';
+      renderer.setZones(plan.zones || []);
+      render();
+    }, 700);
+  }
+
+  function cancelPlan() {
+    const t = session.active;
+    if (!t) return;
+    t.status = 'stopped';
+    t.endedAt = Date.now();
+    t.changeCount = 0;
+    if (job) { clearTimeout(job.timer); job = null; }
+    renderer.setZones([]);
+    session.state = 'stopped';
+    clearPersistedJob();
+    render();
+  }
+
+  function guidePendingStage(text) {
+    const t = session.active;
+    if (!t || !job) return;
+    t.notes.push(text);
+    const st = Planner.noteStage(text, world);
+    if (st) {
+      st.label = st.label + '（你的指引）';
+      t.plan.stages.splice(job.idx, 0, st);
+    } else {
+      t.plan.stages[job.idx].detail = '按你的回话调整';
+      Panel.toast('这次调用按你的话调整');
+    }
+    t.status = 'building';
+    $('composer').value = '';
+    autoGrow();
+    render();
+    nextStage();
+  }
+
+  function approveStep() {
+    const t = session.active;
+    if (!t) return;
+    t.status = 'building';
+    render();
+    runStage(t.plan.stages[job.idx]);
+  }
+
+  function skipStep() {
+    const t = session.active;
+    if (!t || !job) return;
+    t.results.push({ label: t.plan.stages[job.idx].label, short: '跳过', detail: '按你的意思跳过' });
+    job.idx++;
+    t.status = 'building';
+    render();
+    setTimeout(nextStage, 260);
+  }
+
+  function needsApproval(stage) {
+    const mode = session.settings.supervision;
+    if (mode === 'auto') return false;
+    if (mode === 'strict') return true;
+    return !!stage.checkpoint;
+  }
+
+  function nextStage() {
+    if (!job) return;
+    const t = job.turn;
+    if (job.stop) return;
+    if (job.idx >= t.plan.stages.length) return finishJob();
+    const st = t.plan.stages[job.idx];
+    t.stageIdx = job.idx;
+    if (st.kind === 'read') {
+      t.results.push({ label: st.label, short: '已读', detail: st.detail || '看过了' });
+      job.idx++;
+      job.firstApproved = false;
+      render();
+      job.timer = setTimeout(nextStage, 420);
+      return;
+    }
+    if (needsApproval(st) && !job.firstApproved) {
+      t.status = 'await-step';
+      render();
+      persistJob();
+      return;
+    }
+    job.firstApproved = false;
+    runStage(st);
+  }
+
+  function chunksOf(stage) {
+    const chunks = [];
+    for (const op of stage.ops || []) {
+      if (op.cells && op.cells.length > 4) {
+        for (let i = 0; i < op.cells.length; i += 4) chunks.push({ ...op, cells: op.cells.slice(i, i + 4) });
+      } else {
+        chunks.push(op);
+      }
+    }
+    return chunks;
+  }
+
+  function runStage(stage) {
+    const t = job.turn;
+    t.status = 'building';
+    if (!t.stepBase) t.stepBase = [];
+    if (!t.stepBase[job.idx]) t.stepBase[job.idx] = World.snapshot(world, `第 ${job.idx + 1} 步前`, 'agent');
+    job.queue = chunksOf(stage);
+    job.agg = { tiles: 0, objects: 0, cleared: 0, refused: [] };
+    render();
+    tick();
+  }
+
+  function tick() {
+    const t = job.turn;
+    if (job.stop) return;
+    if (job.pause) { t.status = 'paused'; render(); return; }
+    const op = job.queue.shift();
+    if (!op) return endStage();
+    const r = World.applyOps(world, [op]);
+    job.agg.tiles += r.tiles;
+    job.agg.objects += r.objects;
+    job.agg.cleared += r.cleared;
+    r.refused.forEach((x) => { if (job.agg.refused.length < 3) job.agg.refused.push(x); });
+    const kind = op.t === 'water' ? 'water' : op.t === 'objects' ? 'green' : 'dust';
+    if (op.cells) renderer.burst(op.cells, kind);
+    renderer.invalidate();
+    updateProgressDom();
+    job.timer = setTimeout(tick, 68);
+  }
+
+  function endStage() {
+    const t = job.turn;
+    const st = t.plan.stages[job.idx];
+    if (!st) {
+      finishJob();
+      return;
+    }
+    const a = job.agg;
+    const bits = [];
+    if (a.tiles) bits.push(`${a.tiles} 格`);
+    if (a.objects) bits.push(`${a.objects} 个物品`);
+    if (a.cleared) bits.push(`清走 ${a.cleared} 件`);
+    const short = bits.length ? bits.join(' · ') : '完成';
+    t.results.push({ label: st.label, short, detail: bits.join('，') + (a.refused.length ? `；有 ${a.refused.length} 处被规则拦下：${a.refused[0].rule}` : ''), refused: a.refused });
+    job.idx++;
+    t.stageIdx = job.idx;
+    render();
+    persistJob();
+    job.timer = setTimeout(nextStage, 380);
+  }
+
+  function finishJob() {
+    const t = job.turn;
+    t.status = 'done';
+    t.endedAt = Date.now();
+    const base = job.baseline;
+    let tiles = 0;
+    for (let i = 0; i < world.height.length; i++) {
+      if (world.height[i] !== base.height[i] || world.type[i] !== base.type[i]) tiles++;
+    }
+    const before = base.objects.filter((o) => !o.dead).length;
+    const after = world.objects.filter((o) => !o.dead).length;
+    const objects = Math.max(0, after - before);
+    t.changeCount = tiles + objects;
+    t.receipt = {
+      tiles,
+      objects,
+      summary: t.plan.summary,
+    };
+    t.thumb = renderer.snapshotThumb(420, 220);
+    if (job.timer) clearTimeout(job.timer);
+    job = null;
+    session.state = 'done';
+    stopClock();
+    clearPersistedJob();
+    render();
+  }
+
+  function pauseJob() {
+    if (!job) return;
+    job.pause = true;
+    if (job.timer) clearTimeout(job.timer);
+    job.turn.status = 'paused';
+    persistJob();
+    render();
+  }
+
+  function resumeJob() {
+    const t = session.active;
+    if (!t) return;
+    let resumeQueue = null;
+    if (!job) {
+      const d = t.restoredData || {};
+      job = {
+        turn: t,
+        idx: t.results.length,
+        stop: false,
+        pause: false,
+        timer: null,
+        queue: Array.isArray(d.queue) ? d.queue : [],
+        agg: d.agg || null,
+        baseline: t.baseline,
+        firstApproved: true,
+      };
+      resumeQueue = job.queue.length;
+      t.restored = false;
+      t.restoredData = null;
+    }
+    job.pause = false;
+    t.status = 'building';
+    session.state = 'building';
+    startClock();
+    persistJob();
+    render();
+    if (resumeQueue) tick();
+    else if (!job.agg) nextStage();
+    else tick();
+  }
+
+  function stopJob() {
+    const t = session.active;
+    if (!t) return;
+    if (job) {
+      clearTimeout(job.timer);
+      job.stop = true;
+    }
+    t.status = 'stopped';
+    t.endedAt = Date.now();
+    const base = t.baseline;
+    let tiles = 0;
+    for (let i = 0; i < world.height.length; i++) {
+      if (world.height[i] !== base.height[i] || world.type[i] !== base.type[i]) tiles++;
+    }
+    t.changeCount = tiles;
+    job = null;
+    stopClock();
+    clearPersistedJob();
+    render();
+    toast('停了，建好的部分都留着');
+  }
+
+  function undoJob() {
+    const t = session.active;
+    if (!t || !t.baseline) return;
+    if (job) {
+      toast('任务还在跑，先停下才能撤回');
+      return;
+    }
+    World.restore(world, t.baseline);
+    t.undone = true;
+    t.undoneList = (t.results || []).slice().reverse().concat(t.undoneList || []);
+    t.results = [];
+    t.stepBase = [];
+    t.changeCount = 0;
+    t.receipt = { ...(t.receipt || {}), summary: '已撤回，岛回到开工前。' };
+    renderer.invalidate();
+    renderer.setZones([]);
+    session.state = 'idle';
+    clearPersistedJob();
+    render({ top: true });
+    toast('撤回完成，岛回到开工前');
+  }
+
+  function openLog() {
+    const t = session.active;
+    if (!t) return;
+    const body = (t.results || []).map((r, i) => `<li><b>${i + 1}. ${esc(r.label)}</b><br><span style="color:var(--ink-soft)">${esc(r.detail || r.short)}</span></li>`).join('');
+    $('logBody').innerHTML = `<ol style="padding-left:18px;font-size:13px;line-height:1.8">${body}</ol>`;
+    $('logModal').classList.add('is-open');
+  }
+
+  /* ---------- 时钟 ---------- */
+
+  function startClock() {
+    stopClock();
+    clock = setInterval(() => {
+      updateClock();
+      const t = session.active;
+      if (!t) return;
+      const node = document.querySelector('.progress-line span:last-child');
+      const total = t.plan ? t.plan.stages.length : 0;
+      if (node) node.textContent = `${t.results.length} / ${total}`;
+    }, 1000);
+  }
+
+  function stopClock() {
+    if (clock) clearInterval(clock);
+    clock = null;
+  }
+
+  function updateProgressDom() {
+    const t = session.active;
+    if (!t || !t.plan) return;
+    const bar = document.querySelector('.striped i');
+    if (bar) bar.style.width = Math.round((t.results.length / t.plan.stages.length) * 100) + '%';
+  }
+
+  /* ---------- 设置 ---------- */
+
+  function openSettings() {
+    const s = session.settings;
+    $('setProvider').value = s.provider;
+    $('setKey').value = s.key;
+    $('setModel').value = s.model || providerOf().model;
+    $('setBase').value = s.base;
+    $('setReal').checked = s.real;
+    syncProviderFields();
+    updateForgetButton();
+    document.querySelectorAll('#supervisionSeg button').forEach((b) => b.classList.toggle('is-on', b.dataset.mode === s.supervision));
+    $('settingsModal').classList.add('is-open');
+  }
+
+  function syncProviderFields() {
+    const p = $('setProvider').value;
+    const custom = p === 'custom';
+    const local = p === 'local';
+    document.querySelectorAll('.only-custom').forEach((n) => { n.style.display = custom ? '' : 'none'; });
+    document.querySelectorAll('.only-real').forEach((n) => { n.style.display = local ? 'none' : ''; });
+    if (!local && !$('setModel').value) $('setModel').value = (PROVIDERS[p] || {}).model || '';
+    $('keyHint').textContent = local
+      ? '本地规划器不需要密钥，所有计算都在这个页面里。'
+      : '密钥只存在本机浏览器里，不会经过任何中转服务器。';
+  }
+
+  function detectProvider(key) {
+    if (key.startsWith('sk-or-')) return 'openrouter';
+    if (key.startsWith('sk-ant-')) return 'anthropic';
+    if (key.startsWith('sk-proj-')) return 'openai';
+    if (key.startsWith('sk-')) return 'openai';
+    return null;
+  }
+
+  function saveSettings() {
+    const p = $('setProvider').value;
+    const key = $('setKey').value.trim();
+    let prov = p;
+    if (prov === 'auto') {
+      const detected = detectProvider(key);
+      if (!detected) {
+        $('keyHint').textContent = '这把密钥认不出是哪一家的，请在下面选「自定义接口」并填地址，密钥才会发出去。';
+        return;
+      }
+      prov = detected;
+    }
+    const s = session.settings;
+    const before = { provider: s.provider, model: s.model, base: s.base };
+    const wasSupervision = s.supervision;
+    let base = $('setBase').value.trim();
+    if (prov === 'custom' && base) {
+      const n = normBase(base);
+      if (n.invalid) {
+        $('baseHint').textContent = '这个地址读不出来，检查一下是不是少了 https:// 。';
+        return;
+      }
+      if (n.upgraded) {
+        $('baseHint').textContent = `浏览器不允许网页直连 http 地址，已换成 ${n.base}；对方若只有 http，就在本机开一个转发再用本机地址填。`;
+      }
+      base = n.base;
+      $('setBase').value = base;
+    }
+    s.provider = prov;
+    s.key = key;
+    s.model = $('setModel').value.trim() || (PROVIDERS[prov] || {}).model || '';
+    s.base = base;
+    s.real = $('setReal').checked;
+    document.querySelectorAll('#supervisionSeg button').forEach((b) => {
+      if (b.classList.contains('is-on')) s.supervision = b.dataset.mode;
+    });
+    try {
+      localStorage.setItem('petit-clone-settings', JSON.stringify({ provider: s.provider, model: s.model, base: s.base, real: s.real, supervision: s.supervision }));
+    } catch (e) {}
+    saveVault();
+    $('settingsModal').classList.remove('is-open');
+    session.connected = prov === 'local' ? true : (!s.real || !!s.key);
+    session.state = session.active ? session.state : 'idle';
+    if (s.provider === 'local') toast('已启用本地规划器');
+    else toast(`已连接 · ${providerOf().name}${s.model ? ' · ' + s.model : ''}`);
+
+    const running = job && session.active && ['building', 'paused', 'await-step'].indexOf(session.active.status) >= 0;
+    const modelChanged = before.model !== s.model || before.base !== s.base || before.provider !== s.provider;
+    if (running && modelChanged) toast('这一单还用开工时的模型；换的模型从下一单起生效');
+    else if (wasSupervision !== s.supervision) toast(s.supervision === 'auto' ? '放手模式：从下一次改动起不再问' : s.supervision === 'strict' ? '严格模式：从下一次改动起每次都要问' : '检查点模式：只在计划步骤和大范围改动前问');
+    render();
+  }
+
+  function forgetKey() {
+    const t = session.active;
+    const running = job && t && ['building', 'paused', 'await-step'].indexOf(t.status) >= 0;
+    if (running && !isLocalFor(t)) {
+      stopJob();
+      toast('先把这个任务停了，再移除密钥');
+    }
+    session.settings.key = '';
+    session.settings.real = false;
+    session.settings.provider = 'local';
+    session.connected = true;
+    saveVault();
+    try {
+      const s = session.settings;
+      localStorage.setItem('petit-clone-settings', JSON.stringify({ provider: 'local', model: s.model, base: s.base, real: false, supervision: s.supervision }));
+    } catch (e) { /* 忽略 */ }
+    $('setKey').value = '';
+    $('setReal').checked = false;
+    $('setProvider').value = 'local';
+    syncProviderFields();
+    updateForgetButton();
+    if (!running) toast('密钥已经抹掉，改用本地规划器');
+    render();
+  }
+
+  function updateForgetButton() {
+    const b = $('forgetKey');
+    if (!b) return;
+    b.style.display = session.settings.key ? '' : 'none';
+  }
+
+  async function probeBase() {
+    const hint = $('baseHint');
+    const key = $('setKey').value.trim();
+    const raw = $('setBase').value.trim();
+    if (!raw) return;
+    const n = normBase(raw);
+    let base = n.base;
+    $('setBase').value = base;
+    hint.textContent = '正在问这个地址有没有模型列表…';
+    const get = async (b) => {
+      try {
+        const r = await fetchPlan(b + '/models', { headers: key ? { Authorization: 'Bearer ' + key } : {} });
+        if (!r) return { net: true };
+        if (!r.ok) return { status: r.status };
+        const j = await r.json().catch(() => null);
+        const list = j && (j.data || j.models);
+        return { status: r.status, models: Array.isArray(list) ? list.length : 0 };
+      } catch (e) { return { net: true }; }
+    };
+    let r = await get(base);
+    if (r.net) {
+      hint.textContent = '连不上：可能断网，或对方没允许网页直接调用（需要服务端允许跨域）。';
+      return;
+    }
+    const hasVer = /\/v\d+[a-z0-9]*$/i.test(base);
+    if ((r.models === 0 || r.status === 404 || r.status === 405) && !hasVer) {
+      const r2 = await get(base + '/v1');
+      if (r2.models) {
+        $('setBase').value = base + '/v1';
+        hint.textContent = `这个地址少了版本段，已经补成 ${base}/v1（只补这一次，不会换成别的域名）。`;
+        return;
+      }
+      hint.textContent = '这个地址回的不是模型列表，可能指到了网页；试试以 /v1 结尾的接口地址。';
+      return;
+    }
+    if (r.models) {
+      hint.textContent = `这个地址认得通，列出了 ${r.models} 个模型。`;
+      return;
+    }
+    hint.textContent = '对方回了 ' + (r.status || '空') + '，没有模型列表；可能这个网关不提供 /models。';
+  }
+
+  function connectLocal() {
+    session.settings.provider = 'local';
+    session.settings.real = false;
+    session.connected = true;
+    session.state = 'idle';
+    try {
+      const s = session.settings;
+      localStorage.setItem('petit-clone-settings', JSON.stringify({ provider: s.provider, model: s.model, base: s.base, real: s.real, supervision: s.supervision }));
+    } catch (e) { /* 忽略 */ }
+    render();
+    toast('本地规划器已就位');
+  }
+
+  /* ---------- 真实模型（可选） ---------- */
+
+  function scrub(text) {
+    const key = session.settings.key || '';
+    let s = String(text || '');
+    if (key) s = s.split(key).join('sk-***');
+    return s.replace(/sk-[A-Za-z0-9_\-]{6,}/g, 'sk-***');
+  }
+
+  function faultOf(status) {
+    if (status === 401 || status === 403) return { kind: 'key', text: '对方不认这把密钥。检查有没有复制少字符，或换一把。' };
+    if (status === 404 || status === 405) return { kind: 'base', text: '这个地址没有可用的对话接口。OpenAI 兼容的网关通常以 /v1 结尾。' };
+    if (status === 429) return { kind: 'rate', text: '请求太密，被对方限流了。等半分钟再试。' };
+    if (status >= 500) return { kind: 'server', text: '对方服务出了故障，不是你的配置问题。' };
+    if (status === 400) return { kind: 'bad', text: '请求被拒了，多半是模型名对不上这个网关。' };
+    return { kind: 'http', text: `对方回了 HTTP ${status}，这次没发出去。` };
+  }
+
+  function normBase(raw) {
+    const v = String(raw || '').trim();
+    if (!v) return { base: '' };
+    try {
+      const u = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(v) ? v : 'https://' + v);
+      u.username = '';
+      u.password = '';
+      const loop = ['localhost', '127.0.0.1', '[::1]', '0.0.0.0'].indexOf(u.hostname) >= 0;
+      let upgraded = false;
+      if (u.protocol === 'http:' && !loop) {
+        u.protocol = 'https:';
+        upgraded = true;
+      }
+      return { base: u.toString().replace(/\/+$/, ''), upgraded, loop };
+    } catch (e) {
+      return { base: v, invalid: true };
+    }
+  }
+
+  function netError() {
+    return { kind: 'network', text: '连不上这个地址：可能断网，或对方不允许网页直接调用（要在服务端允许跨域）。' };
+  }
+
+  /* 连接半路断掉算网络故障：重发一次，任务不因此结束（ASST-38） */
+  async function fetchPlan(url, opt) {
+    try {
+      return await fetch(url, opt);
+    } catch (e) {
+      await new Promise((r) => setTimeout(r, 900));
+      try {
+        return await fetch(url, opt);
+      } catch (e2) {
+        return null;
+      }
+    }
+  }
+
+  async function askModel(order, t) {
+    const l = lockOf(t);
+    const s = l || session.settings;
+    const p = PROVIDERS[s.provider] || PROVIDERS.local;
+    const base = normBase(s.base || p.base || '').base;
+    if (!base || !s.key) return { err: { kind: 'key', text: '还没有可用的密钥，先去设置里连一个模型。' } };
+    const brief = {
+      size: [World.W, World.H],
+      stats: World.stats(world),
+      shore: World.shoreCells(world).length,
+      hills: World.hillPeak(world),
+      objects: world.objects.filter((o) => !o.dead).slice(0, 24).map((o) => [o.type, o.x, o.y]),
+    };
+    const sys = `你是谷地工坊的地图助手。根据用户指令和地图摘要，输出严格 JSON：
+{"title":"","summary":"","stages":[{"label":"","detail":"","checkpoint":false,"ops":[{"t":"raise|lower|water|road|field|clear|objects","kind":"pine|house|lamp|flower","cells":[[x,y]]}]}]}
+只允许这些操作；坐标系 ${World.W}x${World.H}，x 向右，y 向下；不要输出解释。`;
+    const res = await fetchPlan(base + '/chat/completions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + s.key },
+      body: JSON.stringify({
+        model: s.model,
+        messages: [{ role: 'system', content: sys }, { role: 'user', content: '地图摘要：' + JSON.stringify(brief) + '\n指令：' + order }],
+        temperature: 0.4,
+      }),
+    });
+    if (!res) return { err: netError() };
+    if (!res.ok) {
+      let detail = '';
+      try { detail = scrub((await res.text()).slice(0, 160)); } catch (e) { /* 忽略 */ }
+      const f = faultOf(res.status);
+      return { err: { ...f, detail } };
+    }
+    let data;
+    try {
+      data = await res.json();
+    } catch (e) {
+      return { err: { kind: 'shape', text: '对方回的不是对话结果，可能地址指到了网页而不是接口。' } };
+    }
+    const text = data.choices && data.choices[0] && data.choices[0].message.content;
+    const m = String(text || '').match(/\{[\s\S]*\}/);
+    if (!m) return { plan: null };
+    let plan;
+    try { plan = JSON.parse(m[0]); } catch (e) { return { plan: null }; }
+    if (!plan.stages || !plan.stages.length) return { plan: null };
+    plan.zones = plan.zones || [];
+    return { plan };
+  }
+
+  /* ---------- 吉祥物 ---------- */
+
+  const SPRITE = [
+    '........................',
+    '....oo..........oo......',
+    '...offo........offo.....',
+    '...offffooooofffffo.....',
+    '...offfffffffffffffo....',
+    '..offfffffffffffffffo...',
+    '..offfffffffffffffffo...',
+    '..offeoffffffffeofffo...',
+    '..offfffffnnffffffffo...',
+    '...offfffwwwwfffffo.....',
+    '...offffwwwwwwfffo......',
+    '....offfwwwwwwffo.......',
+    '.....ooooooooooo........',
+    '...dddddddddddddddd.....',
+    '...dDDDDDDDDDDDDDDd.....',
+    '...dDppppppppppppDd.....',
+    '...dDpwwwwwwwwwwpDd.....',
+    '...dDpwwwwwwwwwwpDd.....',
+    '...dDppppppppppppDd.....',
+    '...dddddddddddddddd.....',
+    '........................',
+    '........................',
+  ];
+
+  const PAL = {
+    o: '#3f3626', f: '#e8b276', F: '#c98f55', w: '#fff8e4', e: '#3f3626',
+    n: '#4a3a2c', d: '#b08050', D: '#8e6238', p: '#fffdf0',
+  };
+
+  function drawMascot(canvas, asleep) {
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const scale = 4;
+    canvas.width = 24 * scale;
+    canvas.height = 22 * scale;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.imageSmoothingEnabled = false;
+    for (let y = 0; y < SPRITE.length; y++) {
+      for (let x = 0; x < SPRITE[y].length; x++) {
+        let ch = SPRITE[y][x];
+        if (asleep && ch === 'e') ch = 'f';
+        if (asleep && y === 7 && (x === 5 || x === 6 || x === 14 || x === 15)) ch = 'e';
+        if (ch === '.') continue;
+        ctx.fillStyle = PAL[ch] || '#000';
+        ctx.fillRect(x * scale, y * scale, scale, scale);
+      }
+    }
+    if (asleep) {
+      ctx.fillStyle = 'rgba(120,100,70,0.5)';
+      ctx.font = '9px sans-serif';
+      ctx.fillText('z', 19 * scale, 3 * scale);
+      ctx.fillText('z', 21 * scale, 1.4 * scale);
+    } else {
+      ctx.fillStyle = '#3f3626';
+      ctx.fillRect(5 * scale, 7 * scale, scale, scale);
+      ctx.fillRect(15 * scale, 7 * scale, scale, scale);
+    }
+  }
+
+  /* ---------- 对外 ---------- */
+
+  function init(opts) {
+    world = opts.world;
+    renderer = opts.renderer;
+    try {
+      const saved = JSON.parse(localStorage.getItem('petit-clone-settings') || 'null');
+      if (saved) {
+        Object.assign(session.settings, saved);
+        const vaultKey = readVault();
+        if (vaultKey) session.settings.key = vaultKey;
+        session.connected = saved.provider === 'local' ? true : (!saved.real || !!vaultKey);
+      }
+    } catch (e) {}
+
+    const savedJob = readPersistedJob();
+    if (savedJob && savedJob.plan && savedJob.plan.stages && savedJob.baseline) {
+      const t = {
+        id: 't' + Date.now(),
+        order: savedJob.order || '',
+        status: 'paused',
+        plan: savedJob.plan,
+        results: savedJob.results || [],
+        notes: savedJob.notes || [],
+        startedAt: savedJob.startedAt || Date.now(),
+        endedAt: 0,
+        stageIdx: savedJob.stageIdx || 0,
+        changeCount: savedJob.changeCount || 0,
+        flipped: false,
+        undone: false,
+        baseline: savedJob.baseline,
+        userBase: savedJob.userBase || 0,
+        restored: true,
+        restoredData: { queue: savedJob.queue, agg: savedJob.agg },
+        stepBase: null,
+      };
+      session.turns.push(t);
+      session.active = t;
+      session.state = 'paused';
+      session.connected = true;
+      renderer.setZones(t.plan.zones || []);
+    }
+
+    render();
+
+    const ta = $('composer');
+    ta.addEventListener('input', autoGrow);
+    ta.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+        e.preventDefault();
+        sendOrder(ta.value);
+      }
+    });
+    $('sendBtn').addEventListener('click', () => sendOrder(ta.value));
+    $('gearBtn').addEventListener('click', openSettings);
+    $('dockBtn').addEventListener('click', () => {
+      document.body.classList.toggle('panel-left');
+      toast(document.body.classList.contains('panel-left') ? '面板停靠到左侧' : '面板停靠到右侧');
+      setTimeout(() => renderer.resize(), 340);
+    });
+    $('hideBtn').addEventListener('click', () => togglePanel(false));
+    $('agentEntry').addEventListener('click', () => togglePanel(true));
+
+    $('setProvider').addEventListener('change', syncProviderFields);
+    $('setKey').addEventListener('input', () => {
+      const key = $('setKey').value.trim();
+      if (!key) return;
+      const p = detectProvider(key);
+      if (p && $('setProvider').value === 'auto') {
+        $('keyHint').textContent = `看起来是 ${PROVIDERS[p].name} 的密钥，保存后会按它去连。`;
+      } else if (p) {
+        $('keyHint').textContent = `这把密钥看起来属于 ${PROVIDERS[p].name}；当前选的是 ${PROVIDERS[$('setProvider').value] ? PROVIDERS[$('setProvider').value].name : '自定义'}。`;
+      } else if (key.length > 12) {
+        $('keyHint').textContent = '认不出是哪家的密钥，请在下面选「自定义接口」并填地址。';
+      }
+    });
+    $('saveSettings').addEventListener('click', saveSettings);
+    $('forgetKey').addEventListener('click', forgetKey);
+    $('checkBase').addEventListener('click', probeBase);
+    updateForgetButton();
+    document.querySelectorAll('#supervisionSeg button').forEach((b) => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('#supervisionSeg button').forEach((x) => x.classList.remove('is-on'));
+        b.classList.add('is-on');
+      });
+    });
+    document.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => {
+      b.closest('.modal-mask').classList.remove('is-open');
+    }));
+
+    // 记录区的事件委托（data-act 在重渲染后仍有效）
+    $('record').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-act]');
+      if (!btn) return;
+      const name = btn.dataset.act;
+      if (name === 'sketch') {
+        $('composer').value = btn.dataset.fill || '';
+        $('composer').focus();
+        autoGrow();
+        return;
+      }
+      act(name, btn);
+    });
+  }
+
+  function togglePanel(open) {
+    session.panelOpen = open;
+    $('panel').classList.toggle('is-hidden', !open);
+    $('agentEntry').classList.toggle('is-active', open);
+    setTimeout(() => renderer.resize(), 360);
+  }
+
+  let toastTimer = null;
+  function toast(msg) {
+    const node = $('toast');
+    node.textContent = msg;
+    node.classList.add('is-on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => node.classList.remove('is-on'), 2200);
+  }
+
+  window.Panel = {
+    init,
+    render,
+    sendOrder,
+    togglePanel,
+    isOpen: () => session.panelOpen,
+    state: session,
+    toast,
+  };
+})();
+</script>
+<script>/* 谷地工坊 Agent 复刻 —— 编辑器与舞台 */
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const canvas = $('map');
+  const world = World.loadState(readSave());
+  const renderer = new Renderer(canvas);
+  renderer.setWorld(world);
+  autosave();
+
+  let tool = 'browse';
+  let undoStack = [];
+  let strokeSnapshot = null;
+  let drag = null;
+  let lastCellKey = '';
+  let scene = 'day';
+
+  const TOOL_HINT = {
+    browse: '<b>拖动</b>平移 · <b>滚轮</b>缩放 · <b>右键</b>转视角',
+    raise: '<b>按住拖动</b>堆高地面 · 最高三层',
+    water: '<b>按住拖动</b>画出水塘与溪流',
+    road: '<b>按住拖动</b>铺出小径与广场',
+    tree: '<b>点一下</b>种一棵树',
+    house: '<b>点一下</b>放一间房 · 需要平地',
+    erase: '<b>点一下</b>收走物件或削低地面',
+  };
+
+  const TOOL_NAMES = { browse: '浏览', raise: '山体', water: '水体', road: '路面', tree: '种树', house: '房屋', erase: '橡皮' };
+
+  const SAVE_KEY = 'petit-clone-world';
+  function readSave() {
+    try { return JSON.parse(localStorage.getItem('petit-clone-world') || 'null'); } catch (e) { return null; }
+  }
+  function autosave() {
+    let last = -1;
+    setInterval(() => {
+      if (world.version === last) return;
+      last = world.version;
+      try { localStorage.setItem(SAVE_KEY, JSON.stringify(World.saveState(world))); } catch (e) { /* 存不下就算了 */ }
+    }, 1200);
+  }
+
+  function setTool(next) {
+    tool = next;
+    document.querySelectorAll('#tools .tool').forEach((b) => b.classList.toggle('is-active', b.dataset.tool === next));
+    canvas.classList.toggle('is-painting', next !== 'browse');
+    $('hint').innerHTML = TOOL_HINT[next] || TOOL_HINT.browse;
+  }
+
+  document.querySelectorAll('#tools .tool').forEach((b) => {
+    b.addEventListener('click', () => setTool(b.dataset.tool));
+  });
+
+  /* ---------- 指针 ---------- */
+
+  function localPoint(e) {
+    const r = canvas.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top };
+  }
+
+  function cellAt(e) {
+    const p = localPoint(e);
+    return renderer.hitTest(p.x, p.y);
+  }
+
+  canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+
+  canvas.addEventListener('pointerdown', (e) => {
+    canvas.setPointerCapture(e.pointerId);
+    const p = localPoint(e);
+    const cell = cellAt(e);
+    if (e.button === 2 || e.button === 1 || (tool === 'browse' && e.altKey)) {
+      drag = { mode: 'orbit', x: p.x, y: p.y };
+      canvas.classList.add('is-orbit');
+      return;
+    }
+    if (tool === 'browse' || e.button === 1 || e.shiftKey) {
+      drag = { mode: 'pan', x: p.x, y: p.y };
+      return;
+    }
+    if (!cell) return;
+    pushUndo();
+    strokeSnapshot = World.snapshot(world, '手动编辑', 'user');
+    drag = { mode: 'paint' };
+    paint(cell);
+  });
+
+  canvas.addEventListener('pointermove', (e) => {
+    const p = localPoint(e);
+    if (!drag) {
+      const cell = cellAt(e);
+      renderer.setHover(cell);
+      return;
+    }
+    if (drag.mode === 'pan') {
+      const dx = p.x - drag.x;
+      const dy = p.y - drag.y;
+      drag.x = p.x;
+      drag.y = p.y;
+      renderer.goal.ox += dx;
+      renderer.goal.oy += dy;
+      renderer.cam.ox += dx;
+      renderer.cam.oy += dy;
+      renderer.invalidate();
+      return;
+    }
+    if (drag.mode === 'orbit') {
+      const dx = p.x - drag.x;
+      const dy = p.y - drag.y;
+      drag.x = p.x;
+      drag.y = p.y;
+      renderer.goal.yaw += dx * 0.008;
+      renderer.goal.pitch = Math.max(0.34, Math.min(1.28, renderer.goal.pitch + dy * 0.004));
+      return;
+    }
+    if (drag.mode === 'paint') {
+      const cell = cellAt(e);
+      if (!cell) return;
+      const key = cell.x + ',' + cell.y;
+      if (key === lastCellKey) return;
+      lastCellKey = key;
+      paint(cell);
+    }
+  });
+
+  function endDrag() {
+    if (drag && drag.mode === 'paint' && strokeSnapshot) {
+      undoStack.push(strokeSnapshot);
+      strokeSnapshot = null;
+      if (Panel.state.state === 'idle' || !Panel.state.active) Panel.render();
+    }
+    drag = null;
+    lastCellKey = '';
+    canvas.classList.remove('is-orbit');
+  }
+
+  canvas.addEventListener('pointerup', endDrag);
+  canvas.addEventListener('pointercancel', endDrag);
+  canvas.addEventListener('pointerleave', () => { if (!drag) renderer.setHover(null); });
+
+  canvas.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    const p = localPoint(e);
+    renderer.zoomAt(e.deltaY < 0 ? 1.1 : 0.9, p.x, p.y);
+  }, { passive: false });
+
+  /* ---------- 手动编辑 ---------- */
+
+  function pushUndo() {
+    undoStack.push(World.snapshot(world, '手动编辑', 'user'));
+    if (undoStack.length > 24) undoStack.shift();
+  }
+
+  function paint(cell) {
+    const { x, y } = cell;
+    const i = World.at(world, x, y);
+    if (i < 0) return;
+    const h = world.height[i];
+    if (tool === 'raise') {
+      if (h < 0 || h >= 3) { Panel.toast(h >= 3 ? '这里已经是最高一层' : '水面上不能堆山'); return; }
+      world.height[i] = h + 1;
+      if (world.type[i] === World.T.WATER) { Panel.toast('先用水体工具把水改掉'); return; }
+      if (world.type[i] === World.T.ROAD || world.type[i] === World.T.FIELD) world.type[i] = World.T.GRASS;
+    } else if (tool === 'water') {
+      if (h < 0) return;
+      if (World.objectAt(world, x, y)) { Panel.toast('这里有个物件挡着'); return; }
+      world.height[i] = 0;
+      world.type[i] = World.T.WATER;
+      world.pier[i] = 0;
+    } else if (tool === 'road') {
+      if (h < 0 || world.type[i] === World.T.WATER) { Panel.toast('路要铺在陆地上'); return; }
+      world.type[i] = World.T.ROAD;
+    } else if (tool === 'tree') {
+      if (!World.addObject(world, { type: 'pine', x, y, rot: 0 })) { Panel.toast('这里放不下'); return; }
+    } else if (tool === 'house') {
+      if (!World.addObject(world, { type: 'house', x, y, rot: 0 })) { Panel.toast('房屋要放在 2×2 的平地上'); return; }
+    } else if (tool === 'erase') {
+      const o = World.objectAt(world, x, y);
+      if (o) {
+        world.objects = world.objects.filter((q) => q !== o);
+      } else if (h > 0) {
+        world.height[i] = h - 1;
+      } else if (world.type[i] !== World.T.GRASS && world.type[i] !== World.T.WATER) {
+        world.type[i] = World.T.GRASS;
+      }
+    }
+    world.version++;
+    world.userEdits = (world.userEdits || 0) + 1;
+    renderer.invalidate();
+    renderer.addPuff(x, y, tool === 'water' ? 'water' : tool === 'tree' || tool === 'house' ? 'green' : 'dust');
+  }
+
+  window.addEventListener('keydown', (e) => {
+    const inField = /input|textarea|select/i.test(document.activeElement && document.activeElement.tagName);
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !inField) {
+      e.preventDefault();
+      const s = undoStack.pop();
+      if (s) {
+        World.restore(world, s);
+        renderer.invalidate();
+        Panel.render();
+        Panel.toast('撤回一步');
+      }
+    }
+    if (e.key === 'Escape') {
+      document.querySelectorAll('.modal-mask.is-open').forEach((m) => m.classList.remove('is-open'));
+    }
+  });
+
+  /* ---------- 视图 ---------- */
+
+  let view3d = true;
+  function applyView() {
+    renderer.setView(view3d ? '3d' : '2d');
+    $('viewLabel').textContent = view3d ? '3D' : '2D';
+    $('viewBtn').classList.toggle('is-on', view3d);
+    setTimeout(() => renderer.fit(0.9), 80);
+  }
+
+  $('viewBtn').addEventListener('click', () => {
+    view3d = !view3d;
+    applyView();
+    Panel.toast(view3d ? '把星球立起来看' : '摊平看整张图');
+  });
+
+  $('fitBtn').addEventListener('click', () => renderer.fit(0.92));
+
+  const SCENES = [
+    { id: 'day', label: '正午', color: '#7EA83F' },
+    { id: 'dusk', label: '黄昏', color: '#D9A850' },
+    { id: 'night', label: '夜里', color: '#6B7C96' },
+  ];
+  let sceneIdx = 0;
+  $('sceneBtn').addEventListener('click', () => {
+    sceneIdx = (sceneIdx + 1) % SCENES.length;
+    scene = SCENES[sceneIdx].id;
+    renderer.setScene(scene);
+    $('sceneBtn').innerHTML = `<span class="chip-dot" style="background:${SCENES[sceneIdx].color}"></span>${SCENES[sceneIdx].label}`;
+  });
+
+  $('layerBtn').addEventListener('click', (e) => {
+    e.stopPropagation();
+    const pop = $('layersPop');
+    const r = $('layerBtn').getBoundingClientRect();
+    pop.style.left = Math.max(12, r.left - 210) + 'px';
+    pop.style.top = r.top + 'px';
+    pop.classList.toggle('is-open');
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('#layersPop') && !e.target.closest('#layerBtn')) $('layersPop').classList.remove('is-open');
+  });
+
+  function syncLayers() {
+    renderer.setLayers({
+      grid: $('cbGrid').checked,
+      objects: $('cbObjects').checked,
+      zones: $('cbZones').checked,
+      labels: $('cbLabels').checked,
+    });
+    $('gridBtn').classList.toggle('is-on', $('cbGrid').checked);
+  }
+  ['cbGrid', 'cbObjects', 'cbZones', 'cbLabels'].forEach((id) => $(id).addEventListener('change', syncLayers));
+  $('gridBtn').addEventListener('click', () => {
+    $('cbGrid').checked = !$('cbGrid').checked;
+    syncLayers();
+  });
+
+  /* ---------- 分享 ---------- */
+
+  $('shareBtn').addEventListener('click', () => $('shareModal').classList.add('is-open'));
+
+  function download(name, url, revoke) {
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    if (revoke) setTimeout(() => URL.revokeObjectURL(url), 4000);
+  }
+
+  $('exportPng').addEventListener('click', () => {
+    renderer.draw();
+    const url = canvas.toDataURL('image/png');
+    download('谷地工坊-复刻-' + Date.now() + '.png', url);
+    $('shareModal').classList.remove('is-open');
+    Panel.toast('图片已存到下载文件夹');
+  });
+
+  $('exportJson').addEventListener('click', () => {
+    renderer.draw();
+    const data = {
+      app: 'petit-clone',
+      version: 1,
+      size: [World.W, World.H],
+      height: Array.from(world.height),
+      type: Array.from(world.type),
+      pier: Array.from(world.pier),
+      objects: world.objects.filter((o) => !o.dead),
+      savedAt: new Date().toISOString(),
+    };
+    const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
+    download('谷地工坊-复刻-' + Date.now() + '.json', URL.createObjectURL(blob), true);
+    $('shareModal').classList.remove('is-open');
+    Panel.toast('存档已存到下载文件夹');
+  });
+
+  $('importJson').addEventListener('click', () => $('importFile').click());
+
+  $('importFile').addEventListener('change', async (e) => {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    try {
+      const data = JSON.parse(await f.text());
+      if (!data || !Array.isArray(data.height) || data.height.length !== World.W * World.H) throw new Error('bad');
+      World.restore(world, {
+        height: data.height,
+        type: data.type,
+        pier: data.pier || new Array(World.W * World.H).fill(0),
+        objects: data.objects || [],
+      });
+      try { localStorage.setItem(SAVE_KEY, JSON.stringify(World.saveState(world))); } catch (err) { /* 忽略 */ }
+      renderer.invalidate();
+      renderer.fit(0.9);
+      renderer.draw();
+      $('shareModal').classList.remove('is-open');
+      Panel.toast('存档已打开');
+    } catch (err) {
+      Panel.toast('这份存档读不了');
+    }
+    e.target.value = '';
+  });
+
+  $('resetWorld').addEventListener('click', () => {
+    try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* 忽略 */ }
+    location.reload();
+  });
+
+  /* ---------- 启动 ---------- */
+  function boot() {
+    renderer.resize();
+    renderer.fit(0.9);
+    renderer.draw();
+    Panel.init({ world, renderer });
+    setTool('browse');
+    applyView();
+    $('viewBtn').classList.add('is-on');
+
+    const ro = new ResizeObserver(() => {
+      renderer.resize();
+      renderer.draw();
+    });
+    ro.observe($('stage'));
+
+    // 开局先让地图动一下，像刚打开
+    setTimeout(() => renderer.fit(0.9), 60);
+  }
+
+  renderer.attach(canvas);
+  boot();
+
+  window.__app = { world, renderer, get tool() { return tool; }, setTool, undoStack };
+})();
+
+</script>
+</body>
+</html>

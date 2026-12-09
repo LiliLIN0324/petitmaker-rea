@@ -712,6 +712,71 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
   font-weight: 600;
 }
 
+.result-badge.err {
+  background: #f6ddd2;
+  border-color: #e6bfae;
+  color: #8a4a32;
+}
+
+.err-text {
+  margin: 10px 0 0;
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--ink);
+}
+
+.err-detail {
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #f4ecd3;
+  border: 1px solid #e6dab2;
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+  word-break: break-word;
+}
+
+.btn-row.wrap {
+  flex-wrap: wrap;
+}
+
+.step-list {
+  padding-left: 16px;
+  margin: 8px 0 0;
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.step-list li.is-undone {
+  color: var(--ink-faint);
+}
+
+.step-list li.is-undone s,
+.step-list li.is-undone {
+  text-decoration: line-through;
+  text-decoration-color: rgba(120, 110, 90, 0.45);
+}
+
+.step-undo {
+  margin-left: 4px;
+  font-size: 11px;
+}
+
+.confirm-box {
+  background: #fbeee4;
+  border: 1px solid #e8cdb8;
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+
+.confirm-box p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: #7d4a30;
+}
+
 .receipt {
   position: relative;
 }
@@ -1151,6 +1216,8 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
         <label for="setKey">API 密钥</label>
         <input id="setKey" type="password" placeholder="sk-..." autocomplete="off">
         <div class="hint-line" id="keyHint">密钥只存在本机浏览器里，不会经过任何中转服务器。</div>
+        <div class="hint-line" id="keyNote" hidden></div>
+        <button class="text-link" id="forgetKey" type="button" style="margin-top:8px;display:none">移除这把密钥</button>
       </div>
       <div class="field only-real">
         <label for="setModel">模型</label>
@@ -1159,6 +1226,8 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
       <div class="field only-custom">
         <label for="setBase">接口地址</label>
         <input id="setBase" type="url" placeholder="https://your-gateway/v1">
+        <div class="hint-line" id="baseHint">只接受 https；本机回环地址可以用 http。以网关页面代替接口的地址会被认出来。</div>
+        <button class="text-link" id="checkBase" type="button" style="margin-top:8px">检查这个地址</button>
       </div>
       <div class="field only-real">
         <label class="check-row" style="padding:0"><input type="checkbox" id="setReal"> 让模型自己拟计划（实验，失败时自动回落到本地规划器）</label>
@@ -1241,6 +1310,7 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
       pier: new Uint8Array(W * H),
       objects: [],
       version: 0,
+      userEdits: 0,
     };
     generate(w);
     return w;
@@ -3000,7 +3070,7 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
 
   function plan(order, w, variant) {
     const text = String(order || '');
-    if (!text.trim()) return { clarify: '说说你想在岛上做什么？比如「在山坡上建一个带溪流的小村」。' };
+    if (!text.trim()) return { clarify: '说说你想在岛上做什么？比如「在山坡上建一个带溪流的小村」。', suggest: ['在湾边建一座渔村', '在山坡上建一个小村，带溪流', '把一块空地改成梯田'] };
     if (has(text, ['清空', '拆掉', '移除', '删掉', '铲平'])) return clearPlan(w, text);
     if (has(text, ['渔村', '栈道', '码头', '海岸', '海边'])) return shoreVillage(w, text, variant);
     if (has(text, ['山坡', '山村', '溪流', '村落', '山谷', '山脊'])) return hillVillage(w, text, variant);
@@ -3011,6 +3081,7 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
     if (has(text, ['房', '屋', '家', '建筑'])) return housePlan(w, text);
     return {
       clarify: '这件事我想先确认一下：你是想动地形（山、水），还是铺路、盖房、种树？也可以直接说个范围，比如「西北山坡」。',
+      suggest: ['在湾边建一座渔村', '在山坡上建一个小村，带溪流', '把一块空地改成梯田', '清空西南角的地面'],
     };
   }
 
@@ -3105,6 +3176,62 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
   let clock = null;
   let noteHandler = null;
 
+  const JOB_KEY = 'petit-clone-job';
+  const VAULT_KEY = 'petit-clone-vault';
+
+  /* 密钥不在明面上存放：过一层可逆混淆，和原站「不以明文保存」的做法对齐（ASST-03） */
+  function sealKey(k) {
+    try {
+      return btoa(unescape(encodeURIComponent('pk:' + k))).split('').reverse().join('');
+    } catch (e) { return ''; }
+  }
+  function unsealKey(v) {
+    try {
+      const raw = decodeURIComponent(escape(atob(String(v || '').split('').reverse().join(''))));
+      return raw.indexOf('pk:') === 0 ? raw.slice(3) : '';
+    } catch (e) { return ''; }
+  }
+  function saveVault() {
+    try {
+      if (session.settings.key) localStorage.setItem(VAULT_KEY, sealKey(session.settings.key));
+      else localStorage.removeItem(VAULT_KEY);
+    } catch (e) { /* 忽略 */ }
+  }
+  function readVault() {
+    try { return unsealKey(localStorage.getItem(VAULT_KEY)); } catch (e) { return ''; }
+  }
+
+  function persistJob() {
+    const t = session.active;
+    if (!t || !t.plan || !['building', 'paused', 'await-step'].includes(t.status)) {
+      try { localStorage.removeItem(JOB_KEY); } catch (e) { /* 忽略 */ }
+      return;
+    }
+    try {
+      localStorage.setItem(JOB_KEY, JSON.stringify({
+        order: t.order,
+        plan: t.plan,
+        results: t.results,
+        stageIdx: t.stageIdx,
+        changeCount: t.changeCount,
+        baseline: t.baseline,
+        notes: t.notes,
+        startedAt: t.startedAt,
+        userBase: t.userBase || 0,
+        queue: job ? job.queue : null,
+        agg: job ? job.agg : null,
+      }));
+    } catch (e) { /* 存不下就算了 */ }
+  }
+
+  function clearPersistedJob() {
+    try { localStorage.removeItem(JOB_KEY); } catch (e) { /* 忽略 */ }
+  }
+
+  function readPersistedJob() {
+    try { return JSON.parse(localStorage.getItem(JOB_KEY) || 'null'); } catch (e) { return null; }
+  }
+
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   }
@@ -3135,6 +3262,7 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
     if (t.status === 'paused') return 'paused';
     if (t.status === 'done') return 'done';
     if (t.status === 'stopped') return 'stopped';
+    if (t.status === 'error') return 'stopped';
     if (t.status === 'clarify') return 'idle';
     return 'idle';
   }
@@ -3150,9 +3278,10 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
       case 'await': return { title: '等你确认', sub: `${total} 步` };
       case 'await-step': return { title: '等你点头', sub: `第 ${(t.stageIdx || 0) + 1} 步，共 ${total} 步` };
       case 'building': return { title: '正在施工', sub: `第 ${Math.min(total, (t.stageIdx || 0) + 1)} 步，共 ${total} 步` };
-      case 'paused': return { title: '已暂停', sub: '停在这一步，随时继续' };
+      case 'paused': return { title: '已暂停', sub: t.restored ? '关掉页面前停在这里' : '停在这一步，随时继续' };
       case 'done': return t.undone ? { title: '已撤回', sub: '岛回到开工前' } : { title: '全部完成', sub: `${t.changeCount || 0} 处改动` };
       case 'stopped': return { title: '已停止', sub: '已经建好的部分留在岛上' };
+      case 'error': return { title: '没连上', sub: '这一步没发出去' };
       case 'clarify': return { title: '想确认一下', sub: '还差一点信息' };
       default: return { title: '等待指令', sub: '' };
     }
@@ -3190,9 +3319,11 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
 
   /* ---------- 记录区 ---------- */
 
-  function render() {
+  function render(opts) {
     renderHeader();
     const rec = $('record');
+    const nearBottom = rec.scrollHeight - rec.scrollTop - rec.clientHeight < 90;
+    const prevTop = rec.scrollTop;
     const t = session.active;
     let html = '';
     if (!session.connected && !session.turns.length) {
@@ -3205,10 +3336,9 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
     }
     rec.innerHTML = html;
     renderComposer();
-    const scroller = rec;
-    if (scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight < 260) {
-      requestAnimationFrame(() => { scroller.scrollTop = scroller.scrollHeight; });
-    }
+    if (opts && opts.top) rec.scrollTop = 0;
+    else if (nearBottom) requestAnimationFrame(() => { rec.scrollTop = rec.scrollHeight; });
+    else rec.scrollTop = prevTop;
     updateProgressDom();
   }
 
@@ -3250,12 +3380,32 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
     if (t.plan && t.plan.read && t.status !== 'thinking') {
       h += `<div class="sheet plain"><div class="order-text"><span class="who">她</span><span style="color:var(--ink-soft)">${esc(t.plan.read)}</span></div></div>`;
     }
+    (t.notes || []).forEach((n) => {
+      const txt = typeof n === 'string' ? n : n.text;
+      h += `<div class="sheet plain"><div class="order-text"><span class="who">你</span><span>${esc(txt)}</span></div>
+        <div style="margin-top:6px;font-size:12px;color:var(--ink-soft)">她：记下了，这一步做完就照办。</div></div>`;
+    });
     if (t.status === 'thinking') {
       h += `<div class="sheet"><div class="nap"><span class="zzz">· · ·</span><span>正在读地图、拆步骤…</span></div></div>`;
     }
     if (t.status === 'clarify') {
+      const opts = t.suggest || [];
       h += `<div class="sheet"><p style="margin:0 0 10px">${esc(t.clarify)}</p>
-        <div class="plan-foot">可以说得具体一点，比如「西北的山坡」「东边靠海的空地」。</div></div>`;
+        ${opts.length ? `<div class="btn-row wrap">${opts.map((o, i) => `<button class="btn btn-ghost btn-small" data-act="draft" data-fill="${esc(o)}">${esc(o)}</button>`).join('')}</div>` : ''}
+        <div class="plan-foot">可以说得具体一点，比如「西北的山坡」「东边靠海的空地」。选一个只会填进输入框，不会替你发出去。</div></div>`;
+    }
+    if (t.status === 'error' && t.error) {
+      h += `<div class="sheet">
+        <span class="result-badge err">! 这一步没发出去</span>
+        <p class="err-text">${esc(t.error.text || '请求失败了。')}</p>
+        ${t.error.detail ? `<div class="err-detail">${esc(t.error.detail)}</div>` : ''}
+        <div class="btn-row">
+          <button class="btn btn-primary btn-small" data-act="retry">重试</button>
+          <button class="btn btn-ghost btn-small" data-act="fix-key">改密钥</button>
+          <button class="btn btn-ghost btn-small" data-act="use-local">用本地规划器</button>
+        </div>
+        <div class="plan-foot">地图没有被改动。</div>
+      </div>`;
     }
     if (t.plan && (t.status === 'await' || t.status === 'await-step' || t.status === 'building' || t.status === 'paused' || t.status === 'stopped')) {
       h += planSheet(t);
@@ -3302,7 +3452,7 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
       : t.status === 'await-step'
         ? `下一步是「${esc(plan.stages[t.results.length] ? plan.stages[t.results.length].label : '')}」，它改动的范围比较大，先问你一声。`
         : building
-          ? (done === 0 ? '先把地基铺开，马上就能看见东西立起来。' : done >= total ? '收尾，对一遍你原话里的要求。' : '过半了，' + esc(plan.stages[Math.min(done, total - 1)].label) + '正在进行。')
+          ? (done === 0 ? '先把地基铺开，马上就能看见东西立起来。' : done >= total ? '收尾，对一遍你原话里的要求。' : (done * 2 >= total ? '过半了，' : '还在前半段，') + esc(plan.stages[Math.min(done, total - 1)].label) + '正在进行。')
           : '';
 
     const footer = t.status === 'await'
@@ -3349,6 +3499,8 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
   function receiptSheet(t) {
     const r = t.receipt || {};
     const thumb = t.thumb || '';
+    const changed = (r.tiles || 0) + (r.objects || 0) > 0;
+    const canUndo = !t.undone && changed;
     return `<div class="sheet">
       <span class="result-badge">${t.undone ? '↩ 已撤回' : '✓ 已建成'}</span>
       <h3 class="sheet-title" style="margin-top:10px">${esc(t.plan.title)}</h3>
@@ -3361,13 +3513,19 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
       <div class="receipt ${t.flipped ? 'is-flipped' : ''}" style="margin-top:10px">
         ${t.flipped ? `<div class="receipt-panel">
           <h5>这次建了什么</h5>
-          <ul>${(t.results || []).map((s) => `<li>${esc(s.label)} · ${esc(s.detail || s.short)}</li>`).join('')}</ul>
+          <ul class="step-list">${(t.results || []).map((s, i) => `<li>${esc(s.label)} · ${esc(s.detail || s.short)}${!t.undone && i === t.results.length - 1 ? ` <button class="text-link step-undo" data-act="undo-step">撤回这一步</button>` : ''}</li>`).join('')}${(t.undoneList || []).map((s) => `<li class="is-undone">${esc(s.label)} · 已撤回</li>`).join('')}</ul>
           <h5 style="margin-top:12px">撤回会收回什么</h5>
-          <p style="font-size:12px;color:var(--ink-soft);margin:0 0 8px">${t.undone ? '已经撤回，岛上回到开工前的样子。' : `收回本次 ${t.results.length} 步、共 ${r.tiles + r.objects} 处改动；其中 0 处是你自己的编辑。`}</p>
-          <div class="btn-row" style="margin-top:6px">
-            <button class="btn btn-danger btn-small" data-act="undo" ${t.undone ? 'disabled' : ''}>${t.undone ? '已撤回' : '撤回这一单'}</button>
+          <p style="font-size:12px;color:var(--ink-soft);margin:0 0 8px">${t.undone ? '已经撤回，岛上回到开工前的样子。' : `收回本次 ${t.results.length} 步、共 ${(r.tiles || 0) + (r.objects || 0)} 处改动；其中 ${ownEdits(t)} 处是你自己的编辑。`}</p>
+          ${t.confirmUndo ? `<div class="confirm-box">
+            <p>确认把岛退回开工前？你自己的 ${ownEdits(t)} 处编辑也会一并消失。</p>
+            <div class="btn-row" style="margin-top:8px">
+              <button class="btn btn-danger btn-small" data-act="undo-confirm">确认撤回</button>
+              <button class="btn btn-ghost btn-small" data-act="undo-cancel">再想想</button>
+            </div>
+          </div>` : `<div class="btn-row" style="margin-top:6px">
+            ${canUndo ? '<button class="btn btn-danger btn-small" data-act="undo-ask">撤回这一单</button>' : ''}
             <button class="btn btn-ghost btn-small" data-act="flip">翻回正面</button>
-          </div>
+          </div>${!t.undone && !canUndo ? '<div class="plan-foot">这一单没有改到岛，没有可收回的东西。</div>' : ''}`}
         </div>` : `<div class="receipt-panel receipt-front">
           <div style="font-size:12.5px;color:var(--ink-soft);line-height:1.6">${t.undone ? '这一单已经撤回，岛回到开工前。' : '整单可以一次撤回；撤回只收这一单的改动，你之前的编辑不会被动到。'}</div>
           <div class="btn-row" style="margin-top:10px">
@@ -3378,6 +3536,45 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
         <span class="flip-hint">▤ 回执可以翻面</span>
       </div>
     </div>`;
+  }
+
+  function ownEdits(t) {
+    return Math.max(0, (world && world.userEdits ? world.userEdits : 0) - (t.userBase || 0));
+  }
+
+  function undoStep() {
+    const t = session.active;
+    if (!t || !t.stepBase || !t.results.length) return;
+    if (job) {
+      toast('任务还在跑，停下再逐步撤回');
+      return;
+    }
+    const i = t.results.length - 1;
+    const base = t.stepBase[i];
+    if (!base) return;
+    World.restore(world, base);
+    const gone = t.results.splice(i, 1)[0];
+    t.undoneList = t.undoneList || [];
+    t.undoneList.unshift(gone);
+    recountReceipt(t);
+    t.thumb = renderer.snapshotThumb(420, 220);
+    renderer.invalidate();
+    renderer.setZones(t.plan.zones || []);
+    render({ top: true });
+    toast('撤回了一步');
+  }
+
+  function recountReceipt(t) {
+    const base = t.baseline;
+    let tiles = 0;
+    for (let i = 0; i < world.height.length; i++) {
+      if (world.height[i] !== base.height[i] || world.type[i] !== base.type[i]) tiles++;
+    }
+    const before = base.objects.filter((o) => !o.dead).length;
+    const after = world.objects.filter((o) => !o.dead).length;
+    const objects = Math.max(0, after - before);
+    t.changeCount = tiles + objects;
+    t.receipt = { tiles, objects, summary: t.plan.summary };
   }
 
   function historySheet(t) {
@@ -3393,7 +3590,7 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
     });
   }
 
-  function act(name) {
+  function act(name, el) {
     const t = session.active;
     switch (name) {
       case 'settings': openSettings(); break;
@@ -3407,8 +3604,20 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
       case 'resume': resumeJob(); break;
       case 'stop': stopJob(); break;
       case 'undo': undoJob(); break;
+      case 'undo-ask': if (t) { t.confirmUndo = true; render({ top: true }); } break;
+      case 'undo-cancel': if (t) { t.confirmUndo = false; render({ top: true }); } break;
+      case 'undo-confirm': if (t) { t.confirmUndo = false; undoJob(); } break;
+      case 'undo-step': undoStep(); break;
       case 'log': openLog(); break;
-      case 'flip': if (t) { t.flipped = !t.flipped; render(); const s = $('record'); if (s) s.scrollTop = 0; } break;
+      case 'flip': if (t) { t.flipped = !t.flipped; render({ top: true }); } break;
+      case 'retry': retryOrder(); break;
+      case 'fix-key': openSettings(); break;
+      case 'use-local': useLocalInstead(); break;
+      case 'draft': {
+        const fill = el && el.dataset ? el.dataset.fill : '';
+        if (fill) { $('composer').value = fill; autoGrow(); $('composer').focus(); }
+        break;
+      }
     }
   }
 
@@ -3459,6 +3668,9 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
       changeCount: 0,
       flipped: false,
       undone: false,
+      undoneList: [],
+      stepBase: [],
+      userBase: world.userEdits || 0,
       baseline: World.snapshot(world, '开工前', 'agent'),
     };
     session.turns.push(turn);
@@ -3468,17 +3680,47 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
     autoGrow();
     render();
 
-    const delay = isLocal() ? 850 : 600;
+    beginPlan(turn);
+  }
+
+  /* 一单开工时就定下模型与端点，运行中改设置不改变这一单（ASST-14） */
+  function lockOf(t) {
+    return t && t.lock ? t.lock : null;
+  }
+
+  function isLocalFor(t) {
+    const l = lockOf(t);
+    if (!l) return isLocal();
+    return !l.real || (PROVIDERS[l.provider] || {}).local || !l.key;
+  }
+
+  async function requestPlan(order, t) {
+    if (isLocalFor(t)) return { plan: Planner.plan(order, world, session.variant++) };
+    const r = await askModel(order, t);
+    if (r.err) return r;
+    if (!r.plan) return { plan: Planner.plan(order, world, session.variant++), fellBack: true };
+    return r;
+  }
+
+  function beginPlan(turn) {
+    const order = turn.order;
+    const delay = isLocalFor(turn) ? 850 : 0;
     setTimeout(async () => {
-      let plan = null;
-      if (!isLocal()) {
-        plan = await askModel(order);
-        if (!plan) toast('模型没有给出可用的方案，已用本地规划器兜底');
+      const r = await requestPlan(order, turn);
+      if (session.active !== turn) return;
+      if (r.err) {
+        turn.status = 'error';
+        turn.error = r.err;
+        session.state = 'error';
+        render();
+        return;
       }
-      if (!plan) plan = Planner.plan(order, world, session.variant++);
+      if (r.fellBack) toast('模型没有给出可用的方案，已用本地规划器兜底');
+      const plan = r.plan;
       if (plan.clarify) {
         turn.status = 'clarify';
         turn.clarify = plan.clarify;
+        turn.suggest = plan.suggest || [];
         session.active = turn;
         render();
         return;
@@ -3490,6 +3732,29 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
       render();
       if (session.settings.supervision === 'auto') setTimeout(() => approvePlan(), 650);
     }, delay);
+  }
+
+  function retryOrder() {
+    const t = session.active;
+    if (!t || t.status !== 'error') return;
+    t.status = 'thinking';
+    t.error = null;
+    session.state = 'thinking';
+    render();
+    beginPlan(t);
+  }
+
+  function useLocalInstead() {
+    const t = session.active;
+    if (!t) return;
+    session.settings.real = false;
+    session.settings.provider = 'local';
+    session.connected = true;
+    t.status = 'thinking';
+    t.error = null;
+    session.state = 'thinking';
+    render();
+    beginPlan(t);
   }
 
   function noteDuringBuild(text) {
@@ -3515,9 +3780,11 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
     if (!t || !t.plan) return;
     t.status = 'building';
     t.startedAt = t.startedAt || Date.now();
+    t.lock = t.lock || { provider: session.settings.provider, model: session.settings.model, base: session.settings.base, key: session.settings.key, real: session.settings.real };
     job = { turn: t, idx: 0, stop: false, pause: false, timer: null, queue: [], agg: null, baseline: t.baseline, firstApproved: true };
     session.state = 'building';
     render();
+    persistJob();
     nextStage();
     startClock();
   }
@@ -3546,6 +3813,7 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
     if (job) { clearTimeout(job.timer); job = null; }
     renderer.setZones([]);
     session.state = 'stopped';
+    clearPersistedJob();
     render();
   }
 
@@ -3594,6 +3862,7 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
   }
 
   function nextStage() {
+    if (!job) return;
     const t = job.turn;
     if (job.stop) return;
     if (job.idx >= t.plan.stages.length) return finishJob();
@@ -3610,6 +3879,7 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
     if (needsApproval(st) && !job.firstApproved) {
       t.status = 'await-step';
       render();
+      persistJob();
       return;
     }
     job.firstApproved = false;
@@ -3631,6 +3901,8 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
   function runStage(stage) {
     const t = job.turn;
     t.status = 'building';
+    if (!t.stepBase) t.stepBase = [];
+    if (!t.stepBase[job.idx]) t.stepBase[job.idx] = World.snapshot(world, `第 ${job.idx + 1} 步前`, 'agent');
     job.queue = chunksOf(stage);
     job.agg = { tiles: 0, objects: 0, cleared: 0, refused: [] };
     render();
@@ -3658,6 +3930,10 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
   function endStage() {
     const t = job.turn;
     const st = t.plan.stages[job.idx];
+    if (!st) {
+      finishJob();
+      return;
+    }
     const a = job.agg;
     const bits = [];
     if (a.tiles) bits.push(`${a.tiles} 格`);
@@ -3668,6 +3944,7 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
     job.idx++;
     t.stageIdx = job.idx;
     render();
+    persistJob();
     job.timer = setTimeout(nextStage, 380);
   }
 
@@ -3690,9 +3967,11 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
       summary: t.plan.summary,
     };
     t.thumb = renderer.snapshotThumb(420, 220);
+    if (job.timer) clearTimeout(job.timer);
     job = null;
     session.state = 'done';
     stopClock();
+    clearPersistedJob();
     render();
   }
 
@@ -3701,15 +3980,40 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
     job.pause = true;
     if (job.timer) clearTimeout(job.timer);
     job.turn.status = 'paused';
+    persistJob();
     render();
   }
 
   function resumeJob() {
-    if (!job) return;
+    const t = session.active;
+    if (!t) return;
+    let resumeQueue = null;
+    if (!job) {
+      const d = t.restoredData || {};
+      job = {
+        turn: t,
+        idx: t.results.length,
+        stop: false,
+        pause: false,
+        timer: null,
+        queue: Array.isArray(d.queue) ? d.queue : [],
+        agg: d.agg || null,
+        baseline: t.baseline,
+        firstApproved: true,
+      };
+      resumeQueue = job.queue.length;
+      t.restored = false;
+      t.restoredData = null;
+    }
     job.pause = false;
-    job.turn.status = 'building';
+    t.status = 'building';
+    session.state = 'building';
+    startClock();
+    persistJob();
     render();
-    tick();
+    if (resumeQueue) tick();
+    else if (!job.agg) nextStage();
+    else tick();
   }
 
   function stopJob() {
@@ -3729,6 +4033,7 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
     t.changeCount = tiles;
     job = null;
     stopClock();
+    clearPersistedJob();
     render();
     toast('停了，建好的部分都留着');
   }
@@ -3736,14 +4041,22 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
   function undoJob() {
     const t = session.active;
     if (!t || !t.baseline) return;
+    if (job) {
+      toast('任务还在跑，先停下才能撤回');
+      return;
+    }
     World.restore(world, t.baseline);
     t.undone = true;
+    t.undoneList = (t.results || []).slice().reverse().concat(t.undoneList || []);
+    t.results = [];
+    t.stepBase = [];
     t.changeCount = 0;
     t.receipt = { ...(t.receipt || {}), summary: '已撤回，岛回到开工前。' };
     renderer.invalidate();
     renderer.setZones([]);
     session.state = 'idle';
-    render();
+    clearPersistedJob();
+    render({ top: true });
     toast('撤回完成，岛回到开工前');
   }
 
@@ -3791,6 +4104,7 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
     $('setBase').value = s.base;
     $('setReal').checked = s.real;
     syncProviderFields();
+    updateForgetButton();
     document.querySelectorAll('#supervisionSeg button').forEach((b) => b.classList.toggle('is-on', b.dataset.mode === s.supervision));
     $('settingsModal').classList.add('is-open');
   }
@@ -3817,17 +4131,36 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
 
   function saveSettings() {
     const p = $('setProvider').value;
-    let key = $('setKey').value.trim();
+    const key = $('setKey').value.trim();
     let prov = p;
     if (prov === 'auto') {
       const detected = detectProvider(key);
-      prov = detected || 'custom';
+      if (!detected) {
+        $('keyHint').textContent = '这把密钥认不出是哪一家的，请在下面选「自定义接口」并填地址，密钥才会发出去。';
+        return;
+      }
+      prov = detected;
     }
     const s = session.settings;
+    const before = { provider: s.provider, model: s.model, base: s.base };
+    const wasSupervision = s.supervision;
+    let base = $('setBase').value.trim();
+    if (prov === 'custom' && base) {
+      const n = normBase(base);
+      if (n.invalid) {
+        $('baseHint').textContent = '这个地址读不出来，检查一下是不是少了 https:// 。';
+        return;
+      }
+      if (n.upgraded) {
+        $('baseHint').textContent = `浏览器不允许网页直连 http 地址，已换成 ${n.base}；对方若只有 http，就在本机开一个转发再用本机地址填。`;
+      }
+      base = n.base;
+      $('setBase').value = base;
+    }
     s.provider = prov;
     s.key = key;
     s.model = $('setModel').value.trim() || (PROVIDERS[prov] || {}).model || '';
-    s.base = $('setBase').value.trim();
+    s.base = base;
     s.real = $('setReal').checked;
     document.querySelectorAll('#supervisionSeg button').forEach((b) => {
       if (b.classList.contains('is-on')) s.supervision = b.dataset.mode;
@@ -3835,12 +4168,91 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
     try {
       localStorage.setItem('petit-clone-settings', JSON.stringify({ provider: s.provider, model: s.model, base: s.base, real: s.real, supervision: s.supervision }));
     } catch (e) {}
+    saveVault();
     $('settingsModal').classList.remove('is-open');
-    session.connected = true;
-    session.state = 'idle';
+    session.connected = prov === 'local' ? true : (!s.real || !!s.key);
+    session.state = session.active ? session.state : 'idle';
     if (s.provider === 'local') toast('已启用本地规划器');
     else toast(`已连接 · ${providerOf().name}${s.model ? ' · ' + s.model : ''}`);
+
+    const running = job && session.active && ['building', 'paused', 'await-step'].indexOf(session.active.status) >= 0;
+    const modelChanged = before.model !== s.model || before.base !== s.base || before.provider !== s.provider;
+    if (running && modelChanged) toast('这一单还用开工时的模型；换的模型从下一单起生效');
+    else if (wasSupervision !== s.supervision) toast(s.supervision === 'auto' ? '放手模式：从下一次改动起不再问' : s.supervision === 'strict' ? '严格模式：从下一次改动起每次都要问' : '检查点模式：只在计划步骤和大范围改动前问');
     render();
+  }
+
+  function forgetKey() {
+    const t = session.active;
+    const running = job && t && ['building', 'paused', 'await-step'].indexOf(t.status) >= 0;
+    if (running && !isLocalFor(t)) {
+      stopJob();
+      toast('先把这个任务停了，再移除密钥');
+    }
+    session.settings.key = '';
+    session.settings.real = false;
+    session.settings.provider = 'local';
+    session.connected = true;
+    saveVault();
+    try {
+      const s = session.settings;
+      localStorage.setItem('petit-clone-settings', JSON.stringify({ provider: 'local', model: s.model, base: s.base, real: false, supervision: s.supervision }));
+    } catch (e) { /* 忽略 */ }
+    $('setKey').value = '';
+    $('setReal').checked = false;
+    $('setProvider').value = 'local';
+    syncProviderFields();
+    updateForgetButton();
+    if (!running) toast('密钥已经抹掉，改用本地规划器');
+    render();
+  }
+
+  function updateForgetButton() {
+    const b = $('forgetKey');
+    if (!b) return;
+    b.style.display = session.settings.key ? '' : 'none';
+  }
+
+  async function probeBase() {
+    const hint = $('baseHint');
+    const key = $('setKey').value.trim();
+    const raw = $('setBase').value.trim();
+    if (!raw) return;
+    const n = normBase(raw);
+    let base = n.base;
+    $('setBase').value = base;
+    hint.textContent = '正在问这个地址有没有模型列表…';
+    const get = async (b) => {
+      try {
+        const r = await fetchPlan(b + '/models', { headers: key ? { Authorization: 'Bearer ' + key } : {} });
+        if (!r) return { net: true };
+        if (!r.ok) return { status: r.status };
+        const j = await r.json().catch(() => null);
+        const list = j && (j.data || j.models);
+        return { status: r.status, models: Array.isArray(list) ? list.length : 0 };
+      } catch (e) { return { net: true }; }
+    };
+    let r = await get(base);
+    if (r.net) {
+      hint.textContent = '连不上：可能断网，或对方没允许网页直接调用（需要服务端允许跨域）。';
+      return;
+    }
+    const hasVer = /\/v\d+[a-z0-9]*$/i.test(base);
+    if ((r.models === 0 || r.status === 404 || r.status === 405) && !hasVer) {
+      const r2 = await get(base + '/v1');
+      if (r2.models) {
+        $('setBase').value = base + '/v1';
+        hint.textContent = `这个地址少了版本段，已经补成 ${base}/v1（只补这一次，不会换成别的域名）。`;
+        return;
+      }
+      hint.textContent = '这个地址回的不是模型列表，可能指到了网页；试试以 /v1 结尾的接口地址。';
+      return;
+    }
+    if (r.models) {
+      hint.textContent = `这个地址认得通，列出了 ${r.models} 个模型。`;
+      return;
+    }
+    hint.textContent = '对方回了 ' + (r.status || '空') + '，没有模型列表；可能这个网关不提供 /models。';
   }
 
   function connectLocal() {
@@ -3858,11 +4270,65 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
 
   /* ---------- 真实模型（可选） ---------- */
 
-  async function askModel(order) {
-    const s = session.settings;
-    const p = providerOf();
-    const base = (s.base || p.base || '').replace(/\/$/, '');
-    if (!base || !s.key) return null;
+  function scrub(text) {
+    const key = session.settings.key || '';
+    let s = String(text || '');
+    if (key) s = s.split(key).join('sk-***');
+    return s.replace(/sk-[A-Za-z0-9_\-]{6,}/g, 'sk-***');
+  }
+
+  function faultOf(status) {
+    if (status === 401 || status === 403) return { kind: 'key', text: '对方不认这把密钥。检查有没有复制少字符，或换一把。' };
+    if (status === 404 || status === 405) return { kind: 'base', text: '这个地址没有可用的对话接口。OpenAI 兼容的网关通常以 /v1 结尾。' };
+    if (status === 429) return { kind: 'rate', text: '请求太密，被对方限流了。等半分钟再试。' };
+    if (status >= 500) return { kind: 'server', text: '对方服务出了故障，不是你的配置问题。' };
+    if (status === 400) return { kind: 'bad', text: '请求被拒了，多半是模型名对不上这个网关。' };
+    return { kind: 'http', text: `对方回了 HTTP ${status}，这次没发出去。` };
+  }
+
+  function normBase(raw) {
+    const v = String(raw || '').trim();
+    if (!v) return { base: '' };
+    try {
+      const u = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(v) ? v : 'https://' + v);
+      u.username = '';
+      u.password = '';
+      const loop = ['localhost', '127.0.0.1', '[::1]', '0.0.0.0'].indexOf(u.hostname) >= 0;
+      let upgraded = false;
+      if (u.protocol === 'http:' && !loop) {
+        u.protocol = 'https:';
+        upgraded = true;
+      }
+      return { base: u.toString().replace(/\/+$/, ''), upgraded, loop };
+    } catch (e) {
+      return { base: v, invalid: true };
+    }
+  }
+
+  function netError() {
+    return { kind: 'network', text: '连不上这个地址：可能断网，或对方不允许网页直接调用（要在服务端允许跨域）。' };
+  }
+
+  /* 连接半路断掉算网络故障：重发一次，任务不因此结束（ASST-38） */
+  async function fetchPlan(url, opt) {
+    try {
+      return await fetch(url, opt);
+    } catch (e) {
+      await new Promise((r) => setTimeout(r, 900));
+      try {
+        return await fetch(url, opt);
+      } catch (e2) {
+        return null;
+      }
+    }
+  }
+
+  async function askModel(order, t) {
+    const l = lockOf(t);
+    const s = l || session.settings;
+    const p = PROVIDERS[s.provider] || PROVIDERS.local;
+    const base = normBase(s.base || p.base || '').base;
+    if (!base || !s.key) return { err: { kind: 'key', text: '还没有可用的密钥，先去设置里连一个模型。' } };
     const brief = {
       size: [World.W, World.H],
       stats: World.stats(world),
@@ -3873,28 +4339,36 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
     const sys = `你是谷地工坊的地图助手。根据用户指令和地图摘要，输出严格 JSON：
 {"title":"","summary":"","stages":[{"label":"","detail":"","checkpoint":false,"ops":[{"t":"raise|lower|water|road|field|clear|objects","kind":"pine|house|lamp|flower","cells":[[x,y]]}]}]}
 只允许这些操作；坐标系 ${World.W}x${World.H}，x 向右，y 向下；不要输出解释。`;
-    try {
-      const res = await fetch(base + '/chat/completions', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + s.key },
-        body: JSON.stringify({
-          model: s.model,
-          messages: [{ role: 'system', content: sys }, { role: 'user', content: '地图摘要：' + JSON.stringify(brief) + '\n指令：' + order }],
-          temperature: 0.4,
-        }),
-      });
-      if (!res.ok) return null;
-      const data = await res.json();
-      const text = data.choices && data.choices[0] && data.choices[0].message.content;
-      const m = String(text || '').match(/\{[\s\S]*\}/);
-      if (!m) return null;
-      const plan = JSON.parse(m[0]);
-      if (!plan.stages || !plan.stages.length) return null;
-      plan.zones = plan.zones || [];
-      return plan;
-    } catch (e) {
-      return null;
+    const res = await fetchPlan(base + '/chat/completions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + s.key },
+      body: JSON.stringify({
+        model: s.model,
+        messages: [{ role: 'system', content: sys }, { role: 'user', content: '地图摘要：' + JSON.stringify(brief) + '\n指令：' + order }],
+        temperature: 0.4,
+      }),
+    });
+    if (!res) return { err: netError() };
+    if (!res.ok) {
+      let detail = '';
+      try { detail = scrub((await res.text()).slice(0, 160)); } catch (e) { /* 忽略 */ }
+      const f = faultOf(res.status);
+      return { err: { ...f, detail } };
     }
+    let data;
+    try {
+      data = await res.json();
+    } catch (e) {
+      return { err: { kind: 'shape', text: '对方回的不是对话结果，可能地址指到了网页而不是接口。' } };
+    }
+    const text = data.choices && data.choices[0] && data.choices[0].message.content;
+    const m = String(text || '').match(/\{[\s\S]*\}/);
+    if (!m) return { plan: null };
+    let plan;
+    try { plan = JSON.parse(m[0]); } catch (e) { return { plan: null }; }
+    if (!plan.stages || !plan.stages.length) return { plan: null };
+    plan.zones = plan.zones || [];
+    return { plan };
   }
 
   /* ---------- 吉祥物 ---------- */
@@ -3968,9 +4442,40 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
       const saved = JSON.parse(localStorage.getItem('petit-clone-settings') || 'null');
       if (saved) {
         Object.assign(session.settings, saved);
-        session.connected = saved.provider === 'local' ? true : !!saved.key;
+        const vaultKey = readVault();
+        if (vaultKey) session.settings.key = vaultKey;
+        session.connected = saved.provider === 'local' ? true : (!saved.real || !!vaultKey);
       }
     } catch (e) {}
+
+    const savedJob = readPersistedJob();
+    if (savedJob && savedJob.plan && savedJob.plan.stages && savedJob.baseline) {
+      const t = {
+        id: 't' + Date.now(),
+        order: savedJob.order || '',
+        status: 'paused',
+        plan: savedJob.plan,
+        results: savedJob.results || [],
+        notes: savedJob.notes || [],
+        startedAt: savedJob.startedAt || Date.now(),
+        endedAt: 0,
+        stageIdx: savedJob.stageIdx || 0,
+        changeCount: savedJob.changeCount || 0,
+        flipped: false,
+        undone: false,
+        baseline: savedJob.baseline,
+        userBase: savedJob.userBase || 0,
+        restored: true,
+        restoredData: { queue: savedJob.queue, agg: savedJob.agg },
+        stepBase: null,
+      };
+      session.turns.push(t);
+      session.active = t;
+      session.state = 'paused';
+      session.connected = true;
+      renderer.setZones(t.plan.zones || []);
+    }
+
     render();
 
     const ta = $('composer');
@@ -3992,7 +4497,22 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
     $('agentEntry').addEventListener('click', () => togglePanel(true));
 
     $('setProvider').addEventListener('change', syncProviderFields);
+    $('setKey').addEventListener('input', () => {
+      const key = $('setKey').value.trim();
+      if (!key) return;
+      const p = detectProvider(key);
+      if (p && $('setProvider').value === 'auto') {
+        $('keyHint').textContent = `看起来是 ${PROVIDERS[p].name} 的密钥，保存后会按它去连。`;
+      } else if (p) {
+        $('keyHint').textContent = `这把密钥看起来属于 ${PROVIDERS[p].name}；当前选的是 ${PROVIDERS[$('setProvider').value] ? PROVIDERS[$('setProvider').value].name : '自定义'}。`;
+      } else if (key.length > 12) {
+        $('keyHint').textContent = '认不出是哪家的密钥，请在下面选「自定义接口」并填地址。';
+      }
+    });
     $('saveSettings').addEventListener('click', saveSettings);
+    $('forgetKey').addEventListener('click', forgetKey);
+    $('checkBase').addEventListener('click', probeBase);
+    updateForgetButton();
     document.querySelectorAll('#supervisionSeg button').forEach((b) => {
       b.addEventListener('click', () => {
         document.querySelectorAll('#supervisionSeg button').forEach((x) => x.classList.remove('is-on'));
@@ -4014,7 +4534,7 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
         autoGrow();
         return;
       }
-      act(name);
+      act(name, btn);
     });
   }
 
@@ -4231,6 +4751,7 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
       }
     }
     world.version++;
+    world.userEdits = (world.userEdits || 0) + 1;
     renderer.invalidate();
     renderer.addPuff(x, y, tool === 'water' ? 'water' : tool === 'tree' || tool === 'house' ? 'green' : 'dust');
   }

@@ -184,6 +184,7 @@
       }
     }
     world.version++;
+    world.userEdits = (world.userEdits || 0) + 1;
     renderer.invalidate();
     renderer.addPuff(x, y, tool === 'water' ? 'water' : tool === 'tree' || tool === 'house' ? 'green' : 'dust');
   }

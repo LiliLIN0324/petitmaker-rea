@@ -31,6 +31,7 @@
       pier: new Uint8Array(W * H),
       objects: [],
       version: 0,
+      userEdits: 0,
     };
     generate(w);
     return w;

@@ -129,6 +129,8 @@
         <label for="setKey">API 密钥</label>
         <input id="setKey" type="password" placeholder="sk-..." autocomplete="off">
         <div class="hint-line" id="keyHint">密钥只存在本机浏览器里，不会经过任何中转服务器。</div>
+        <div class="hint-line" id="keyNote" hidden></div>
+        <button class="text-link" id="forgetKey" type="button" style="margin-top:8px;display:none">移除这把密钥</button>
       </div>
       <div class="field only-real">
         <label for="setModel">模型</label>
@@ -137,6 +139,8 @@
       <div class="field only-custom">
         <label for="setBase">接口地址</label>
         <input id="setBase" type="url" placeholder="https://your-gateway/v1">
+        <div class="hint-line" id="baseHint">只接受 https；本机回环地址可以用 http。以网关页面代替接口的地址会被认出来。</div>
+        <button class="text-link" id="checkBase" type="button" style="margin-top:8px">检查这个地址</button>
       </div>
       <div class="field only-real">
         <label class="check-row" style="padding:0"><input type="checkbox" id="setReal"> 让模型自己拟计划（实验，失败时自动回落到本地规划器）</label>

@@ -376,7 +376,7 @@
 
   function plan(order, w, variant) {
     const text = String(order || '');
-    if (!text.trim()) return { clarify: '说说你想在岛上做什么？比如「在山坡上建一个带溪流的小村」。' };
+    if (!text.trim()) return { clarify: '说说你想在岛上做什么？比如「在山坡上建一个带溪流的小村」。', suggest: ['在湾边建一座渔村', '在山坡上建一个小村，带溪流', '把一块空地改成梯田'] };
     if (has(text, ['清空', '拆掉', '移除', '删掉', '铲平'])) return clearPlan(w, text);
     if (has(text, ['渔村', '栈道', '码头', '海岸', '海边'])) return shoreVillage(w, text, variant);
     if (has(text, ['山坡', '山村', '溪流', '村落', '山谷', '山脊'])) return hillVillage(w, text, variant);
@@ -387,6 +387,7 @@
     if (has(text, ['房', '屋', '家', '建筑'])) return housePlan(w, text);
     return {
       clarify: '这件事我想先确认一下：你是想动地形（山、水），还是铺路、盖房、种树？也可以直接说个范围，比如「西北山坡」。',
+      suggest: ['在湾边建一座渔村', '在山坡上建一个小村，带溪流', '把一块空地改成梯田', '清空西南角的地面'],
     };
   }
 
