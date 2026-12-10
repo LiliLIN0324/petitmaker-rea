@@ -523,7 +523,47 @@
       }
     }
 
-    /* ---------- 计划标注 ---------- */
+    /* ---------- 助手的区域（ASST-11）：整笔编辑不许出这个框 ---------- */
+
+    let region = null;
+    function setRegion(r) { region = r || null; needs = true; }
+
+    function drawRegion() {
+      if (!region || !region.w || !region.h) return;
+      const z = topZ(region.x, region.y) + 0.07;
+      const pts = [
+        project(region.x, region.y, z),
+        project(region.x + region.w, region.y, z),
+        project(region.x + region.w, region.y + region.h, z),
+        project(region.x, region.y + region.h, z),
+      ];
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(pts[0].x, pts[0].y);
+      for (let i = 1; i < 4; i++) ctx.lineTo(pts[i].x, pts[i].y);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(139,198,197,0.20)';
+      ctx.fill();
+      ctx.setLineDash([]);
+      ctx.lineWidth = 6;
+      ctx.strokeStyle = 'rgba(255,253,242,0.9)';
+      ctx.stroke();
+      ctx.setLineDash([9, 6]);
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = 'rgba(74,140,139,0.95)';
+      ctx.stroke();
+      const c = project(region.x + region.w / 2, region.y, z);
+      ctx.setLineDash([]);
+      ctx.font = '600 11px ' + getComputedStyle(document.body).fontFamily;
+      const label = '助手区域';
+      const tw = ctx.measureText(label).width + 16;
+      ctx.fillStyle = 'rgba(74,140,139,0.94)';
+      roundRect(c.x - tw / 2, c.y - 26, tw, 19, 9);
+      ctx.fill();
+      ctx.fillStyle = '#FFFDF2';
+      ctx.fillText(label, c.x - tw / 2 + 8, c.y - 13);
+      ctx.restore();
+    }
 
     function drawZones() {
       if (!layers.zones || !zones.length) return;
@@ -542,19 +582,49 @@
         ctx.moveTo(pts[0].x, pts[0].y);
         for (let i = 1; i < 4; i++) ctx.lineTo(pts[i].x, pts[i].y);
         ctx.closePath();
-        ctx.fillStyle = hexA(zn.color, 0.24);
-        ctx.fill();
+        /* 按标注的类目换画法：路线画成走线、入口实一点、焦点只钉一个点（ASST-21） */
+        const zkind = zn.kind || 'zone';
+        if (zkind !== 'chip') {
+          ctx.fillStyle = hexA(zn.color, zkind === 'route' ? 0.12 : zkind === 'entrance' ? 0.32 : 0.24);
+          ctx.fill();
+        }
         // 先垫一圈浅色，再画虚线：浅色底上看不清虚实线
-        ctx.setLineDash([]);
-        ctx.lineJoin = 'round';
-        ctx.lineWidth = 4;
-        ctx.strokeStyle = 'rgba(255,253,242,0.85)';
-        ctx.stroke();
-        ctx.setLineDash([6, 5]);
-        ctx.lineWidth = 2;
-        ctx.strokeStyle = hexA(zn.color, 0.95);
-        ctx.stroke();
+        if (zkind !== 'chip') {
+          ctx.setLineDash([]);
+          ctx.lineJoin = 'round';
+          ctx.lineWidth = 4;
+          ctx.strokeStyle = 'rgba(255,253,242,0.85)';
+          ctx.stroke();
+          ctx.setLineDash(zkind === 'route' ? [10, 7] : [6, 5]);
+          ctx.lineWidth = zkind === 'entrance' ? 3 : 2;
+          ctx.strokeStyle = hexA(zn.color, 0.95);
+          ctx.stroke();
+        }
+        if (zkind === 'entrance') {
+          /* 门口：短横杠标出开口方向 */
+          const mid = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
+          ctx.setLineDash([]);
+          ctx.lineWidth = 5;
+          ctx.strokeStyle = hexA(zn.color, 1);
+          ctx.beginPath();
+          ctx.moveTo(mid.x - 12, mid.y);
+          ctx.lineTo(mid.x + 12, mid.y);
+          ctx.stroke();
+        }
         ctx.restore();
+
+        if (zkind === 'chip') {
+          const c = project(zn.x + zn.w / 2, zn.y + zn.h / 2, z);
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(c.x, c.y, 7, 0, Math.PI * 2);
+          ctx.fillStyle = hexA(zn.color, 0.95);
+          ctx.fill();
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = 'rgba(255,253,242,0.9)';
+          ctx.stroke();
+          ctx.restore();
+        }
 
         if (layers.labels) {
           const c = project(zn.x + zn.w / 2, zn.y + zn.h / 2, z);
@@ -747,6 +817,7 @@
       }
 
       drawZones();
+      drawRegion();
       drawPuffs();
 
       if (hover) {
@@ -919,6 +990,7 @@
       setLayers,
       setZones,
       getZones: () => zones,
+      setRegion,
       addPuff,
       setMotion,
       burst,

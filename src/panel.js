@@ -140,7 +140,9 @@
       case 'stopped': return { title: '已停止', sub: t.stoppedBy === 'map' ? '打开了另一张图，这一单停下了' : '已经建好的部分留在岛上' };
       case 'error': return t.error && t.error.kind === 'account'
         ? { title: '账号还没就绪', sub: '密钥留着，办完再重试' }
-        : { title: '没连上', sub: '这一步没发出去' };
+        : t.error && t.error.kind === 'region'
+          ? { title: '越界了', sub: '整笔没动，区域外一格没碰' }
+          : { title: '没连上', sub: '这一步没发出去' };
       case 'refused': return { title: '这句话没发出去', sub: '没过本地检查' };
       case 'help': return { title: '查到了', sub: '从帮助里读的' };
       case 'action-ask': return { title: '要不要我动手', sub: t.actionLabel || '' };
@@ -292,16 +294,17 @@
     if (t.status === 'error' && t.error) {
       const kind = t.error.kind || '';
       const account = kind === 'account';
+      const region = kind === 'region';
       h += `<div class="sheet">
-        <span class="result-badge err">${account ? '! 账号还没就绪' : '! 这一步没发出去'}</span>
+        <span class="result-badge err">${account ? '! 账号还没就绪' : region ? '! 越界了，整笔退回' : '! 这一步没发出去'}</span>
         <p class="err-text">${esc(t.error.text || '请求失败了。')}</p>
         ${t.error.detail ? `<div class="err-detail">${esc(t.error.detail)}</div>` : ''}
         <div class="btn-row">
           <button class="btn btn-primary btn-small" data-act="retry">重试</button>
-          ${account ? '' : '<button class="btn btn-ghost btn-small" data-act="fix-key">改密钥</button>'}
+          ${account || region ? '' : '<button class="btn btn-ghost btn-small" data-act="fix-key">改密钥</button>'}
           <button class="btn btn-ghost btn-small" data-act="use-local">用本地规划器</button>
         </div>
-        <div class="plan-foot">${account ? '密钥留在原处，没有清掉；地图没有被改动。' : '地图没有被改动。'}</div>
+        <div class="plan-foot">${account ? '密钥留在原处，没有清掉；地图没有被改动。' : region ? '区域外一格没碰；把区域画大一点再试。' : '地图没有被改动。'}</div>
       </div>`;
     }
     if (t.plan && (t.status === 'await' || t.status === 'await-step' || t.status === 'building' || t.status === 'paused' || t.status === 'stopped')) {
@@ -389,6 +392,7 @@
         ${t.status === 'await' && t.trace && t.trace.length ? `<ul class="trace">${t.trace.map((x) => `<li><span>${esc(x.label)}</span><em>${esc(x.meta)}</em></li>`).join('')}</ul>` : ''}
         ${t.annotOff ? '<div class="plan-foot" style="margin:6px 0 0">计划标注图层锁着，这次不在地图上画框，计划按文字给你。</div>' : ''}
         <ul class="${t.status === 'await' ? 'stages' : 'todo'}">${stages}</ul>
+        ${annStack.length ? '<div class="btn-row" style="margin-top:8px"><button class="btn btn-ghost btn-small" data-act="undo-annot">撤回一笔标注</button></div>' : ''}
         ${footer}
       </div>`;
   }
@@ -512,6 +516,7 @@
       case 'undo-ask': if (t) { t.confirmUndo = true; render({ top: true }); } break;
       case 'undo-cancel': if (t) { t.confirmUndo = false; render({ top: true }); } break;
       case 'undo-confirm': if (t) { t.confirmUndo = false; undoJob(); } break;
+      case 'undo-annot': undoAnnot(); break;
       case 'undo-step': undoStep(); break;
       case 'log': openLog(); break;
       case 'flip': if (t) { t.flipped = !t.flipped; render({ top: true }); } break;
@@ -569,9 +574,62 @@
     return (cb && !cb.checked) || (lock && lock.checked);
   }
 
+  /* 标注自己的撤回栈：一次退一笔，地形撤回不动它（ASST-23） */
+  let annStack = [];
+  let annCurrent = '[]';
+
   function drawZones(zones) {
     if (!renderer) return;
-    renderer.setZones(annotOff() ? [] : (zones || []));
+    /* 助手自拟的标签也要过同一套本地文字检查（ASST-24）：不过就退回中性叫法，框照画 */
+    const safe = (zones || []).map((z) => (z && !screen(z.label || '') ? { ...z, label: '区域' } : z));
+    const key = JSON.stringify(safe);
+    if (key !== annCurrent) {
+      annStack.push(annCurrent);
+      if (annStack.length > 20) annStack.shift();
+      annCurrent = key;
+    }
+    renderer.setZones(annotOff() ? [] : safe);
+  }
+
+  function undoAnnot() {
+    if (!annStack.length) { toast('标注没有可以撤回的'); return; }
+    annCurrent = annStack.pop();
+    let list = [];
+    try { list = JSON.parse(annCurrent) || []; } catch (e) { list = []; }
+    renderer.setZones(annotOff() ? [] : list);
+    render();
+    toast('标注撤回一笔');
+  }
+
+  /* ---------- 助手区域（ASST-11）：整件 footprint 都必须落在框里 ---------- */
+  function currentRegion() {
+    const a = window.__app;
+    return a && a.getRegion ? a.getRegion() : null;
+  }
+
+  function outsideRegion(cells, kind) {
+    const r = currentRegion();
+    if (!r || !r.w) return 0;
+    let out = 0;
+    for (const [x, y] of cells) {
+      const fp = kind === 'house' ? [[x, y], [x + 1, y], [x, y + 1], [x + 1, y + 1]] : [[x, y]];
+      const stray = fp.some(([fx, fy]) => fx < r.x || fy < r.y || fx >= r.x + r.w || fy >= r.y + r.h);
+      if (stray) out++;
+    }
+    return out;
+  }
+
+  function regionStrays(plan) {
+    const list = [];
+    if (!currentRegion()) return list;
+    for (const s of (plan && plan.stages) || []) {
+      for (const op of s.ops || []) {
+        if (!op.cells || !op.cells.length) continue;
+        const n = outsideRegion(op.cells, op.kind);
+        if (n) list.push({ stage: s.label, kind: KIND_CN[op.kind] || op.t, n });
+      }
+    }
+    return list;
   }
 
   /* ---------- 参考图：贴一张图，让模型照图估布局（ASST 里有原型，这里补上） ---------- */
@@ -636,7 +694,7 @@
       Ops.record(turn, { note: '没过本地检查' });
       return;
     }
-    const intent = window.Intent ? Intent.route(order, world) : null;
+    const intent = window.Intent ? Intent.route(order, world, renderer && renderer.getZones ? renderer.getZones() : []) : null;
     if (intent) return handleIntent(order, intent);
     const turn = {
       id: 't' + Date.now(),
@@ -758,6 +816,15 @@
   function bpCanSave() {
     return !!(session.active && session.active.plan && session.active.status === 'await');
   }
+  function bpFolders(list) {
+    const names = [];
+    list.forEach((b) => {
+      const f = b.folder || '未分组';
+      if (names.indexOf(f) < 0) names.push(f);
+    });
+    return names;
+  }
+
   function renderBps() {
     const grid = $('bpGrid');
     if (!grid) return;
@@ -769,18 +836,28 @@
       grid.innerHTML = '<p class="bp-empty">还没有蓝图。跑一单满意的，出计划时点上面的按钮存一份。</p>';
       return;
     }
-    grid.innerHTML = list.map((b) => `
-      <article class="bp-card" data-bp="${b.id}">
-        <div class="bp-thumb">${b.thumb ? `<img alt="" src="${b.thumb}">` : ''}</div>
-        <div class="bp-body">
-          <b>${escapeHtml(b.name || '蓝图')}</b>
-          <span>${(b.stages || []).length} 阶段 · 用过 ${b.uses || 0} 次</span>
-        </div>
-        <div class="bp-card-actions">
-          <button class="btn btn-primary bp-apply" data-bp-apply="${b.id}">套用</button>
-          <button class="text-link bp-del" data-bp-del="${b.id}">删掉</button>
-        </div>
-      </article>`).join('');
+    const folders = bpFolders(list);
+    const opts = (cur) => folders.map((f) => `<option value="${escapeHtml(f)}"${f === cur ? ' selected' : ''}>${escapeHtml(f)}</option>`).join('') + '<option value="__new">新建文件夹…</option>';
+    grid.innerHTML = folders.map((folder) => {
+      const items = list.filter((b) => (b.folder || '未分组') === folder);
+      return `<div class="bp-folder" data-folder="${escapeHtml(folder)}">
+        <h4 class="bp-folder-name">${escapeHtml(folder)} <span>${items.length}</span></h4>
+        <div class="bp-folder-grid">${items.map((b) => `
+          <article class="bp-card" data-bp="${b.id}">
+            <div class="bp-thumb">${b.thumb ? `<img alt="" src="${b.thumb}">` : ''}</div>
+            <div class="bp-body">
+              <b class="bp-name">${escapeHtml(b.name || '蓝图')}</b>
+              <span>${(b.stages || []).length} 阶段 · 用过 ${b.uses || 0} 次</span>
+              <select class="bp-move" data-bp-move="${b.id}" title="换一个文件夹">${opts(folder)}</select>
+            </div>
+            <div class="bp-card-actions">
+              <button class="btn btn-primary bp-apply" data-bp-apply="${b.id}">套用</button>
+              <button class="text-link bp-rename" data-bp-rename="${b.id}">改名</button>
+              <button class="text-link bp-del" data-bp-del="${b.id}">删掉</button>
+            </div>
+          </article>`).join('')}</div>
+      </div>`;
+    }).join('');
   }
   function openBps() {
     renderBps();
@@ -791,9 +868,11 @@
     if (!bpCanSave()) { toast('先让它出一份计划，再存蓝图'); return; }
     const thumb = renderer && renderer.snapshotThumb ? renderer.snapshotThumb(300, 150) : '';
     const list = loadBps();
+    const folder = (($('bpFolderNew') && $('bpFolderNew').value) || '').trim() || '未分组';
     list.unshift({
       id: 'b' + Date.now(),
       name: t.plan.title || '蓝图',
+      folder,
       summary: t.plan.summary || '',
       zones: t.plan.zones || [],
       stages: JSON.parse(JSON.stringify(t.plan.stages || [])),
@@ -802,8 +881,93 @@
       createdAt: Date.now(),
     });
     saveBps(list);
+    if ($('bpFolderNew')) $('bpFolderNew').value = '';
     renderBps();
-    toast('存进蓝图库了');
+    toast(`存进蓝图库了 · ${folder}`);
+  }
+
+  function renameBp(id) {
+    const card = document.querySelector(`.bp-card[data-bp="${id}"]`);
+    const nameEl = card && card.querySelector('.bp-name');
+    if (!nameEl) return;
+    const old = nameEl.textContent;
+    nameEl.innerHTML = `<input class="bp-rename-input" value="${escapeHtml(old)}" maxlength="24">`;
+    const input = nameEl.querySelector('input');
+    input.focus();
+    input.select();
+    const commit = (ok) => {
+      const next = ok ? input.value.trim() : '';
+      if (next && screen(next)) {
+        const list = loadBps();
+        const bp = list.filter((b) => b.id === id)[0];
+        if (bp) {
+          bp.name = next;
+          saveBps(list);
+          toast('改好了 · ' + next);
+        }
+      } else if (next) {
+        toast('这个名字没过本地文字检查');
+      }
+      renderBps();
+    };
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); commit(true); }
+      if (e.key === 'Escape') { e.preventDefault(); commit(false); }
+    });
+    input.addEventListener('blur', () => commit(true));
+  }
+
+  function moveBp(id, folder) {
+    if (folder === '__new') {
+      /* 用顶部那个「存到哪个文件夹」输入框当新名字，不弹系统对话框 */
+      const name = (($('bpFolderNew') && $('bpFolderNew').value) || '').trim();
+      if (!name) { toast('先在上面填一个文件夹名，再选「新建」'); renderBps(); return; }
+      if (!screen(name)) { toast('这个文件夹名没过本地文字检查'); renderBps(); return; }
+      folder = name;
+      $('bpFolderNew').value = '';
+    }
+    const list = loadBps();
+    const bp = list.filter((b) => b.id === id)[0];
+    if (!bp) return;
+    bp.folder = folder;
+    saveBps(list);
+    renderBps();
+    toast(`挪到「${folder}」`);
+  }
+
+  function exportBps() {
+    const list = loadBps();
+    const body = JSON.stringify({ kind: 'petit-clone-blueprints', v: 1, at: Date.now(), list }, null, 2);
+    const a = document.createElement('a');
+    a.download = 'blueprints.json';
+    a.href = URL.createObjectURL(new Blob([body], { type: 'application/json' }));
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    toast(`导出 ${list.length} 份蓝图`);
+  }
+
+  function importBps(file) {
+    if (!file) return;
+    const fr = new FileReader();
+    fr.onload = () => {
+      let data;
+      try { data = JSON.parse(String(fr.result)); } catch (e) { toast('这个文件不是蓝图库'); return; }
+      const incoming = Array.isArray(data) ? data : (data && data.list) || [];
+      if (!incoming.length) { toast('文件里没有蓝图'); return; }
+      const list = loadBps();
+      const ids = {};
+      list.forEach((b) => { ids[b.id] = 1; });
+      let added = 0;
+      incoming.slice(0, 24).forEach((b) => {
+        if (!b || !b.id || ids[b.id] || !Array.isArray(b.stages)) return;
+        list.push({ ...b, id: 'b' + Date.now() + Math.floor(Math.random() * 999), uses: b.uses || 0 });
+        added++;
+      });
+      saveBps(list);
+      renderBps();
+      toast(added ? `读进 ${added} 份蓝图` : '这些都是已有的，没有重复加');
+    };
+    fr.readAsText(file);
   }
   function applyBp(id) {
     const list = loadBps();
@@ -910,6 +1074,16 @@
             trace(turn, '收尾', `${rep2.moved} 处换点，还剩 ${dry2.refused.length} 处放不下`);
           }
         }
+      }
+      const strays = regionStrays(plan);
+      if (strays.length) {
+        const heads = strays.slice(0, 3).map((s2) => `${s2.stage || '一步'}里 ${s2.n} 处${s2.kind}`).join('、');
+        turn.status = 'error';
+        turn.error = { kind: 'region', text: `这次有 ${strays.length} 笔在区域外（${heads}），整笔都没落下。` };
+        session.state = 'error';
+        pushTurn(turn);
+        Ops.record(turn, { note: '越出区域，整笔退回' });
+        return;
       }
       turn.plan = plan;
       turn.annotOff = annotOff();
@@ -1033,6 +1207,22 @@
         }
       }
       turn.dry = dry;
+
+      /* 助手区域：有一笔越界，这次整笔都不落（ASST-11） */
+      const strays = regionStrays(plan);
+      if (strays.length) {
+        const heads = strays.slice(0, 3).map((s) => `${s.stage || '一步'}里 ${s.n} 处${s.kind}`).join('、');
+        turn.status = 'error';
+        turn.error = {
+          kind: 'region',
+          text: `这次有 ${strays.length} 笔要动的地方在区域外（${heads}），整笔都没落下。把区域画大一点，或者只让我改区域里的事。`,
+        };
+        session.state = 'error';
+        trace(turn, '区域', `拒了 ${strays.length} 笔越界`);
+        render();
+        Ops.record(turn, { note: '越出区域，整笔退回' });
+        return;
+      }
 
       turn.plan = plan;
       turn.status = 'await';
@@ -1375,6 +1565,12 @@
   }
 
   function applyChunk(op, agg) {
+    /* 区域在施工途中被画出来或改小：越界的一笔不落（ASST-11） */
+    if (op && op.cells && outsideRegion(op.cells, op.kind)) {
+      const x = { rule: 'region', msg: '超出助手区域，这一笔没落' };
+      if (agg.refused.length < 3) agg.refused.push(x);
+      return { tiles: 0, objects: 0, cleared: 0, refused: [x] };
+    }
     const r = World.applyOps(world, [op]);
     agg.tiles += r.tiles;
     agg.objects += r.objects;
@@ -2422,8 +2618,19 @@
       if (ap) return applyBp(ap.dataset.bpApply);
       const del = e.target.closest('[data-bp-del]');
       if (del) return delBp(del.dataset.bpDel);
+      const rn = e.target.closest('[data-bp-rename]');
+      if (rn) return renameBp(rn.dataset.bpRename);
       return null;
     });
+    $('bpGrid').addEventListener('change', (e) => {
+      const mv = e.target.closest('[data-bp-move]');
+      if (mv) moveBp(mv.dataset.bpMove, mv.value);
+    });
+    $('bpExport').addEventListener('click', () => { $('bpNotice').hidden = false; });
+    $('bpExportNo').addEventListener('click', () => { $('bpNotice').hidden = true; });
+    $('bpExportOk').addEventListener('click', () => { $('bpNotice').hidden = true; exportBps(); });
+    $('bpImport').addEventListener('click', () => $('bpFile').click());
+    $('bpFile').addEventListener('change', () => { importBps($('bpFile').files[0]); $('bpFile').value = ''; });
     $('dockBtn').addEventListener('click', () => {
       document.body.classList.toggle('panel-left');
       toast(document.body.classList.contains('panel-left') ? '面板停靠到左侧' : '面板停靠到右侧');

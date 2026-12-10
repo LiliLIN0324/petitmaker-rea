@@ -41,6 +41,10 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 19l-3.5-3.5a2 2 0 0 1 0-2.8l7-7a2 2 0 0 1 2.8 0l3.5 3.5a2 2 0 0 1 0 2.8L13 19z"/><path d="M7 10.5l6.5 6.5"/><path d="M8 19h11"/></svg>
           <span>橡皮</span>
         </button>
+        <button class="tool" data-tool="region" title="助手区域：框住助手能动的范围（再点一下退出画笔，区域留着；Shift+点清除）">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8"/><path d="M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8"/><path d="M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16"/><path d="M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/><path d="M9 9h6v6H9z"/></svg>
+          <span>区域</span>
+        </button>
       </div>
       <button class="agent-entry is-active" id="agentEntry" title="智能体面板">
         <canvas id="entryMascot"></canvas>
@@ -230,6 +234,17 @@
     </div>
   </div>
 
+  <div class="modal-mask" id="redoModal">
+    <div class="modal" role="dialog" aria-label="重做这一步">
+      <h3>重做这一步？</h3>
+      <p class="lead">Checkpoint 档下，重做也要你点一次头，和撤回一样。</p>
+      <div class="btn-row">
+        <button class="btn btn-primary" id="redoOk">重做这一步</button>
+        <button class="btn btn-ghost" data-close>再想想</button>
+      </div>
+    </div>
+  </div>
+
   <div class="modal-mask" id="uiModal">
     <div class="modal" role="dialog" aria-label="外观与操作">
       <h3>外观与操作</h3>
@@ -317,7 +332,20 @@
       <p class="lead">把满意的计划存成蓝图；下回想在别处照着建，点「套用」就载进审批。</p>
       <div class="bp-actions">
         <button class="btn btn-ghost" id="bpSave" style="flex:none">把当前计划存成蓝图</button>
+        <input id="bpFolderNew" class="bp-folder-input" placeholder="存到哪个文件夹（可不填）" autocomplete="off">
         <span class="bp-hint" id="bpHint">计划出来后，这里才能存</span>
+      </div>
+      <div class="bp-actions" style="margin-top:8px">
+        <button class="text-link" id="bpExport">导出一份蓝图库文件</button>
+        <button class="text-link" id="bpImport">从文件读进来</button>
+        <input type="file" id="bpFile" accept="application/json,.json" hidden>
+      </div>
+      <div class="bp-notice" id="bpNotice" hidden>
+        <p>导出的是一份 JSON，里面有蓝图的名字、文件夹、阶段和缩略图。文件落在你本机，不会上传；导入时同样的文件也能读回来。</p>
+        <div class="btn-row">
+          <button class="btn btn-primary btn-small" id="bpExportOk">看过了，导出</button>
+          <button class="btn btn-ghost btn-small" id="bpExportNo">先不导</button>
+        </div>
       </div>
       <div class="bp-grid" id="bpGrid"></div>
     </div>

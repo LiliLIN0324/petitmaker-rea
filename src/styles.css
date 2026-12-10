@@ -714,6 +714,79 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
   font-size: 12px;
 }
 
+/* 蓝图库：文件夹、改名、导入导出 */
+.bp-folder-input {
+  flex: 1;
+  min-width: 0;
+  padding: 7px 11px;
+  border-radius: 12px;
+  border: 1px solid rgba(67, 65, 63, 0.16);
+  background: #fffdf0;
+  font-size: 12.5px;
+  color: var(--ink);
+}
+
+.bp-folder {
+  grid-column: 1 / -1;
+}
+
+.bp-folder-name {
+  margin: 2px 0 8px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--ink-soft);
+}
+
+.bp-folder-name span {
+  margin-left: 6px;
+  font-weight: 500;
+  color: var(--ink-faint);
+}
+
+.bp-folder-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+}
+
+.bp-move {
+  margin-top: 6px;
+  max-width: 100%;
+  padding: 5px 8px;
+  border-radius: 10px;
+  border: 1px solid rgba(67, 65, 63, 0.14);
+  background: #fbf8e6;
+  font-size: 11.5px;
+  color: var(--ink-soft);
+}
+
+.bp-rename-input {
+  width: 100%;
+  padding: 3px 6px;
+  border-radius: 8px;
+  border: 1px solid var(--teal, #8bc6c5);
+  background: #fffdf0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.bp-notice {
+  margin: 0 0 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #f4f0dc;
+  border: 1px solid rgba(150, 118, 84, 0.22);
+  font-size: 12.5px;
+  color: var(--ink-soft);
+}
+
+.bp-notice p {
+  margin: 0 0 8px;
+  line-height: 1.6;
+}
+
 /* 分享链接 */
 .link-box {
   display: flex;

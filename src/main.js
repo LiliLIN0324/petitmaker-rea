@@ -14,6 +14,22 @@
   let drag = null;
   let lastCellKey = '';
   let scene = 'day';
+  /* 助手区域（ASST-11）：整笔编辑必须落在这个框里；框选本身也进撤回栈 */
+  let region = null;
+  let regionStack = [];
+
+  function setRegion(r) {
+    region = r || null;
+    renderer.setRegion(region);
+    if (window.Panel && Panel.render) Panel.render();
+  }
+
+  function clearRegion() {
+    if (!region) return;
+    regionStack.push(region);
+    setRegion(null);
+    if (window.Panel && Panel.toast) Panel.toast('区域清掉了，助手可以动全图');
+  }
 
   const TOOL_HINT = {
     browse: '<b>拖动</b>平移 · <b>滚轮</b>缩放 · <b>右键</b>转视角',
@@ -23,9 +39,10 @@
     tree: '<b>点一下</b>种一棵树',
     house: '<b>点一下</b>放一间房 · 需要平地',
     erase: '<b>点一下</b>收走物件或削低地面',
+    region: '<b>按住拖</b>框出助手能动的范围 · 整笔越界会被拒',
   };
 
-  const TOOL_NAMES = { browse: '浏览', raise: '山体', water: '水体', road: '路面', tree: '种树', house: '房屋', erase: '橡皮' };
+  const TOOL_NAMES = { browse: '浏览', raise: '山体', water: '水体', road: '路面', tree: '种树', house: '房屋', erase: '橡皮', region: '助手区域' };
 
   const SAVE_KEY = 'petit-clone-world';
   function readSave() {
@@ -48,7 +65,15 @@
   }
 
   document.querySelectorAll('#tools .tool').forEach((b) => {
-    b.addEventListener('click', () => setTool(b.dataset.tool));
+    b.addEventListener('click', (e) => {
+      if (b.dataset.tool === 'region') {
+        if (e.shiftKey) { clearRegion(); return; }
+        /* 再点一下退回浏览，区域留着（ASST-11：选别的模式不丢区域） */
+        setTool(tool === 'region' ? 'browse' : 'region');
+        return;
+      }
+      setTool(b.dataset.tool);
+    });
   });
 
   /* ---------- 指针 ---------- */
@@ -76,6 +101,12 @@
     }
     if (tool === 'browse' || e.button === 1 || e.shiftKey) {
       drag = { mode: 'pan', x: p.x, y: p.y };
+      return;
+    }
+    if (tool === 'region') {
+      if (!cell) return;
+      drag = { mode: 'region', x0: cell.x, y0: cell.y, rect: { x: cell.x, y: cell.y, w: 1, h: 1 } };
+      renderer.setRegion(drag.rect);
       return;
     }
     if (!cell) return;
@@ -113,6 +144,17 @@
       renderer.goal.pitch = Math.max(0.34, Math.min(1.28, renderer.goal.pitch + dy * 0.004));
       return;
     }
+    if (drag.mode === 'region') {
+      const cell = cellAt(e);
+      if (!cell) return;
+      const x = Math.min(drag.x0, cell.x);
+      const y = Math.min(drag.y0, cell.y);
+      const w = Math.abs(cell.x - drag.x0) + 1;
+      const h = Math.abs(cell.y - drag.y0) + 1;
+      drag.rect = { x, y, w, h };
+      renderer.setRegion(drag.rect);
+      return;
+    }
     if (drag.mode === 'paint') {
       const cell = cellAt(e);
       if (!cell) return;
@@ -124,6 +166,11 @@
   });
 
   function endDrag() {
+    if (drag && drag.mode === 'region' && drag.rect) {
+      regionStack.push(region);
+      setRegion(drag.rect);
+      if (window.Panel && Panel.toast) Panel.toast(`区域 ${drag.rect.w}×${drag.rect.h} 格 · 助手只在这里动`);
+    }
     if (drag && drag.mode === 'paint' && strokeSnapshot) {
       undoStack.push(strokeSnapshot);
       redoStack.length = 0;
@@ -257,6 +304,17 @@
   }
 
   function stepForward() {
+    if (!redoStack.length) { Panel.toast('没有可以重做的编辑'); return; }
+    /* Checkpoint / Strict 档：重做也要点头（ASST-16） */
+    const mode = Panel.state && Panel.state.settings ? Panel.state.settings.supervision : 'auto';
+    if (mode !== 'auto') {
+      $('redoModal').classList.add('is-open');
+      return;
+    }
+    doForward();
+  }
+
+  function doForward() {
     const s = redoStack.pop();
     if (!s) { Panel.toast('没有可以重做的编辑'); return; }
     undoStack.push(World.snapshot(world, '再撤回', 'user'));
@@ -274,12 +332,22 @@
     else if (id === 'tips') showTips(true);
   }
 
+  $('redoOk').addEventListener('click', () => {
+    $('redoModal').classList.remove('is-open');
+    doForward();
+  });
+
   window.addEventListener('keydown', (e) => {
     if (listening) return;
     const inField = /input|textarea|select/i.test(document.activeElement && document.activeElement.tagName);
     const key = (e.key || '').toLowerCase();
     if ((e.ctrlKey || e.metaKey) && key === 'z' && !inField) {
       e.preventDefault();
+      if (tool === 'region' && regionStack.length) {
+        setRegion(regionStack.pop());
+        Panel.toast('撤回一次框选');
+        return;
+      }
       if (e.shiftKey) stepForward(); else stepBack();
       return;
     }
@@ -791,6 +859,6 @@
     openUi,
   };
 
-  window.__app = { world, renderer, get tool() { return tool; }, setTool, undoStack, redoStack };
+  window.__app = { world, renderer, get tool() { return tool; }, setTool, undoStack, redoStack, getRegion: () => region, setRegion, clearRegion };
 })();
 

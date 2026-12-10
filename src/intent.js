@@ -163,6 +163,22 @@
         y: c.y - 2,
         w: 5,
         h: 5,
+      }, {
+        label: '门口',
+        color: '#7FA9A8',
+        kind: 'entrance',
+        x: c.x,
+        y: c.y + 3,
+        w: 1,
+        h: 1,
+      }, {
+        label: '正屋',
+        color: '#967654',
+        kind: 'chip',
+        x: c.x,
+        y: c.y,
+        w: 1,
+        h: 1,
       }],
       stages: [{ label: '按轴线铺开套件', kind: 'decor', detail: '正屋、灯与花按轴线对称铺开', ops: pieces }],
     };
@@ -375,7 +391,82 @@
     };
   }
 
-  function route(text, w) {
+  /* ---------- 按标注施工（ASST-25） ---------- */
+
+  const ZONE_RULES = [
+    { re: /保留|留空|别动|不建|空着/, kind: 'keep' },
+    { re: /入口|门口|门前|大门/, kind: 'road' },
+    { re: /广场|平台|铺地|路面|道路|小径|路|街|道/, kind: 'road' },
+    { re: /水|池|河|溪|塘|湾/, kind: 'water' },
+    { re: /田|菜地|耕地|农地/, kind: 'field' },
+    { re: /花|花园|花坛/, kind: 'flower' },
+    { re: /灯|路灯/, kind: 'lamp' },
+    { re: /林|树|松|绿化|公园/, kind: 'pine' },
+    { re: /房|屋|宅|院|家|住处|人家/, kind: 'house' },
+  ];
+
+  function kindOfZone(label) {
+    const s = String(label || '');
+    for (const r of ZONE_RULES) if (r.re.test(s)) return r.kind;
+    return '';
+  }
+
+  function zonePlan(w, zones, order) {
+    const list = (zones || []).filter((z) => z && z.w > 0 && z.h > 0);
+    if (!list.length) return null;
+    const stages = [];
+    const kept = [];
+    const unknown = [];
+    list.forEach((z) => {
+      const kind = kindOfZone(z.label);
+      if (kind === 'keep') { kept.push(z.label || '一块地'); return; }
+      if (!kind) { unknown.push(z.label || `(${z.x},${z.y}) 那块`); return; }
+      const cells = [];
+      if (kind === 'house') {
+        for (let y = z.y; y + 1 < z.y + z.h; y += 3) {
+          for (let x = z.x; x + 1 < z.x + z.w; x += 3) cells.push([x, y]);
+        }
+      } else if (kind === 'pine' || kind === 'flower' || kind === 'lamp') {
+        const gap = kind === 'lamp' ? 3 : 2;
+        for (let y = z.y; y < z.y + z.h; y += gap) {
+          for (let x = z.x; x < z.x + z.w; x += gap) cells.push([x, y]);
+        }
+      } else {
+        for (let y = z.y; y < z.y + z.h; y++) {
+          for (let x = z.x; x < z.x + z.w; x++) cells.push([x, y]);
+        }
+      }
+      if (!cells.length) return;
+      const op = kind === 'house' || kind === 'pine' || kind === 'flower' || kind === 'lamp'
+        ? { t: 'objects', kind, cells }
+        : { t: kind, cells };
+      stages.push({
+        label: `按标注铺「${z.label || kind}` + '」',
+        kind: ['house', 'pine', 'flower', 'lamp'].indexOf(kind) >= 0 ? 'decor' : 'terrain',
+        detail: `${z.w}×${z.h} 格，按标签当${ZONE_CN[kind] || kind}铺`,
+        checkpoint: false,
+        ops: [op],
+      });
+    });
+    if (!stages.length) return null;
+    const foot = [];
+    if (kept.length) foot.push(`保留 ${kept.join('、')} 不动`);
+    if (unknown.length) foot.push(`看不懂「${unknown.join('、')}」要建什么，先留空`);
+    return {
+      title: '按标注施工',
+      summary: `照地图上 ${list.length} 个标注铺：${stages.length} 个能建，${kept.length + unknown.length} 个先留着。`,
+      read: '读标注：按标签把每块地当成路 / 水 / 田 / 房 / 林 / 花 / 灯，保留区留空。',
+      zones: list,
+      stages,
+      unbuilt: unknown.concat(kept),
+      footNote: foot.join('；'),
+      order,
+    };
+  }
+
+  const ZONE_CN = { road: '路面', water: '水面', field: '田地', house: '房屋', pine: '林子', flower: '花丛', lamp: '路灯' };
+
+  function route(text, w, zones) {
     const order = String(text || '').trim();
     if (!order) return null;
 
@@ -384,6 +475,13 @@
     }
     const apply = order.match(/照(.{2,16}?)再做|用方案(.{2,16}?)$/);
     if (apply) return { kind: 'recipe-apply', name: (apply[1] || apply[2] || '').trim() };
+
+    /* 照着地图上的标注建（ASST-25）：先于动作识别，免得「建」被判成开窗口一类的动作 */
+    if (/按.{0,6}(标注|框图|框|区域)建|照.{0,4}(标注|框图|框)建|照标注|按标注/.test(order)) {
+      const plan = zonePlan(w, zones, order);
+      if (plan) return { kind: 'plan', plan };
+      return { kind: 'help', text: '地图上还没有标注。先用计划画几个框（或者让我先出计划），再说「按标注建」。' };
+    }
 
     const a = actionOf(order);
     if (a) return { kind: 'action', action: a, ...ACTIONS[a] };
