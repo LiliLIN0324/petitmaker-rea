@@ -59,6 +59,8 @@ npx serve .
 
 ## 这一轮怎么验的
 
+逐条走查清单与截图在 [`docs/VERIFY.md`](docs/VERIFY.md)。一句话版：13 项走查、console 0 error，涵盖整单完工、刷新恢复、逐步撤回、文字检查、错误卡转本地、401 脱敏、任务锁、三档监督、澄清、标注图层锁、地址校验。
+
 用无头 Chrome 真机跑，脚本在 `src/_step-*.js`（临时文件，已 gitignore），每条都看 console：
 
 | 走查 | 结果 |
