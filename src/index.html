@@ -179,6 +179,14 @@
       <div class="field only-real">
         <label class="check-row" style="padding:0"><input type="checkbox" id="setReal"> 让模型自己拟计划（实验，失败时自动回落到本地规划器）</label>
       </div>
+      <div class="field only-real">
+        <label class="check-row" style="padding:0"><input type="checkbox" id="setCleanMap"> 顺带给助手一张干净地形图（只画地面、不带标注）</label>
+        <div class="hint-line">助手自己看地图时用它，而不是你屏幕上的成图：没有标注、没有物件，草地按层高深浅分开。</div>
+        <button class="text-link" id="cleanView" type="button" style="margin-top:6px">看一眼这张图</button>
+      </div>
+      <div class="field" id="cleanBox" hidden>
+        <img id="cleanImg" alt="给助手看的干净地形图" style="width:100%;border-radius:14px;border:1px solid rgba(150,118,84,.28)" />
+      </div>
       <div class="field">
         <label>监督的严格程度</label>
         <div class="seg" id="supervisionSeg">

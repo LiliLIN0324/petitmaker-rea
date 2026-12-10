@@ -15,7 +15,7 @@
   const session = {
     state: 'offline',
     connected: false,
-    settings: { provider: 'local', key: '', model: '', visionModel: '', base: '', real: false, supervision: 'checkpoint' },
+    settings: { provider: 'local', key: '', model: '', visionModel: '', base: '', real: false, cleanMap: false, supervision: 'checkpoint' },
     turns: [],
     active: null,
     variant: 0,
@@ -591,6 +591,18 @@
     renderer.setZones(annotOff() ? [] : safe);
   }
 
+  /* 计划画自己的标注时，地图上原有的标注一并留着；上一份计划的标注会被新的换掉（ASST-22） */
+  function mergeZones(base, added) {
+    const keep = (base || []).filter((z) => z && z.src !== 'plan');
+    const same = (a, b) => a && b && a.label === b.label
+      && Number(a.x) === Number(b.x) && Number(a.y) === Number(b.y)
+      && Number(a.w) === Number(b.w) && Number(a.h) === Number(b.h);
+    const mine = (added || []).filter(Boolean)
+      .filter((z) => !keep.some((b) => same(z, b)))
+      .map((z) => ({ ...z, src: 'plan' }));
+    return keep.concat(mine);
+  }
+
   function undoAnnot() {
     if (!annStack.length) { toast('标注没有可以撤回的'); return; }
     annCurrent = annStack.pop();
@@ -657,11 +669,70 @@
     if (input) input.value = '';
   }
 
+  /* 地块 lead 和每个 helper 都有 id：用户在跑到一半时能点名问某一块（ASST-30） */
+  const CN_N = { 一: 1, 二: 2, 两: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9, 十: 10 };
+
+  function agentLookup(order) {
+    const s = String(order || '');
+    if (!/(helper|帮手|分身|地块|块地|lead|领班|主任务)/i.test(s)) return '';
+    if (!/(在干什么|干嘛|干啥|干什么|进度|到哪|干完|怎么样|状态|还有几|谁|几个|报一下)/.test(s)) return '';
+    /* 找最近一个真派过 helper 的单子（问进度本身也会占一轮，不能被自己挡住） */
+    const t = (session.turns || []).slice().reverse()
+      .find((x) => x && x.helperRoster && Object.keys(x.helperRoster).length) || session.active;
+    if (!t) return '这会儿手上没有在跑的任务，也没有派出去的 helper。';
+    const roster = t.helperRoster || {};
+    const leads = t.leadRoster || {};
+    const idxs = Object.keys(roster).map(Number).sort((a, b) => a - b);
+    if (!idxs.length) {
+      return t.status === 'done'
+        ? '这一单没派 helper：只有一次派多块地的活（比如铺满一整片街区）才会分出 helper，这次是一路自己干的。'
+        : '这一单还没派 helper。等走到「沿街排房屋」这一步，地块 lead 才会每块地派一个人。';
+    }
+    const stageName = (i) => {
+      const st = t.plan && t.plan.stages ? t.plan.stages[i] : null;
+      return st ? st.label : `第 ${i + 1} 步`;
+    };
+    const line = (h) => `${h.label}（${h.id}）${h.done}/${h.total} 格`;
+    const m = s.match(/第\s*([一二三四五六七八九十\d]+)\s*(?:块地|个|号)?/);
+    const n = m ? (CN_N[m[1]] || Number(m[1]) || 0) : 0;
+    if (n) {
+      for (let k = idxs.length - 1; k >= 0; k--) {
+        const h = roster[idxs[k]][n - 1];
+        if (h) {
+          const done = h.done >= h.total;
+          return `「${stageName(idxs[k])}」里第 ${n} 块地是 ${h.id}：${h.done}/${h.total} 格${done ? '，已经干完' : '，还在干'}。`;
+        }
+      }
+      return `这一步只派到 ${roster[idxs[idxs.length - 1]].length} 块地，没有第 ${n} 块。`;
+    }
+    if (/lead|领班/i.test(s)) {
+      const parts = idxs.map((i) => {
+        const l = leads[i];
+        const done = roster[i].filter((h) => h.done >= h.total).length;
+        const total = roster[i].filter((h) => h.done >= h.total || h.done > 0).length;
+        return `「${stageName(i)}」${l ? l.id : 'lead'} 带 ${roster[i].length} 个 helper：${done} 个干完${total - done > 0 ? `，${total - done} 个正在干` : ''}`;
+      });
+      return parts.join('；') + '。要问具体某一块，就说「第 2 块地呢」。';
+    }
+    const last = idxs[idxs.length - 1];
+    return `「${stageName(last)}」派了 ${roster[last].length} 个 helper：` + roster[last].map(line).join('、') + '。';
+  }
+
   function sendOrder(text) {
     const order = String(text || '').trim();
     if (!order) return;
     if (!session.connected) {
       toast('先在设置里连接一个模型，或点「先用本地规划器」');
+      return;
+    }
+    /* 正在施工时点名问某个 helper / 地块 lead，直接答进度，不打断施工（ASST-30） */
+    const agentSay = agentLookup(order);
+    if (agentSay) {
+      const turn = baseTurn(order, 'help');
+      turn.helpText = agentSay;
+      turn.endedAt = Date.now();
+      pushTurn(turn);
+      Ops.record(turn, { note: '问分身进度' });
       return;
     }
     if (session.active && (session.active.status === 'building' || session.active.status === 'paused')) {
@@ -714,6 +785,7 @@
       userBase: world.userEdits || 0,
       baseline: World.snapshot(world, '开工前', 'agent'),
       ref: session.ref || null,
+      baseZones: (renderer && renderer.getZones ? renderer.getZones() : []).filter((z) => z && z.src !== 'plan'),
     };
     session.turns.push(turn);
     session.active = turn;
@@ -757,6 +829,7 @@
       stepBase: [],
       userBase: world.userEdits || 0,
       baseline: World.snapshot(world, '开工前', 'agent'),
+      baseZones: (renderer && renderer.getZones ? renderer.getZones() : []).filter((z) => z && z.src !== 'plan'),
     };
   }
 
@@ -1139,9 +1212,11 @@
       }
       turn.plan = plan;
       turn.annotOff = annotOff();
+      plan.zones = mergeZones(turn.baseZones, plan.zones);
       pushTurn(turn);
       drawZones(turn.plan.zones || []);
       render();
+      if (session.settings.supervision === 'auto') setTimeout(() => approvePlan(), 650);
     }
   }
 
@@ -1222,6 +1297,8 @@
       turn.trace = [];
       trace(turn, r.fellBack ? '本地规划' : isLocalFor(turn) ? '本地规划' : '模型出计划', r.fellBack ? '模型没给出可用方案' : '');
       if (turn.ref) trace(turn, '参考图', isLocalFor(turn) ? '本地规划器看不了图，只按文字' : turn.refDropped ? '这个模型看不了图，按文字来' : '照图估布局');
+      if (turn.mapDropped) trace(turn, '地形图', '模型看不了图，只按地图摘要来');
+      else if (turn.mapRead) trace(turn, '地形图', '看图模型先读了一遍干净地形图');
       const rep = repairPlan(plan);
       if (rep.moved) trace(turn, '重排', `${rep.moved} 处换点`);
       let dry = dryRun(plan);
@@ -1279,6 +1356,7 @@
       turn.plan = plan;
       turn.status = 'await';
       turn.annotOff = annotOff();
+      plan.zones = mergeZones(turn.baseZones, plan.zones);
       drawZones(plan.zones || []);
       render();
       if (session.settings.supervision === 'auto') setTimeout(() => approvePlan(), 650);
@@ -1608,6 +1686,16 @@
       job.queue = [];
       if (!t.childProgress) t.childProgress = {};
       t.childProgress[job.idx] = job.children.map((c) => ({ label: c.label, done: 0, total: c.total }));
+      /* 每个 helper 一个 id：之后可以单独点名问它干到哪了（ASST-30） */
+      if (!t.helperRoster) t.helperRoster = {};
+      if (!t.leadRoster) t.leadRoster = {};
+      t.leadRoster[job.idx] = { id: `lead-${job.idx + 1}`, label: `${stage.label} 的地块 lead`, count: helpers.length };
+      t.helperRoster[job.idx] = job.children.map((c, i) => ({
+        id: `h${job.idx + 1}-${i + 1}`,
+        label: c.label,
+        done: 0,
+        total: c.total,
+      }));
       if (stage.lead) trace(t, '派单', `地块 lead 把这一片分成 ${helpers.length} 块，各派一个 helper`);
     } else {
       job.children = null;
@@ -1650,6 +1738,14 @@
       }
       if (t.childProgress && t.childProgress[job.idx]) {
         t.childProgress[job.idx] = job.children.map((c) => ({ label: c.label, done: c.done, total: c.total }));
+      }
+      if (t.helperRoster && t.helperRoster[job.idx]) {
+        t.helperRoster[job.idx] = job.children.map((c, i) => ({
+          id: `h${job.idx + 1}-${i + 1}`,
+          label: c.label,
+          done: c.done,
+          total: c.total,
+        }));
       }
       renderer.invalidate();
       if (!worked) return endStage();
@@ -1856,6 +1952,7 @@
     $('setVision').value = s.visionModel || '';
     $('setBase').value = s.base;
     $('setReal').checked = s.real;
+    if ($('setCleanMap')) $('setCleanMap').checked = !!s.cleanMap;
     syncProviderFields();
     updateForgetButton();
     document.querySelectorAll('#supervisionSeg button').forEach((b) => b.classList.toggle('is-on', b.dataset.mode === s.supervision));
@@ -1916,11 +2013,12 @@
     s.visionModel = $('setVision').value.trim();
     s.base = base;
     s.real = $('setReal').checked;
+    s.cleanMap = !!($('setCleanMap') && $('setCleanMap').checked);
     document.querySelectorAll('#supervisionSeg button').forEach((b) => {
       if (b.classList.contains('is-on')) s.supervision = b.dataset.mode;
     });
     try {
-      localStorage.setItem('petit-clone-settings', JSON.stringify({ provider: s.provider, model: s.model, visionModel: s.visionModel || '', base: s.base, real: s.real, supervision: s.supervision }));
+      localStorage.setItem('petit-clone-settings', JSON.stringify({ provider: s.provider, model: s.model, visionModel: s.visionModel || '', base: s.base, real: s.real, cleanMap: s.cleanMap, supervision: s.supervision }));
     } catch (e) {}
     saveVault();
     $('settingsModal').classList.remove('is-open');
@@ -2017,7 +2115,7 @@
     session.state = 'idle';
     try {
       const s = session.settings;
-      localStorage.setItem('petit-clone-settings', JSON.stringify({ provider: s.provider, model: s.model, visionModel: s.visionModel || '', base: s.base, real: s.real, supervision: s.supervision }));
+      localStorage.setItem('petit-clone-settings', JSON.stringify({ provider: s.provider, model: s.model, visionModel: s.visionModel || '', base: s.base, real: s.real, cleanMap: !!s.cleanMap, supervision: s.supervision }));
     } catch (e) { /* 忽略 */ }
     render();
     toast('本地规划器已就位');
@@ -2148,6 +2246,11 @@
     }
     /* 地图上已有的标注要跟着订单一起送到模型，当需求读（ASST-22） */
     const liveZones = (renderer && renderer.getZones ? renderer.getZones() : []) || [];
+    /* 助手自己看地图时用「干净图」：只画地面、不带标注也不带物件（ASST-39） */
+    let cleanUrl = '';
+    if (s.cleanMap && !o.plan && renderer && renderer.snapshotClean) {
+      try { cleanUrl = renderer.snapshotClean({ size: 448 }); } catch (e) { cleanUrl = ''; }
+    }
     const brief = {
       size: [World.W, World.H],
       stats: World.stats(world),
@@ -2177,7 +2280,7 @@
 3. cells 是 [[x,y],...]，必须是整数，0 <= x <= ${World.W - 1}、0 <= y <= ${World.H - 1}。
 4. 放房子、松树、灯、花（objects）时不用写坐标，写 "n": 数量（1~6）即可，落点由系统在地图上找。
 5. 写坐标时 cells 不允许超过 6 个；一次订单 2 ~ 4 个阶段。
-6. 不要输出 markdown、注释或多余文字；宁可少写，也不要写成一大片。${brief.zones.length ? `\n6b. 地图上已经有 ${brief.zones.length} 个标注（zones）：它们是已经定下的需求，尽量避开、别拆掉；除非用户明确要改它们。` : ''}${ref ? '\n7. 用户附了一张参考图：先看它的构图、疏密和主次，把图里的东西映射到 pine / house / lamp / flower 与 water / road / field，只报数量和大致方位，不要照抄图像的像素细节。' : ''}${o.plan ? '\n8. 这是在改一份已有计划：保留没被要求改的部分，只动用户点名的地方，仍输出完整计划。' : ''}`;
+6. 不要输出 markdown、注释或多余文字；宁可少写，也不要写成一大片。${brief.zones.length ? `\n6b. 地图上已经有 ${brief.zones.length} 个标注（zones）：它们是已经定下的需求，尽量避开、别拆掉；除非用户明确要改它们。` : ''}${ref ? '\n7. 用户附了一张参考图：先看它的构图、疏密和主次，把图里的东西映射到 pine / house / lamp / flower 与 water / road / field，只报数量和大致方位，不要照抄图像的像素细节。' : ''}${cleanUrl ? '\n7b. 另附一张干净地形俯视图：只有地面、水和台地的分层，没有任何标注和物件；判断水陆、平地与台地以它为准。' : ''}${o.plan ? '\n8. 这是在改一份已有计划：保留没被要求改的部分，只动用户点名的地方，仍输出完整计划。' : ''}`;
     const userText = o.plan
       ? '现有计划：' + JSON.stringify({
         title: o.plan.title,
@@ -2235,18 +2338,45 @@
       }
     }
 
-    const planText = scene
+    /* 干净地形图先用看图模型读一遍：主模型是纯文本时也能吃到地形（ASST-39） */
+    let land = '';
+    if (cleanUrl && s.visionModel && s.visionModel !== s.model) {
+      const lres = await call([{
+        type: 'text',
+        text: '用两句话说出这张俯视地形图：水在哪一侧、平地与台地在哪、岛形大概什么样。只描述，不要 JSON。',
+      }, { type: 'image_url', image_url: { url: cleanUrl } }], 0.3, 200, s.visionModel);
+      if (lres && lres.ok) {
+        try {
+          const lj = await lres.json();
+          land = String((lj.choices && lj.choices[0] && lj.choices[0].message.content) || '').trim().slice(0, 300);
+        } catch (e) { land = ''; }
+      }
+      /* 已经读成文字了，主请求就不必再带图 */
+      if (land) {
+        cleanUrl = '';
+        if (t) t.mapRead = true;
+      }
+    }
+
+    const planText = (scene
       ? userText + '\n参考图里是：' + scene + '\n按这段描述排 3~4 个阶段，把数量和大致方位落到 kind 上。'
-      : userText + (ref ? '\n先看清图里有几片水、几条路、房子和树大概在哪一角，再按 3~4 个阶段排出来。' : '');
+      : userText + (ref ? '\n先看清图里有几片水、几条路、房子和树大概在哪一角，再按 3~4 个阶段排出来。' : ''))
+      + (land ? '\n这张地形图读出来是：' + land : '');
     let res = ref && !scene
       ? await call([{ type: 'text', text: planText }, { type: 'image_url', image_url: { url: ref.dataUrl } }])
-      : await call(planText);
+      : cleanUrl
+        ? await call([{
+          type: 'text',
+          text: planText + '\n（另附一张干净地形俯视图：只看地面与水陆分层，不含任何标注和物件）',
+        }, { type: 'image_url', image_url: { url: cleanUrl } }])
+        : await call(planText);
     /* 接的是纯文本模型时，带图的请求会被拒：去掉图再发一次，并让计划卡说明这件事 */
-    if (res && !res.ok && ref && res.status >= 400 && res.status < 500) {
+    if (res && !res.ok && (ref || cleanUrl) && res.status >= 400 && res.status < 500) {
       const again = await call(planText + '\n（模型看不了图，按你的文字描述来）');
       if (again && again.ok) {
         res = again;
-        if (t) t.refDropped = true;
+        if (t && ref) t.refDropped = true;
+        if (t && cleanUrl) t.mapDropped = true;
       }
     }
     if (!res) {
@@ -2722,6 +2852,17 @@
     $('saveSettings').addEventListener('click', saveSettings);
     $('forgetKey').addEventListener('click', forgetKey);
     $('checkBase').addEventListener('click', probeBase);
+    if ($('cleanView')) {
+      $('cleanView').addEventListener('click', () => {
+        const box = $('cleanBox');
+        if (!box || !renderer || !renderer.snapshotClean) return;
+        if (!box.hidden) { box.hidden = true; return; }
+        try {
+          $('cleanImg').src = renderer.snapshotClean({ size: 512 });
+          box.hidden = false;
+        } catch (e) { toast('这张图没画出来，重试一下'); }
+      });
+    }
     updateForgetButton();
     document.querySelectorAll('#supervisionSeg button').forEach((b) => {
       b.addEventListener('click', () => {

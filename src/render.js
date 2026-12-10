@@ -912,6 +912,62 @@
       return off.toDataURL('image/png');
     }
 
+    /* 给助手看的干净图（ASST-39）：俯视、只画地面，不带物件也不带标注；
+       草地按层高深浅分开，层与层之间压一道浅线，模型能看出台地在哪 */
+    function snapshotClean(opts) {
+      const o = opts || {};
+      const size = Math.max(96, o.size || 512);
+      const mode = o.mode === 'ground' ? 'ground' : 'layer';
+      const off = document.createElement('canvas');
+      off.width = size;
+      off.height = size;
+      const g = off.getContext('2d');
+      g.fillStyle = '#F3EFD3';
+      g.fillRect(0, 0, size, size);
+      if (!world) return off.toDataURL('image/png');
+      const cs = size / Math.max(W, H);
+      let top = 0;
+      for (let i = 0; i < world.height.length; i++) top = Math.max(top, world.height[i]);
+      const shade = (h) => (mode === 'ground' ? 1 : 0.8 + ((h + 1) / Math.max(3, top + 1)) * 0.4);
+      for (let y = 0; y < H; y++) {
+        for (let x = 0; x < W; x++) {
+          const h = World.heightAt(world, x, y);
+          const tp = World.typeAt(world, x, y);
+          let c = COLORS.grass;
+          if (h < 0) c = COLORS.waterDeep;
+          else if (tp === T.WATER) c = COLORS.water;
+          else if (tp === T.SAND) c = COLORS.sand;
+          else if (tp === T.ROAD) c = COLORS.road;
+          else if (tp === T.FIELD) c = COLORS.field;
+          else if (tp === T.STONE) c = COLORS.stone;
+          g.fillStyle = rgba(c, shade(h), 1);
+          g.fillRect(Math.round(x * cs), Math.round(y * cs), Math.ceil(cs), Math.ceil(cs));
+        }
+      }
+      if (mode === 'layer') {
+        g.strokeStyle = 'rgba(70,60,43,0.2)';
+        g.lineWidth = 1;
+        for (let y = 0; y < H; y++) {
+          for (let x = 0; x < W; x++) {
+            const h = World.heightAt(world, x, y);
+            if (x + 1 < W && World.heightAt(world, x + 1, y) !== h) {
+              g.beginPath();
+              g.moveTo((x + 1) * cs, y * cs);
+              g.lineTo((x + 1) * cs, (y + 1) * cs);
+              g.stroke();
+            }
+            if (y + 1 < H && World.heightAt(world, x, y + 1) !== h) {
+              g.beginPath();
+              g.moveTo(x * cs, (y + 1) * cs);
+              g.lineTo((x + 1) * cs, (y + 1) * cs);
+              g.stroke();
+            }
+          }
+        }
+      }
+      return off.toDataURL('image/png');
+    }
+
     function resizeTo(w, h) {
       resize();
       fit(0.84);
@@ -999,6 +1055,7 @@
       setView,
       spin,
       snapshotThumb,
+      snapshotClean,
       project,
       goal,
       cam,

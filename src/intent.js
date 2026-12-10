@@ -118,8 +118,9 @@
 
   /* ---------- 院落套件（ASST-42 ~ 46 的简化版） ---------- */
 
-  function courtyardPlan(w, text) {
+  function courtyardPlan(w, text, zones) {
     const spots = [];
+    const reserved = reservedOf(zones);
     for (let y = 2; y < H - 3; y++) {
       for (let x = 2; x < W - 3; x++) {
         const h = World.heightAt(w, x, y);
@@ -130,7 +131,7 @@
             if (World.heightAt(w, x + dx, y + dy) !== h) flat = false;
           }
         }
-        if (flat && !World.objectAt(w, x, y)) spots.push({ x, y, h });
+        if (flat && !World.objectAt(w, x, y) && !reserved.has(`${x},${y}`)) spots.push({ x, y, h });
       }
     }
     if (!spots.length) return null;
@@ -259,7 +260,35 @@
 
   /* ---------- 按街区铺满（ASST-48 的简化版） ---------- */
 
-  function blockPlan(w, text) {
+  /* 一个标注实际占的格子：有 cells 就按形状算，没有才回落到矩形（ASST-25） */
+  function cellsOfZone(z) {
+    const out = [];
+    if (!z) return out;
+    if (Array.isArray(z.cells) && z.cells.length) {
+      z.cells.forEach((c) => {
+        if (Array.isArray(c) && c.length >= 2) out.push([Number(c[0]), Number(c[1])]);
+      });
+      return out;
+    }
+    const x0 = Number(z.x) || 0;
+    const y0 = Number(z.y) || 0;
+    const zw = Number(z.w) || 0;
+    const zh = Number(z.h) || 0;
+    for (let y = y0; y < y0 + zh; y++) for (let x = x0; x < x0 + zw; x++) out.push([x, y]);
+    return out;
+  }
+
+  /* 之前几单 / 用户自己画的标注占的格子：新计划画框时让开，不去占（ASST-22） */
+  function reservedOf(zones) {
+    const s = new Set();
+    (zones || []).forEach((z) => {
+      if (!z) return;
+      cellsOfZone(z).forEach(([x, y]) => s.add(`${x},${y}`));
+    });
+    return s;
+  }
+
+  function blockPlan(w, text, prevZones) {
     const span = /一整片|整片|全岛|整座|铺满/.test(text) ? 13 : 9;
     const x0 = 1, y0 = 1;
     let best = null;
@@ -289,8 +318,11 @@
 
     const bx = best.x;
     const by = best.y;
+    /* 已有标注占住的格子：这次画框要绕开（ASST-22） */
+    const reserved = reservedOf(prevZones);
     const usable = (x, y) => {
       if (x < 1 || y < 1 || x >= W - 1 || y >= H - 1) return false;
+      if (reserved.has(`${x},${y}`)) return false;
       if (World.heightAt(w, x, y) < 0) return false;
       const tp = World.typeAt(w, x, y);
       if (tp === T.WATER || tp === T.SAND) return false;
@@ -366,6 +398,94 @@
       }
     }
 
+    /* 连通：从入口沿路广搜，每块地都要接得到；接不上就从地块边上一格一格开路补到最近的路（ASST-21） */
+    const keyOf = (x, y) => `${x},${y}`;
+    const houseCells = new Set();
+    houses.forEach(([hx, hy]) => {
+      for (let dy = 0; dy < 2; dy++) for (let dx = 0; dx < 2; dx++) houseCells.add(keyOf(hx + dx, hy + dy));
+    });
+    const roadSet = new Set(road.map(([x, y]) => keyOf(x, y)));
+    const openFor = (x, y) => usable(x, y) && !houseCells.has(keyOf(x, y));
+    /* 入口那格要是本来就不可用（水上 / 岛边），就从路网里挑一格当起点 */
+    const gateX0 = bx + (mainLines.length ? mainLines[0] : 0);
+    const gateY0 = by + span;
+    const seed = roadSet.has(keyOf(gateX0, gateY0))
+      ? [gateX0, gateY0]
+      : (road[0] || [bx, by]);
+    const reachFrom = (start) => {
+      const seen = new Set();
+      const q = [];
+      if (roadSet.has(keyOf(start[0], start[1]))) { seen.add(keyOf(start[0], start[1])); q.push(start); }
+      while (q.length) {
+        const [x, y] = q.shift();
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          const nx = x + dx;
+          const ny = y + dy;
+          const k = keyOf(nx, ny);
+          if (seen.has(k) || !roadSet.has(k)) continue;
+          seen.add(k);
+          q.push([nx, ny]);
+        }
+      }
+      return seen;
+    };
+    let carved = 0;
+    let unlinked = 0;
+    let doors = 0;
+    for (const [hx, hy] of houses) {
+      const around = [];
+      for (let dy = 0; dy < 2; dy++) {
+        for (let dx = 0; dx < 2; dx++) {
+          const cx = hx + dx;
+          const cy = hy + dy;
+          for (const [ax, ay] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+            const nx = cx + ax;
+            const ny = cy + ay;
+            if (houseCells.has(keyOf(nx, ny))) continue;
+            if (!openFor(nx, ny)) continue;
+            if (!around.some((c) => c[0] === nx && c[1] === ny)) around.push([nx, ny]);
+          }
+        }
+      }
+      if (around.some(([x, y]) => reachFrom(seed).has(keyOf(x, y)))) { doors++; continue; }
+      /* 还没接上：从地块边上的空格广搜，碰到已有路网就沿来路把空格补成路 */
+      const seen = reachFrom(seed);
+      const prev = new Map();
+      const q = [];
+      around.forEach(([x, y]) => {
+        const k = keyOf(x, y);
+        if (roadSet.has(k) || prev.has(k)) return;
+        prev.set(k, null);
+        q.push([x, y]);
+      });
+      let hit = null;
+      while (q.length && !hit) {
+        const [x, y] = q.shift();
+        if (seen.has(keyOf(x, y))) { hit = [x, y]; break; }
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          const nx = x + dx;
+          const ny = y + dy;
+          const k = keyOf(nx, ny);
+          if (prev.has(k)) continue;
+          if (!roadSet.has(k) && !openFor(nx, ny)) continue;
+          prev.set(k, [x, y]);
+          q.push([nx, ny]);
+        }
+      }
+      if (!hit) { unlinked++; continue; }
+      doors++;
+      let cur = hit;
+      while (cur) {
+        const k = keyOf(cur[0], cur[1]);
+        if (!roadSet.has(k) && take(cur[0], cur[1])) {
+          road.push(cur);
+          roadSet.add(k);
+          carved++;
+        }
+        cur = prev.get(k) || null;
+      }
+    }
+
     // 街区剩余那格：一间点灯、一间种树，交替着来
     let corner = 0;
     for (let i = 1; i < span; i += STEP) {
@@ -392,8 +512,8 @@
     if (road.length < 8 || houses.length < 3) return null;
 
     /* 入口定在南边那条主街上，广场落在街区中心（ASST-21：入口 / 路线 / 焦点三类标注） */
-    const gateX = bx + (mainLines.length ? mainLines[0] : 0);
-    const gateY = by + span;
+    const gateX = Math.min(W - 2, Math.max(1, gateX0));
+    const gateY = Math.min(H - 2, Math.max(1, gateY0));
     const zones = [{
       label: '街区',
       color: '#9DB0C9',
@@ -415,7 +535,7 @@
       color: '#7FA9A8',
       kind: 'entrance',
       x: gateX,
-      y: Math.min(H - 2, gateY),
+      y: gateY,
       w: 1,
       h: 1,
     }, {
@@ -429,8 +549,8 @@
     }];
 
     const stages = [
-      { label: '先拉主街再铺支路', kind: 'path', detail: `${span + 1}×${span + 1} 的街区，主街加宽、每 4 格一条支路，都收到广场`, ops: [{ t: 'road', cells: road }] },
-      { label: '沿街排房屋', kind: 'build', detail: `${houses.length} 块地各派一个 helper`, ops: [{ t: 'objects', kind: 'house', cells: houses }] },
+      { label: '先拉主街再铺支路', kind: 'path', detail: `${span + 1}×${span + 1} 的街区，主街加宽、每 4 格一条支路，都收到广场${carved ? `；另有 ${carved} 格是给地块补的连路` : ''}${unlinked ? `；${unlinked} 块地地形断了，接不上` : ''}`, ops: [{ t: 'road', cells: road }] },
+      { label: '沿街排房屋', kind: 'build', detail: `${houses.length} 块地各派一个 helper，每间房都朝街开口`, ops: [{ t: 'objects', kind: 'house', cells: houses }] },
       { label: '种树点灯摆坐处', kind: 'decor', ops: [
         { t: 'objects', kind: 'pine', cells: trees },
         { t: 'objects', kind: 'lamp', cells: lamps },
@@ -445,13 +565,14 @@
       ops: [{ t: 'objects', kind: 'house', cells: [h] }],
     }));
 
+    const items = houses.length + trees.length + lamps.length + benches.length;
     return {
       exact: true,
       title: span >= 13 ? '把一整片街区铺满' : '铺一条小街',
-      summary: `从 (${bx}, ${by}) 起铺 ${span}×${span} 的街区：${road.length} 格路（含一块 3×3 广场）、${houses.length} 间房、${trees.length} 棵树、${lamps.length} 盏灯、${benches.length} 处坐处。`,
+      summary: `从 (${bx}, ${by}) 起铺 ${span}×${span} 的街区：${road.length} 格路（含一块 3×3 广场）、${houses.length} 间房（${doors} 间已朝街开口）、${trees.length} 棵树、${lamps.length} 盏灯、${benches.length} 处坐处，共 ${items} 件。`,
       read: best.even
-        ? `找到一块高 ${best.z} 的完整平地；先把主街和广场拉通，再每隔 4 格分一条支路，房子排在支路之间。`
-        : `这块地高差有点碎，主路先顺着能走的地方拉，能吃下的街区块按实际可铺的格子走。`,
+        ? `找到一块高 ${best.z} 的完整平地；先把主街和广场拉通，再从南边入口往每块地补连路，房子排在支路之间、门口朝街。`
+        : `这块地高差有点碎，主路先顺着能走的地方拉，连不上的地块就从边上一格格开路补过去。`,
       zones,
       stages,
     };
@@ -477,39 +598,55 @@
     return '';
   }
 
+  const CN_NUM = { 一: 1, 二: 2, 两: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9, 十: 10 };
+
+  /* 「第 2 个标注」「3 号区域」只建那一块；不说就整片一起建（ASST-25） */
+  function pickZones(zones, order) {
+    /* 只认用户 / 模型留下的标注；助手自己上一份计划画的那些不算需求（ASST-22） */
+    const src = (zones || []).filter((z) => z && z.src !== 'plan'
+      && ((Number(z.w) > 0 && Number(z.h) > 0) || (z.cells && z.cells.length)));
+    const s = String(order || '');
+    const m = s.match(/(?:第|按|只要|单独|只)\s*([一二三四五六七八九十\d]+)\s*(?:个|块|处|号)?\s*(?:标注|区域|框|zone)?/);
+    if (!m) return { list: src, only: 0 };
+    const n = CN_NUM[m[1]] || Number(m[1]) || 0;
+    if (!n || n > src.length) return { list: src, only: 0 };
+    return { list: [src[n - 1]], only: n };
+  }
+
   function zonePlan(w, zones, order) {
-    const list = (zones || []).filter((z) => z && z.w > 0 && z.h > 0);
+    const pick = pickZones(zones, order);
+    const list = pick.list;
     if (!list.length) return null;
     const stages = [];
     const kept = [];
     const unknown = [];
+    const named = (zones || []).filter((z) => z && z.src !== 'plan' && ((Number(z.w) > 0 && Number(z.h) > 0) || (z.cells && z.cells.length)));
     list.forEach((z) => {
+      /* 计划自己落的结构标注（街区框 / 主街 / 入口 / 焦点）不是要施工的面，跳过 */
+      if (z.kind && z.kind !== 'zone') return;
       const kind = kindOfZone(z.label);
       if (kind === 'keep') { kept.push(z.label || '一块地'); return; }
       if (!kind) { unknown.push(z.label || `(${z.x},${z.y}) 那块`); return; }
-      const cells = [];
-      if (kind === 'house') {
-        for (let y = z.y; y + 1 < z.y + z.h; y += 3) {
-          for (let x = z.x; x + 1 < z.x + z.w; x += 3) cells.push([x, y]);
-        }
-      } else if (kind === 'pine' || kind === 'flower' || kind === 'lamp') {
-        const gap = kind === 'lamp' ? 3 : 2;
-        for (let y = z.y; y < z.y + z.h; y += gap) {
-          for (let x = z.x; x < z.x + z.w; x += gap) cells.push([x, y]);
-        }
-      } else {
-        for (let y = z.y; y < z.y + z.h; y++) {
-          for (let x = z.x; x < z.x + z.w; x++) cells.push([x, y]);
-        }
-      }
+      /* 有 cells 就严格按形状来，没有才回到矩形（区域笔画出来的就是矩形，模型画的可能是任意形） */
+      const area = cellsOfZone(z);
+      const x0 = Number(z.x) || 0;
+      const y0 = Number(z.y) || 0;
+      const gap = kind === 'house' ? 3 : kind === 'lamp' ? 3 : kind === 'pine' || kind === 'flower' ? 2 : 1;
+      const cells = area.filter(([x, y]) => {
+        if (x < 1 || y < 1 || x >= W - 1 || y >= H - 1) return false;
+        if (World.heightAt(w, x, y) < 0) return false;
+        if (gap > 1) return (x - x0) % gap === 0 && (y - y0) % gap === 0;
+        return true;
+      });
       if (!cells.length) return;
       const op = kind === 'house' || kind === 'pine' || kind === 'flower' || kind === 'lamp'
         ? { t: 'objects', kind, cells }
         : { t: kind, cells };
+      const idx = named.indexOf(z) + 1;
       stages.push({
-        label: `按标注铺「${z.label || kind}` + '」',
+        label: `按标注铺「${z.label || kind}」`,
         kind: ['house', 'pine', 'flower', 'lamp'].indexOf(kind) >= 0 ? 'decor' : 'terrain',
-        detail: `${z.w}×${z.h} 格，按标签当${ZONE_CN[kind] || kind}铺`,
+        detail: `第 ${idx} 个标注 · ${cells.length} 格，按标签当${ZONE_CN[kind] || kind}铺`,
         checkpoint: false,
         ops: [op],
       });
@@ -518,10 +655,14 @@
     const foot = [];
     if (kept.length) foot.push(`保留 ${kept.join('、')} 不动`);
     if (unknown.length) foot.push(`看不懂「${unknown.join('、')}」要建什么，先留空`);
+    if (pick.only) foot.push(`这次只动第 ${pick.only} 个标注，别的标注原样留着`);
+    else foot.push('别的标注没点名，不动');
     return {
       title: '按标注施工',
-      summary: `照地图上 ${list.length} 个标注铺：${stages.length} 个能建，${kept.length + unknown.length} 个先留着。`,
-      read: '读标注：按标签把每块地当成路 / 水 / 田 / 房 / 林 / 花 / 灯，保留区留空。',
+      summary: pick.only
+        ? `只照第 ${pick.only} 个标注（${list[0].label || '没写名字'}）铺，别的标注留着。`
+        : `照地图上 ${named.length} 个标注铺：${stages.length} 个能建，${kept.length + unknown.length} 个先留着。`,
+      read: '读标注：按形状和标签把每块地当成路 / 水 / 田 / 房 / 林 / 花 / 灯，保留区留空。',
       zones: list,
       stages,
       unbuilt: unknown.concat(kept),
@@ -543,7 +684,7 @@
     if (apply) return { kind: 'recipe-apply', name: (apply[1] || apply[2] || '').trim() };
 
     /* 照着地图上的标注建（ASST-25）：先于动作识别，免得「建」被判成开窗口一类的动作 */
-    if (/按.{0,6}(标注|框图|框|区域)建|照.{0,4}(标注|框图|框)建|照标注|按标注/.test(order)) {
+    if (/按.{0,6}(标注|框图|框|区域)建|照.{0,8}(标注|框图|框)建|照标注|按标注|(?:建|铺)\s*第\s*[一二三四五六七八九十\d]+\s*(?:个|块|处|号)?\s*(?:标注|区域|框)/.test(order)) {
       const plan = zonePlan(w, zones, order);
       if (plan) return { kind: 'plan', plan };
       return { kind: 'help', text: '地图上还没有标注。先用计划画几个框（或者让我先出计划），再说「按标注建」。' };
@@ -556,11 +697,11 @@
     if (h) return { kind: 'help', text: h };
 
     if (/铺满|铺一条街|整个街区|一片街区|街区|街道|路网/.test(order)) {
-      const plan = blockPlan(w, order);
+      const plan = blockPlan(w, order, zones);
       if (plan) return { kind: 'plan', plan };
     }
     if (/套件|院落|院子/.test(order)) {
-      const plan = courtyardPlan(w, order);
+      const plan = courtyardPlan(w, order, zones);
       if (plan) return { kind: 'plan', plan };
     }
     if (/阿海|阿绫|小满|邻居|住户/.test(order)) {

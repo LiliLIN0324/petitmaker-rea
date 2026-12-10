@@ -1739,6 +1739,14 @@ body.is-immersive .tip-card {
       <div class="field only-real">
         <label class="check-row" style="padding:0"><input type="checkbox" id="setReal"> 让模型自己拟计划（实验，失败时自动回落到本地规划器）</label>
       </div>
+      <div class="field only-real">
+        <label class="check-row" style="padding:0"><input type="checkbox" id="setCleanMap"> 顺带给助手一张干净地形图（只画地面、不带标注）</label>
+        <div class="hint-line">助手自己看地图时用它，而不是你屏幕上的成图：没有标注、没有物件，草地按层高深浅分开。</div>
+        <button class="text-link" id="cleanView" type="button" style="margin-top:6px">看一眼这张图</button>
+      </div>
+      <div class="field" id="cleanBox" hidden>
+        <img id="cleanImg" alt="给助手看的干净地形图" style="width:100%;border-radius:14px;border:1px solid rgba(150,118,84,.28)" />
+      </div>
       <div class="field">
         <label>监督的严格程度</label>
         <div class="seg" id="supervisionSeg">
@@ -3405,6 +3413,62 @@ body.is-immersive .tip-card {
       return off.toDataURL('image/png');
     }
 
+    /* 给助手看的干净图（ASST-39）：俯视、只画地面，不带物件也不带标注；
+       草地按层高深浅分开，层与层之间压一道浅线，模型能看出台地在哪 */
+    function snapshotClean(opts) {
+      const o = opts || {};
+      const size = Math.max(96, o.size || 512);
+      const mode = o.mode === 'ground' ? 'ground' : 'layer';
+      const off = document.createElement('canvas');
+      off.width = size;
+      off.height = size;
+      const g = off.getContext('2d');
+      g.fillStyle = '#F3EFD3';
+      g.fillRect(0, 0, size, size);
+      if (!world) return off.toDataURL('image/png');
+      const cs = size / Math.max(W, H);
+      let top = 0;
+      for (let i = 0; i < world.height.length; i++) top = Math.max(top, world.height[i]);
+      const shade = (h) => (mode === 'ground' ? 1 : 0.8 + ((h + 1) / Math.max(3, top + 1)) * 0.4);
+      for (let y = 0; y < H; y++) {
+        for (let x = 0; x < W; x++) {
+          const h = World.heightAt(world, x, y);
+          const tp = World.typeAt(world, x, y);
+          let c = COLORS.grass;
+          if (h < 0) c = COLORS.waterDeep;
+          else if (tp === T.WATER) c = COLORS.water;
+          else if (tp === T.SAND) c = COLORS.sand;
+          else if (tp === T.ROAD) c = COLORS.road;
+          else if (tp === T.FIELD) c = COLORS.field;
+          else if (tp === T.STONE) c = COLORS.stone;
+          g.fillStyle = rgba(c, shade(h), 1);
+          g.fillRect(Math.round(x * cs), Math.round(y * cs), Math.ceil(cs), Math.ceil(cs));
+        }
+      }
+      if (mode === 'layer') {
+        g.strokeStyle = 'rgba(70,60,43,0.2)';
+        g.lineWidth = 1;
+        for (let y = 0; y < H; y++) {
+          for (let x = 0; x < W; x++) {
+            const h = World.heightAt(world, x, y);
+            if (x + 1 < W && World.heightAt(world, x + 1, y) !== h) {
+              g.beginPath();
+              g.moveTo((x + 1) * cs, y * cs);
+              g.lineTo((x + 1) * cs, (y + 1) * cs);
+              g.stroke();
+            }
+            if (y + 1 < H && World.heightAt(world, x, y + 1) !== h) {
+              g.beginPath();
+              g.moveTo(x * cs, (y + 1) * cs);
+              g.lineTo((x + 1) * cs, (y + 1) * cs);
+              g.stroke();
+            }
+          }
+        }
+      }
+      return off.toDataURL('image/png');
+    }
+
     function resizeTo(w, h) {
       resize();
       fit(0.84);
@@ -3492,6 +3556,7 @@ body.is-immersive .tip-card {
       setView,
       spin,
       snapshotThumb,
+      snapshotClean,
       project,
       goal,
       cam,
@@ -4084,8 +4149,9 @@ body.is-immersive .tip-card {
 
   /* ---------- 院落套件（ASST-42 ~ 46 的简化版） ---------- */
 
-  function courtyardPlan(w, text) {
+  function courtyardPlan(w, text, zones) {
     const spots = [];
+    const reserved = reservedOf(zones);
     for (let y = 2; y < H - 3; y++) {
       for (let x = 2; x < W - 3; x++) {
         const h = World.heightAt(w, x, y);
@@ -4096,7 +4162,7 @@ body.is-immersive .tip-card {
             if (World.heightAt(w, x + dx, y + dy) !== h) flat = false;
           }
         }
-        if (flat && !World.objectAt(w, x, y)) spots.push({ x, y, h });
+        if (flat && !World.objectAt(w, x, y) && !reserved.has(`${x},${y}`)) spots.push({ x, y, h });
       }
     }
     if (!spots.length) return null;
@@ -4225,7 +4291,35 @@ body.is-immersive .tip-card {
 
   /* ---------- 按街区铺满（ASST-48 的简化版） ---------- */
 
-  function blockPlan(w, text) {
+  /* 一个标注实际占的格子：有 cells 就按形状算，没有才回落到矩形（ASST-25） */
+  function cellsOfZone(z) {
+    const out = [];
+    if (!z) return out;
+    if (Array.isArray(z.cells) && z.cells.length) {
+      z.cells.forEach((c) => {
+        if (Array.isArray(c) && c.length >= 2) out.push([Number(c[0]), Number(c[1])]);
+      });
+      return out;
+    }
+    const x0 = Number(z.x) || 0;
+    const y0 = Number(z.y) || 0;
+    const zw = Number(z.w) || 0;
+    const zh = Number(z.h) || 0;
+    for (let y = y0; y < y0 + zh; y++) for (let x = x0; x < x0 + zw; x++) out.push([x, y]);
+    return out;
+  }
+
+  /* 之前几单 / 用户自己画的标注占的格子：新计划画框时让开，不去占（ASST-22） */
+  function reservedOf(zones) {
+    const s = new Set();
+    (zones || []).forEach((z) => {
+      if (!z) return;
+      cellsOfZone(z).forEach(([x, y]) => s.add(`${x},${y}`));
+    });
+    return s;
+  }
+
+  function blockPlan(w, text, prevZones) {
     const span = /一整片|整片|全岛|整座|铺满/.test(text) ? 13 : 9;
     const x0 = 1, y0 = 1;
     let best = null;
@@ -4255,8 +4349,11 @@ body.is-immersive .tip-card {
 
     const bx = best.x;
     const by = best.y;
+    /* 已有标注占住的格子：这次画框要绕开（ASST-22） */
+    const reserved = reservedOf(prevZones);
     const usable = (x, y) => {
       if (x < 1 || y < 1 || x >= W - 1 || y >= H - 1) return false;
+      if (reserved.has(`${x},${y}`)) return false;
       if (World.heightAt(w, x, y) < 0) return false;
       const tp = World.typeAt(w, x, y);
       if (tp === T.WATER || tp === T.SAND) return false;
@@ -4332,6 +4429,94 @@ body.is-immersive .tip-card {
       }
     }
 
+    /* 连通：从入口沿路广搜，每块地都要接得到；接不上就从地块边上一格一格开路补到最近的路（ASST-21） */
+    const keyOf = (x, y) => `${x},${y}`;
+    const houseCells = new Set();
+    houses.forEach(([hx, hy]) => {
+      for (let dy = 0; dy < 2; dy++) for (let dx = 0; dx < 2; dx++) houseCells.add(keyOf(hx + dx, hy + dy));
+    });
+    const roadSet = new Set(road.map(([x, y]) => keyOf(x, y)));
+    const openFor = (x, y) => usable(x, y) && !houseCells.has(keyOf(x, y));
+    /* 入口那格要是本来就不可用（水上 / 岛边），就从路网里挑一格当起点 */
+    const gateX0 = bx + (mainLines.length ? mainLines[0] : 0);
+    const gateY0 = by + span;
+    const seed = roadSet.has(keyOf(gateX0, gateY0))
+      ? [gateX0, gateY0]
+      : (road[0] || [bx, by]);
+    const reachFrom = (start) => {
+      const seen = new Set();
+      const q = [];
+      if (roadSet.has(keyOf(start[0], start[1]))) { seen.add(keyOf(start[0], start[1])); q.push(start); }
+      while (q.length) {
+        const [x, y] = q.shift();
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          const nx = x + dx;
+          const ny = y + dy;
+          const k = keyOf(nx, ny);
+          if (seen.has(k) || !roadSet.has(k)) continue;
+          seen.add(k);
+          q.push([nx, ny]);
+        }
+      }
+      return seen;
+    };
+    let carved = 0;
+    let unlinked = 0;
+    let doors = 0;
+    for (const [hx, hy] of houses) {
+      const around = [];
+      for (let dy = 0; dy < 2; dy++) {
+        for (let dx = 0; dx < 2; dx++) {
+          const cx = hx + dx;
+          const cy = hy + dy;
+          for (const [ax, ay] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+            const nx = cx + ax;
+            const ny = cy + ay;
+            if (houseCells.has(keyOf(nx, ny))) continue;
+            if (!openFor(nx, ny)) continue;
+            if (!around.some((c) => c[0] === nx && c[1] === ny)) around.push([nx, ny]);
+          }
+        }
+      }
+      if (around.some(([x, y]) => reachFrom(seed).has(keyOf(x, y)))) { doors++; continue; }
+      /* 还没接上：从地块边上的空格广搜，碰到已有路网就沿来路把空格补成路 */
+      const seen = reachFrom(seed);
+      const prev = new Map();
+      const q = [];
+      around.forEach(([x, y]) => {
+        const k = keyOf(x, y);
+        if (roadSet.has(k) || prev.has(k)) return;
+        prev.set(k, null);
+        q.push([x, y]);
+      });
+      let hit = null;
+      while (q.length && !hit) {
+        const [x, y] = q.shift();
+        if (seen.has(keyOf(x, y))) { hit = [x, y]; break; }
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          const nx = x + dx;
+          const ny = y + dy;
+          const k = keyOf(nx, ny);
+          if (prev.has(k)) continue;
+          if (!roadSet.has(k) && !openFor(nx, ny)) continue;
+          prev.set(k, [x, y]);
+          q.push([nx, ny]);
+        }
+      }
+      if (!hit) { unlinked++; continue; }
+      doors++;
+      let cur = hit;
+      while (cur) {
+        const k = keyOf(cur[0], cur[1]);
+        if (!roadSet.has(k) && take(cur[0], cur[1])) {
+          road.push(cur);
+          roadSet.add(k);
+          carved++;
+        }
+        cur = prev.get(k) || null;
+      }
+    }
+
     // 街区剩余那格：一间点灯、一间种树，交替着来
     let corner = 0;
     for (let i = 1; i < span; i += STEP) {
@@ -4358,8 +4543,8 @@ body.is-immersive .tip-card {
     if (road.length < 8 || houses.length < 3) return null;
 
     /* 入口定在南边那条主街上，广场落在街区中心（ASST-21：入口 / 路线 / 焦点三类标注） */
-    const gateX = bx + (mainLines.length ? mainLines[0] : 0);
-    const gateY = by + span;
+    const gateX = Math.min(W - 2, Math.max(1, gateX0));
+    const gateY = Math.min(H - 2, Math.max(1, gateY0));
     const zones = [{
       label: '街区',
       color: '#9DB0C9',
@@ -4381,7 +4566,7 @@ body.is-immersive .tip-card {
       color: '#7FA9A8',
       kind: 'entrance',
       x: gateX,
-      y: Math.min(H - 2, gateY),
+      y: gateY,
       w: 1,
       h: 1,
     }, {
@@ -4395,8 +4580,8 @@ body.is-immersive .tip-card {
     }];
 
     const stages = [
-      { label: '先拉主街再铺支路', kind: 'path', detail: `${span + 1}×${span + 1} 的街区，主街加宽、每 4 格一条支路，都收到广场`, ops: [{ t: 'road', cells: road }] },
-      { label: '沿街排房屋', kind: 'build', detail: `${houses.length} 块地各派一个 helper`, ops: [{ t: 'objects', kind: 'house', cells: houses }] },
+      { label: '先拉主街再铺支路', kind: 'path', detail: `${span + 1}×${span + 1} 的街区，主街加宽、每 4 格一条支路，都收到广场${carved ? `；另有 ${carved} 格是给地块补的连路` : ''}${unlinked ? `；${unlinked} 块地地形断了，接不上` : ''}`, ops: [{ t: 'road', cells: road }] },
+      { label: '沿街排房屋', kind: 'build', detail: `${houses.length} 块地各派一个 helper，每间房都朝街开口`, ops: [{ t: 'objects', kind: 'house', cells: houses }] },
       { label: '种树点灯摆坐处', kind: 'decor', ops: [
         { t: 'objects', kind: 'pine', cells: trees },
         { t: 'objects', kind: 'lamp', cells: lamps },
@@ -4411,13 +4596,14 @@ body.is-immersive .tip-card {
       ops: [{ t: 'objects', kind: 'house', cells: [h] }],
     }));
 
+    const items = houses.length + trees.length + lamps.length + benches.length;
     return {
       exact: true,
       title: span >= 13 ? '把一整片街区铺满' : '铺一条小街',
-      summary: `从 (${bx}, ${by}) 起铺 ${span}×${span} 的街区：${road.length} 格路（含一块 3×3 广场）、${houses.length} 间房、${trees.length} 棵树、${lamps.length} 盏灯、${benches.length} 处坐处。`,
+      summary: `从 (${bx}, ${by}) 起铺 ${span}×${span} 的街区：${road.length} 格路（含一块 3×3 广场）、${houses.length} 间房（${doors} 间已朝街开口）、${trees.length} 棵树、${lamps.length} 盏灯、${benches.length} 处坐处，共 ${items} 件。`,
       read: best.even
-        ? `找到一块高 ${best.z} 的完整平地；先把主街和广场拉通，再每隔 4 格分一条支路，房子排在支路之间。`
-        : `这块地高差有点碎，主路先顺着能走的地方拉，能吃下的街区块按实际可铺的格子走。`,
+        ? `找到一块高 ${best.z} 的完整平地；先把主街和广场拉通，再从南边入口往每块地补连路，房子排在支路之间、门口朝街。`
+        : `这块地高差有点碎，主路先顺着能走的地方拉，连不上的地块就从边上一格格开路补过去。`,
       zones,
       stages,
     };
@@ -4443,39 +4629,55 @@ body.is-immersive .tip-card {
     return '';
   }
 
+  const CN_NUM = { 一: 1, 二: 2, 两: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9, 十: 10 };
+
+  /* 「第 2 个标注」「3 号区域」只建那一块；不说就整片一起建（ASST-25） */
+  function pickZones(zones, order) {
+    /* 只认用户 / 模型留下的标注；助手自己上一份计划画的那些不算需求（ASST-22） */
+    const src = (zones || []).filter((z) => z && z.src !== 'plan'
+      && ((Number(z.w) > 0 && Number(z.h) > 0) || (z.cells && z.cells.length)));
+    const s = String(order || '');
+    const m = s.match(/(?:第|按|只要|单独|只)\s*([一二三四五六七八九十\d]+)\s*(?:个|块|处|号)?\s*(?:标注|区域|框|zone)?/);
+    if (!m) return { list: src, only: 0 };
+    const n = CN_NUM[m[1]] || Number(m[1]) || 0;
+    if (!n || n > src.length) return { list: src, only: 0 };
+    return { list: [src[n - 1]], only: n };
+  }
+
   function zonePlan(w, zones, order) {
-    const list = (zones || []).filter((z) => z && z.w > 0 && z.h > 0);
+    const pick = pickZones(zones, order);
+    const list = pick.list;
     if (!list.length) return null;
     const stages = [];
     const kept = [];
     const unknown = [];
+    const named = (zones || []).filter((z) => z && z.src !== 'plan' && ((Number(z.w) > 0 && Number(z.h) > 0) || (z.cells && z.cells.length)));
     list.forEach((z) => {
+      /* 计划自己落的结构标注（街区框 / 主街 / 入口 / 焦点）不是要施工的面，跳过 */
+      if (z.kind && z.kind !== 'zone') return;
       const kind = kindOfZone(z.label);
       if (kind === 'keep') { kept.push(z.label || '一块地'); return; }
       if (!kind) { unknown.push(z.label || `(${z.x},${z.y}) 那块`); return; }
-      const cells = [];
-      if (kind === 'house') {
-        for (let y = z.y; y + 1 < z.y + z.h; y += 3) {
-          for (let x = z.x; x + 1 < z.x + z.w; x += 3) cells.push([x, y]);
-        }
-      } else if (kind === 'pine' || kind === 'flower' || kind === 'lamp') {
-        const gap = kind === 'lamp' ? 3 : 2;
-        for (let y = z.y; y < z.y + z.h; y += gap) {
-          for (let x = z.x; x < z.x + z.w; x += gap) cells.push([x, y]);
-        }
-      } else {
-        for (let y = z.y; y < z.y + z.h; y++) {
-          for (let x = z.x; x < z.x + z.w; x++) cells.push([x, y]);
-        }
-      }
+      /* 有 cells 就严格按形状来，没有才回到矩形（区域笔画出来的就是矩形，模型画的可能是任意形） */
+      const area = cellsOfZone(z);
+      const x0 = Number(z.x) || 0;
+      const y0 = Number(z.y) || 0;
+      const gap = kind === 'house' ? 3 : kind === 'lamp' ? 3 : kind === 'pine' || kind === 'flower' ? 2 : 1;
+      const cells = area.filter(([x, y]) => {
+        if (x < 1 || y < 1 || x >= W - 1 || y >= H - 1) return false;
+        if (World.heightAt(w, x, y) < 0) return false;
+        if (gap > 1) return (x - x0) % gap === 0 && (y - y0) % gap === 0;
+        return true;
+      });
       if (!cells.length) return;
       const op = kind === 'house' || kind === 'pine' || kind === 'flower' || kind === 'lamp'
         ? { t: 'objects', kind, cells }
         : { t: kind, cells };
+      const idx = named.indexOf(z) + 1;
       stages.push({
-        label: `按标注铺「${z.label || kind}` + '」',
+        label: `按标注铺「${z.label || kind}」`,
         kind: ['house', 'pine', 'flower', 'lamp'].indexOf(kind) >= 0 ? 'decor' : 'terrain',
-        detail: `${z.w}×${z.h} 格，按标签当${ZONE_CN[kind] || kind}铺`,
+        detail: `第 ${idx} 个标注 · ${cells.length} 格，按标签当${ZONE_CN[kind] || kind}铺`,
         checkpoint: false,
         ops: [op],
       });
@@ -4484,10 +4686,14 @@ body.is-immersive .tip-card {
     const foot = [];
     if (kept.length) foot.push(`保留 ${kept.join('、')} 不动`);
     if (unknown.length) foot.push(`看不懂「${unknown.join('、')}」要建什么，先留空`);
+    if (pick.only) foot.push(`这次只动第 ${pick.only} 个标注，别的标注原样留着`);
+    else foot.push('别的标注没点名，不动');
     return {
       title: '按标注施工',
-      summary: `照地图上 ${list.length} 个标注铺：${stages.length} 个能建，${kept.length + unknown.length} 个先留着。`,
-      read: '读标注：按标签把每块地当成路 / 水 / 田 / 房 / 林 / 花 / 灯，保留区留空。',
+      summary: pick.only
+        ? `只照第 ${pick.only} 个标注（${list[0].label || '没写名字'}）铺，别的标注留着。`
+        : `照地图上 ${named.length} 个标注铺：${stages.length} 个能建，${kept.length + unknown.length} 个先留着。`,
+      read: '读标注：按形状和标签把每块地当成路 / 水 / 田 / 房 / 林 / 花 / 灯，保留区留空。',
       zones: list,
       stages,
       unbuilt: unknown.concat(kept),
@@ -4509,7 +4715,7 @@ body.is-immersive .tip-card {
     if (apply) return { kind: 'recipe-apply', name: (apply[1] || apply[2] || '').trim() };
 
     /* 照着地图上的标注建（ASST-25）：先于动作识别，免得「建」被判成开窗口一类的动作 */
-    if (/按.{0,6}(标注|框图|框|区域)建|照.{0,4}(标注|框图|框)建|照标注|按标注/.test(order)) {
+    if (/按.{0,6}(标注|框图|框|区域)建|照.{0,8}(标注|框图|框)建|照标注|按标注|(?:建|铺)\s*第\s*[一二三四五六七八九十\d]+\s*(?:个|块|处|号)?\s*(?:标注|区域|框)/.test(order)) {
       const plan = zonePlan(w, zones, order);
       if (plan) return { kind: 'plan', plan };
       return { kind: 'help', text: '地图上还没有标注。先用计划画几个框（或者让我先出计划），再说「按标注建」。' };
@@ -4522,11 +4728,11 @@ body.is-immersive .tip-card {
     if (h) return { kind: 'help', text: h };
 
     if (/铺满|铺一条街|整个街区|一片街区|街区|街道|路网/.test(order)) {
-      const plan = blockPlan(w, order);
+      const plan = blockPlan(w, order, zones);
       if (plan) return { kind: 'plan', plan };
     }
     if (/套件|院落|院子/.test(order)) {
-      const plan = courtyardPlan(w, order);
+      const plan = courtyardPlan(w, order, zones);
       if (plan) return { kind: 'plan', plan };
     }
     if (/阿海|阿绫|小满|邻居|住户/.test(order)) {
@@ -4768,7 +4974,7 @@ body.is-immersive .tip-card {
   const session = {
     state: 'offline',
     connected: false,
-    settings: { provider: 'local', key: '', model: '', visionModel: '', base: '', real: false, supervision: 'checkpoint' },
+    settings: { provider: 'local', key: '', model: '', visionModel: '', base: '', real: false, cleanMap: false, supervision: 'checkpoint' },
     turns: [],
     active: null,
     variant: 0,
@@ -5344,6 +5550,18 @@ body.is-immersive .tip-card {
     renderer.setZones(annotOff() ? [] : safe);
   }
 
+  /* 计划画自己的标注时，地图上原有的标注一并留着；上一份计划的标注会被新的换掉（ASST-22） */
+  function mergeZones(base, added) {
+    const keep = (base || []).filter((z) => z && z.src !== 'plan');
+    const same = (a, b) => a && b && a.label === b.label
+      && Number(a.x) === Number(b.x) && Number(a.y) === Number(b.y)
+      && Number(a.w) === Number(b.w) && Number(a.h) === Number(b.h);
+    const mine = (added || []).filter(Boolean)
+      .filter((z) => !keep.some((b) => same(z, b)))
+      .map((z) => ({ ...z, src: 'plan' }));
+    return keep.concat(mine);
+  }
+
   function undoAnnot() {
     if (!annStack.length) { toast('标注没有可以撤回的'); return; }
     annCurrent = annStack.pop();
@@ -5410,11 +5628,70 @@ body.is-immersive .tip-card {
     if (input) input.value = '';
   }
 
+  /* 地块 lead 和每个 helper 都有 id：用户在跑到一半时能点名问某一块（ASST-30） */
+  const CN_N = { 一: 1, 二: 2, 两: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9, 十: 10 };
+
+  function agentLookup(order) {
+    const s = String(order || '');
+    if (!/(helper|帮手|分身|地块|块地|lead|领班|主任务)/i.test(s)) return '';
+    if (!/(在干什么|干嘛|干啥|干什么|进度|到哪|干完|怎么样|状态|还有几|谁|几个|报一下)/.test(s)) return '';
+    /* 找最近一个真派过 helper 的单子（问进度本身也会占一轮，不能被自己挡住） */
+    const t = (session.turns || []).slice().reverse()
+      .find((x) => x && x.helperRoster && Object.keys(x.helperRoster).length) || session.active;
+    if (!t) return '这会儿手上没有在跑的任务，也没有派出去的 helper。';
+    const roster = t.helperRoster || {};
+    const leads = t.leadRoster || {};
+    const idxs = Object.keys(roster).map(Number).sort((a, b) => a - b);
+    if (!idxs.length) {
+      return t.status === 'done'
+        ? '这一单没派 helper：只有一次派多块地的活（比如铺满一整片街区）才会分出 helper，这次是一路自己干的。'
+        : '这一单还没派 helper。等走到「沿街排房屋」这一步，地块 lead 才会每块地派一个人。';
+    }
+    const stageName = (i) => {
+      const st = t.plan && t.plan.stages ? t.plan.stages[i] : null;
+      return st ? st.label : `第 ${i + 1} 步`;
+    };
+    const line = (h) => `${h.label}（${h.id}）${h.done}/${h.total} 格`;
+    const m = s.match(/第\s*([一二三四五六七八九十\d]+)\s*(?:块地|个|号)?/);
+    const n = m ? (CN_N[m[1]] || Number(m[1]) || 0) : 0;
+    if (n) {
+      for (let k = idxs.length - 1; k >= 0; k--) {
+        const h = roster[idxs[k]][n - 1];
+        if (h) {
+          const done = h.done >= h.total;
+          return `「${stageName(idxs[k])}」里第 ${n} 块地是 ${h.id}：${h.done}/${h.total} 格${done ? '，已经干完' : '，还在干'}。`;
+        }
+      }
+      return `这一步只派到 ${roster[idxs[idxs.length - 1]].length} 块地，没有第 ${n} 块。`;
+    }
+    if (/lead|领班/i.test(s)) {
+      const parts = idxs.map((i) => {
+        const l = leads[i];
+        const done = roster[i].filter((h) => h.done >= h.total).length;
+        const total = roster[i].filter((h) => h.done >= h.total || h.done > 0).length;
+        return `「${stageName(i)}」${l ? l.id : 'lead'} 带 ${roster[i].length} 个 helper：${done} 个干完${total - done > 0 ? `，${total - done} 个正在干` : ''}`;
+      });
+      return parts.join('；') + '。要问具体某一块，就说「第 2 块地呢」。';
+    }
+    const last = idxs[idxs.length - 1];
+    return `「${stageName(last)}」派了 ${roster[last].length} 个 helper：` + roster[last].map(line).join('、') + '。';
+  }
+
   function sendOrder(text) {
     const order = String(text || '').trim();
     if (!order) return;
     if (!session.connected) {
       toast('先在设置里连接一个模型，或点「先用本地规划器」');
+      return;
+    }
+    /* 正在施工时点名问某个 helper / 地块 lead，直接答进度，不打断施工（ASST-30） */
+    const agentSay = agentLookup(order);
+    if (agentSay) {
+      const turn = baseTurn(order, 'help');
+      turn.helpText = agentSay;
+      turn.endedAt = Date.now();
+      pushTurn(turn);
+      Ops.record(turn, { note: '问分身进度' });
       return;
     }
     if (session.active && (session.active.status === 'building' || session.active.status === 'paused')) {
@@ -5467,6 +5744,7 @@ body.is-immersive .tip-card {
       userBase: world.userEdits || 0,
       baseline: World.snapshot(world, '开工前', 'agent'),
       ref: session.ref || null,
+      baseZones: (renderer && renderer.getZones ? renderer.getZones() : []).filter((z) => z && z.src !== 'plan'),
     };
     session.turns.push(turn);
     session.active = turn;
@@ -5510,6 +5788,7 @@ body.is-immersive .tip-card {
       stepBase: [],
       userBase: world.userEdits || 0,
       baseline: World.snapshot(world, '开工前', 'agent'),
+      baseZones: (renderer && renderer.getZones ? renderer.getZones() : []).filter((z) => z && z.src !== 'plan'),
     };
   }
 
@@ -5892,9 +6171,11 @@ body.is-immersive .tip-card {
       }
       turn.plan = plan;
       turn.annotOff = annotOff();
+      plan.zones = mergeZones(turn.baseZones, plan.zones);
       pushTurn(turn);
       drawZones(turn.plan.zones || []);
       render();
+      if (session.settings.supervision === 'auto') setTimeout(() => approvePlan(), 650);
     }
   }
 
@@ -5975,6 +6256,8 @@ body.is-immersive .tip-card {
       turn.trace = [];
       trace(turn, r.fellBack ? '本地规划' : isLocalFor(turn) ? '本地规划' : '模型出计划', r.fellBack ? '模型没给出可用方案' : '');
       if (turn.ref) trace(turn, '参考图', isLocalFor(turn) ? '本地规划器看不了图，只按文字' : turn.refDropped ? '这个模型看不了图，按文字来' : '照图估布局');
+      if (turn.mapDropped) trace(turn, '地形图', '模型看不了图，只按地图摘要来');
+      else if (turn.mapRead) trace(turn, '地形图', '看图模型先读了一遍干净地形图');
       const rep = repairPlan(plan);
       if (rep.moved) trace(turn, '重排', `${rep.moved} 处换点`);
       let dry = dryRun(plan);
@@ -6032,6 +6315,7 @@ body.is-immersive .tip-card {
       turn.plan = plan;
       turn.status = 'await';
       turn.annotOff = annotOff();
+      plan.zones = mergeZones(turn.baseZones, plan.zones);
       drawZones(plan.zones || []);
       render();
       if (session.settings.supervision === 'auto') setTimeout(() => approvePlan(), 650);
@@ -6361,6 +6645,16 @@ body.is-immersive .tip-card {
       job.queue = [];
       if (!t.childProgress) t.childProgress = {};
       t.childProgress[job.idx] = job.children.map((c) => ({ label: c.label, done: 0, total: c.total }));
+      /* 每个 helper 一个 id：之后可以单独点名问它干到哪了（ASST-30） */
+      if (!t.helperRoster) t.helperRoster = {};
+      if (!t.leadRoster) t.leadRoster = {};
+      t.leadRoster[job.idx] = { id: `lead-${job.idx + 1}`, label: `${stage.label} 的地块 lead`, count: helpers.length };
+      t.helperRoster[job.idx] = job.children.map((c, i) => ({
+        id: `h${job.idx + 1}-${i + 1}`,
+        label: c.label,
+        done: 0,
+        total: c.total,
+      }));
       if (stage.lead) trace(t, '派单', `地块 lead 把这一片分成 ${helpers.length} 块，各派一个 helper`);
     } else {
       job.children = null;
@@ -6403,6 +6697,14 @@ body.is-immersive .tip-card {
       }
       if (t.childProgress && t.childProgress[job.idx]) {
         t.childProgress[job.idx] = job.children.map((c) => ({ label: c.label, done: c.done, total: c.total }));
+      }
+      if (t.helperRoster && t.helperRoster[job.idx]) {
+        t.helperRoster[job.idx] = job.children.map((c, i) => ({
+          id: `h${job.idx + 1}-${i + 1}`,
+          label: c.label,
+          done: c.done,
+          total: c.total,
+        }));
       }
       renderer.invalidate();
       if (!worked) return endStage();
@@ -6609,6 +6911,7 @@ body.is-immersive .tip-card {
     $('setVision').value = s.visionModel || '';
     $('setBase').value = s.base;
     $('setReal').checked = s.real;
+    if ($('setCleanMap')) $('setCleanMap').checked = !!s.cleanMap;
     syncProviderFields();
     updateForgetButton();
     document.querySelectorAll('#supervisionSeg button').forEach((b) => b.classList.toggle('is-on', b.dataset.mode === s.supervision));
@@ -6669,11 +6972,12 @@ body.is-immersive .tip-card {
     s.visionModel = $('setVision').value.trim();
     s.base = base;
     s.real = $('setReal').checked;
+    s.cleanMap = !!($('setCleanMap') && $('setCleanMap').checked);
     document.querySelectorAll('#supervisionSeg button').forEach((b) => {
       if (b.classList.contains('is-on')) s.supervision = b.dataset.mode;
     });
     try {
-      localStorage.setItem('petit-clone-settings', JSON.stringify({ provider: s.provider, model: s.model, visionModel: s.visionModel || '', base: s.base, real: s.real, supervision: s.supervision }));
+      localStorage.setItem('petit-clone-settings', JSON.stringify({ provider: s.provider, model: s.model, visionModel: s.visionModel || '', base: s.base, real: s.real, cleanMap: s.cleanMap, supervision: s.supervision }));
     } catch (e) {}
     saveVault();
     $('settingsModal').classList.remove('is-open');
@@ -6770,7 +7074,7 @@ body.is-immersive .tip-card {
     session.state = 'idle';
     try {
       const s = session.settings;
-      localStorage.setItem('petit-clone-settings', JSON.stringify({ provider: s.provider, model: s.model, visionModel: s.visionModel || '', base: s.base, real: s.real, supervision: s.supervision }));
+      localStorage.setItem('petit-clone-settings', JSON.stringify({ provider: s.provider, model: s.model, visionModel: s.visionModel || '', base: s.base, real: s.real, cleanMap: !!s.cleanMap, supervision: s.supervision }));
     } catch (e) { /* 忽略 */ }
     render();
     toast('本地规划器已就位');
@@ -6901,6 +7205,11 @@ body.is-immersive .tip-card {
     }
     /* 地图上已有的标注要跟着订单一起送到模型，当需求读（ASST-22） */
     const liveZones = (renderer && renderer.getZones ? renderer.getZones() : []) || [];
+    /* 助手自己看地图时用「干净图」：只画地面、不带标注也不带物件（ASST-39） */
+    let cleanUrl = '';
+    if (s.cleanMap && !o.plan && renderer && renderer.snapshotClean) {
+      try { cleanUrl = renderer.snapshotClean({ size: 448 }); } catch (e) { cleanUrl = ''; }
+    }
     const brief = {
       size: [World.W, World.H],
       stats: World.stats(world),
@@ -6930,7 +7239,7 @@ body.is-immersive .tip-card {
 3. cells 是 [[x,y],...]，必须是整数，0 <= x <= ${World.W - 1}、0 <= y <= ${World.H - 1}。
 4. 放房子、松树、灯、花（objects）时不用写坐标，写 "n": 数量（1~6）即可，落点由系统在地图上找。
 5. 写坐标时 cells 不允许超过 6 个；一次订单 2 ~ 4 个阶段。
-6. 不要输出 markdown、注释或多余文字；宁可少写，也不要写成一大片。${brief.zones.length ? `\n6b. 地图上已经有 ${brief.zones.length} 个标注（zones）：它们是已经定下的需求，尽量避开、别拆掉；除非用户明确要改它们。` : ''}${ref ? '\n7. 用户附了一张参考图：先看它的构图、疏密和主次，把图里的东西映射到 pine / house / lamp / flower 与 water / road / field，只报数量和大致方位，不要照抄图像的像素细节。' : ''}${o.plan ? '\n8. 这是在改一份已有计划：保留没被要求改的部分，只动用户点名的地方，仍输出完整计划。' : ''}`;
+6. 不要输出 markdown、注释或多余文字；宁可少写，也不要写成一大片。${brief.zones.length ? `\n6b. 地图上已经有 ${brief.zones.length} 个标注（zones）：它们是已经定下的需求，尽量避开、别拆掉；除非用户明确要改它们。` : ''}${ref ? '\n7. 用户附了一张参考图：先看它的构图、疏密和主次，把图里的东西映射到 pine / house / lamp / flower 与 water / road / field，只报数量和大致方位，不要照抄图像的像素细节。' : ''}${cleanUrl ? '\n7b. 另附一张干净地形俯视图：只有地面、水和台地的分层，没有任何标注和物件；判断水陆、平地与台地以它为准。' : ''}${o.plan ? '\n8. 这是在改一份已有计划：保留没被要求改的部分，只动用户点名的地方，仍输出完整计划。' : ''}`;
     const userText = o.plan
       ? '现有计划：' + JSON.stringify({
         title: o.plan.title,
@@ -6988,18 +7297,45 @@ body.is-immersive .tip-card {
       }
     }
 
-    const planText = scene
+    /* 干净地形图先用看图模型读一遍：主模型是纯文本时也能吃到地形（ASST-39） */
+    let land = '';
+    if (cleanUrl && s.visionModel && s.visionModel !== s.model) {
+      const lres = await call([{
+        type: 'text',
+        text: '用两句话说出这张俯视地形图：水在哪一侧、平地与台地在哪、岛形大概什么样。只描述，不要 JSON。',
+      }, { type: 'image_url', image_url: { url: cleanUrl } }], 0.3, 200, s.visionModel);
+      if (lres && lres.ok) {
+        try {
+          const lj = await lres.json();
+          land = String((lj.choices && lj.choices[0] && lj.choices[0].message.content) || '').trim().slice(0, 300);
+        } catch (e) { land = ''; }
+      }
+      /* 已经读成文字了，主请求就不必再带图 */
+      if (land) {
+        cleanUrl = '';
+        if (t) t.mapRead = true;
+      }
+    }
+
+    const planText = (scene
       ? userText + '\n参考图里是：' + scene + '\n按这段描述排 3~4 个阶段，把数量和大致方位落到 kind 上。'
-      : userText + (ref ? '\n先看清图里有几片水、几条路、房子和树大概在哪一角，再按 3~4 个阶段排出来。' : '');
+      : userText + (ref ? '\n先看清图里有几片水、几条路、房子和树大概在哪一角，再按 3~4 个阶段排出来。' : ''))
+      + (land ? '\n这张地形图读出来是：' + land : '');
     let res = ref && !scene
       ? await call([{ type: 'text', text: planText }, { type: 'image_url', image_url: { url: ref.dataUrl } }])
-      : await call(planText);
+      : cleanUrl
+        ? await call([{
+          type: 'text',
+          text: planText + '\n（另附一张干净地形俯视图：只看地面与水陆分层，不含任何标注和物件）',
+        }, { type: 'image_url', image_url: { url: cleanUrl } }])
+        : await call(planText);
     /* 接的是纯文本模型时，带图的请求会被拒：去掉图再发一次，并让计划卡说明这件事 */
-    if (res && !res.ok && ref && res.status >= 400 && res.status < 500) {
+    if (res && !res.ok && (ref || cleanUrl) && res.status >= 400 && res.status < 500) {
       const again = await call(planText + '\n（模型看不了图，按你的文字描述来）');
       if (again && again.ok) {
         res = again;
-        if (t) t.refDropped = true;
+        if (t && ref) t.refDropped = true;
+        if (t && cleanUrl) t.mapDropped = true;
       }
     }
     if (!res) {
@@ -7475,6 +7811,17 @@ body.is-immersive .tip-card {
     $('saveSettings').addEventListener('click', saveSettings);
     $('forgetKey').addEventListener('click', forgetKey);
     $('checkBase').addEventListener('click', probeBase);
+    if ($('cleanView')) {
+      $('cleanView').addEventListener('click', () => {
+        const box = $('cleanBox');
+        if (!box || !renderer || !renderer.snapshotClean) return;
+        if (!box.hidden) { box.hidden = true; return; }
+        try {
+          $('cleanImg').src = renderer.snapshotClean({ size: 512 });
+          box.hidden = false;
+        } catch (e) { toast('这张图没画出来，重试一下'); }
+      });
+    }
     updateForgetButton();
     document.querySelectorAll('#supervisionSeg button').forEach((b) => {
       b.addEventListener('click', () => {
