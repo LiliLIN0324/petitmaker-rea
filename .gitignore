@@ -6,3 +6,4 @@ src/_step-*.js
 src/_zoom*.js
 src/_diag*.js
 src/_lstest.html
+src/_audit*.js
