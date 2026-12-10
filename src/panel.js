@@ -733,6 +733,107 @@
     toast('方案载入，等你确认');
   }
 
+  /* ---------- 蓝图库：把计划连缩略图一起存下来（ASST-34 的替身） ---------- */
+  const BP_KEY = 'petit-clone-blueprints';
+
+  function escapeHtml(s) {
+    return String(s === undefined || s === null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function loadBps() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(BP_KEY) || '[]');
+      return Array.isArray(raw) ? raw : [];
+    } catch (e) { return []; }
+  }
+  function saveBps(list) {
+    try { localStorage.setItem(BP_KEY, JSON.stringify(list.slice(0, 24))); } catch (e) { /* 存不下就算了 */ }
+  }
+  function bpCanSave() {
+    return !!(session.active && session.active.plan && session.active.status === 'await');
+  }
+  function renderBps() {
+    const grid = $('bpGrid');
+    if (!grid) return;
+    const list = loadBps();
+    const ok = bpCanSave();
+    $('bpSave').disabled = !ok;
+    $('bpHint').textContent = ok ? '当前这份计划可以存' : '计划出来后，这里才能存';
+    if (!list.length) {
+      grid.innerHTML = '<p class="bp-empty">还没有蓝图。跑一单满意的，出计划时点上面的按钮存一份。</p>';
+      return;
+    }
+    grid.innerHTML = list.map((b) => `
+      <article class="bp-card" data-bp="${b.id}">
+        <div class="bp-thumb">${b.thumb ? `<img alt="" src="${b.thumb}">` : ''}</div>
+        <div class="bp-body">
+          <b>${escapeHtml(b.name || '蓝图')}</b>
+          <span>${(b.stages || []).length} 阶段 · 用过 ${b.uses || 0} 次</span>
+        </div>
+        <div class="bp-card-actions">
+          <button class="btn btn-primary bp-apply" data-bp-apply="${b.id}">套用</button>
+          <button class="text-link bp-del" data-bp-del="${b.id}">删掉</button>
+        </div>
+      </article>`).join('');
+  }
+  function openBps() {
+    renderBps();
+    $('bpModal').classList.add('is-open');
+  }
+  function saveCurrentBp() {
+    const t = session.active;
+    if (!bpCanSave()) { toast('先让它出一份计划，再存蓝图'); return; }
+    const thumb = renderer && renderer.snapshotThumb ? renderer.snapshotThumb(300, 150) : '';
+    const list = loadBps();
+    list.unshift({
+      id: 'b' + Date.now(),
+      name: t.plan.title || '蓝图',
+      summary: t.plan.summary || '',
+      zones: t.plan.zones || [],
+      stages: JSON.parse(JSON.stringify(t.plan.stages || [])),
+      thumb,
+      uses: 0,
+      createdAt: Date.now(),
+    });
+    saveBps(list);
+    renderBps();
+    toast('存进蓝图库了');
+  }
+  function applyBp(id) {
+    const list = loadBps();
+    const bp = list.filter((b) => b.id === id)[0];
+    if (!bp) return;
+    bp.uses = (bp.uses || 0) + 1;
+    saveBps(list);
+    const t = session.active;
+    if (t && t.status === 'await' && t.plan) {
+      const plan = {
+        title: bp.name,
+        summary: bp.summary || '',
+        zones: bp.zones || [],
+        stages: JSON.parse(JSON.stringify(bp.stages || [])),
+      };
+      stripChildren(plan);
+      repairPlan(plan);
+      t.plan = plan;
+      t.dry = dryRun(plan);
+      trace(t, '蓝图', `套用「${bp.name}」，${t.dry.changes} 处改动`);
+      drawZones(plan.zones);
+      render();
+      toast('蓝图套到当前计划上，等你批准');
+    } else {
+      applyRecipe(bp, '套用蓝图「' + bp.name + '」');
+    }
+    $('bpModal').classList.remove('is-open');
+  }
+  function delBp(id) {
+    saveBps(loadBps().filter((b) => b.id !== id));
+    renderBps();
+    toast('删掉了');
+  }
+
   function handleIntent(order, intent) {
     const mode = session.settings.supervision;
 
@@ -786,7 +887,27 @@
 
     if (intent.kind === 'plan') {
       const turn = baseTurn(order, 'await');
-      turn.plan = intent.plan;
+      const plan = intent.plan;
+      turn.trace = [];
+      trace(turn, '本地套件', plan.title || '');
+      /* 套件自己已经挑过空地，不再换点（换点会把成套的排布打散） */
+      if (!plan.exact) {
+        const rep = repairPlan(plan);
+        if (rep.moved) trace(turn, '重排', `${rep.moved} 处换点`);
+      }
+      turn.dry = dryRun(plan);
+      trace(turn, '试算', `改 ${turn.dry.changes} 处${turn.dry.refused.length ? `，${turn.dry.refused.length} 处放不下` : '，没有冲突'}`);
+      if (turn.dry.refused.length && !plan.exact) {
+        const rep2 = repairPlan(plan);
+        if (rep2.moved) {
+          const dry2 = dryRun(plan);
+          if (dry2.refused.length <= turn.dry.refused.length) {
+            turn.dry = dry2;
+            trace(turn, '收尾', `${rep2.moved} 处换点，还剩 ${dry2.refused.length} 处放不下`);
+          }
+        }
+      }
+      turn.plan = plan;
       turn.annotOff = annotOff();
       pushTurn(turn);
       drawZones(turn.plan.zones || []);
@@ -2203,6 +2324,16 @@
       if (f) { e.preventDefault(); setRef(f); }
     });
     $('gearBtn').addEventListener('click', openSettings);
+    $('bpBtn').addEventListener('click', openBps);
+    $('bpClose').addEventListener('click', () => $('bpModal').classList.remove('is-open'));
+    $('bpSave').addEventListener('click', saveCurrentBp);
+    $('bpGrid').addEventListener('click', (e) => {
+      const ap = e.target.closest('[data-bp-apply]');
+      if (ap) return applyBp(ap.dataset.bpApply);
+      const del = e.target.closest('[data-bp-del]');
+      if (del) return delBp(del.dataset.bpDel);
+      return null;
+    });
     $('dockBtn').addEventListener('click', () => {
       document.body.classList.toggle('panel-left');
       toast(document.body.classList.contains('panel-left') ? '面板停靠到左侧' : '面板停靠到右侧');
@@ -2275,6 +2406,7 @@
     sendOrder,
     togglePanel,
     applyRecipe,
+    stopTask: stopJob,
     isOpen: () => session.panelOpen,
     state: session,
     toast,

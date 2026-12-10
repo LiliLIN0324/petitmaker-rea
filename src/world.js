@@ -22,7 +22,7 @@
     return h / 4294967295;
   }
 
-  function makeWorld() {
+  function makeWorld(seed) {
     const w = {
       w: W,
       h: H,
@@ -33,7 +33,7 @@
       version: 0,
       userEdits: 0,
     };
-    generate(w);
+    generate(w, seed);
     return w;
   }
 
@@ -44,21 +44,33 @@
   const typeAt = (w, x, y) => (inside(x, y) ? w.type[idx(x, y)] : T.WATER);
   const isLand = (w, x, y) => heightAt(w, x, y) >= 0;
 
-  function generate(w) {
-    const rnd = mulberry32(20261209);
+  function generate(w, seed) {
+    const s = (seed === undefined || seed === null) ? 20261209 : (seed >>> 0);
+    const rnd = mulberry32(s);
+    /* 换个种子：山的重心、海湾位置、岛形都在附近挪一点，看上去是另一座岛，规则还是一套 */
+    const cx = 19 + (rnd() - 0.5) * 3;
+    const cy = 19 + (rnd() - 0.5) * 3;
+    const m1x = 12 + (rnd() - 0.5) * 6;
+    const m1y = 12 + (rnd() - 0.5) * 6;
+    const m1h = 3.0 + rnd() * 1.2;
+    const m2x = 27 + (rnd() - 0.5) * 6;
+    const m2y = 13 + (rnd() - 0.5) * 6;
+    const bayx = 29 + (rnd() - 0.5) * 4;
+    const bayy = 28 + (rnd() - 0.5) * 4;
+    w.seed = s;
 
     // 岛屿轮廓：椭圆 + 两层角度噪声，东南留一个海湾
     for (let y = 0; y < H; y++) {
       for (let x = 0; x < W; x++) {
-        const dx = (x + 0.5 - 19) / 15.6;
-        const dy = (y + 0.5 - 19) / 13.8;
+        const dx = (x + 0.5 - cx) / 15.6;
+        const dy = (y + 0.5 - cy) / 13.8;
         const ang = Math.atan2(dy, dx);
         const wobble =
           0.05 * Math.sin(ang * 3 + 1.2) +
           0.035 * Math.sin(ang * 5 - 0.6) +
           0.025 * Math.sin(ang * 9 + 2.1);
         const d = Math.hypot(dx, dy) + wobble;
-        const bay = Math.exp(-(((x - 29) ** 2) / 26 + ((y - 28) ** 2) / 20)) * 0.9;
+        const bay = Math.exp(-(((x - bayx) ** 2) / 26 + ((y - bayy) ** 2) / 20)) * 0.9;
         const i = idx(x, y);
         if (d + bay * 0.55 > 1) {
           w.height[i] = -1;
@@ -76,8 +88,8 @@
       for (let x = 0; x < W; x++) {
         const i = idx(x, y);
         if (w.height[i] < 0) continue;
-        const g1 = Math.exp(-(((x - 12) ** 2) / 46 + ((y - 12) ** 2) / 38)) * 3.8;
-        const g2 = Math.exp(-(((x - 27) ** 2) / 30 + ((y - 13) ** 2) / 26)) * 2.2;
+        const g1 = Math.exp(-(((x - m1x) ** 2) / 46 + ((y - m1y) ** 2) / 38)) * m1h;
+        const g2 = Math.exp(-(((x - m2x) ** 2) / 30 + ((y - m2y) ** 2) / 26)) * 2.2;
         const g3 = Math.exp(-(((x - 21) ** 2) / 26 + ((y - 31) ** 2) / 20)) * 1.1;
         raw[i] = g1 + g2 + g3 + (rnd() - 0.5) * 0.22;
       }
@@ -298,6 +310,87 @@
     return w;
   }
 
+  /* ---------- 分享链接：把整座岛压成一段 base64，塞进网址的 # ---------- */
+
+  const OBJ_CODES = ['pine', 'house', 'lamp', 'flower', 'rock', 'windmill', 'tree'];
+
+  function toB64Url(bytes) {
+    let s = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) {
+      s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    }
+    return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+
+  function fromB64Url(str) {
+    const s = String(str || '').replace(/-/g, '+').replace(/_/g, '/');
+    const pad = s.length % 4 ? '='.repeat(4 - (s.length % 4)) : '';
+    const raw = atob(s + pad);
+    const out = new Uint8Array(raw.length);
+    for (let i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+    return out;
+  }
+
+  function packWorld(w) {
+    const n = W * H;
+    const objs = w.objects.filter((o) => !o.dead).slice(0, 240);
+    const pierBytes = Math.ceil(n / 8);
+    const buf = new Uint8Array(2 + n * 2 + pierBytes + 1 + objs.length * 4);
+    let p = 0;
+    buf[p++] = 0x50; // 'P'
+    buf[p++] = 1;
+    for (let i = 0; i < n; i++) buf[p++] = Math.max(0, Math.min(4, w.height[i] + 1));
+    for (let i = 0; i < n; i++) buf[p++] = Math.max(0, Math.min(5, w.type[i] || 0));
+    for (let i = 0; i < n; i += 8) {
+      let b = 0;
+      for (let k = 0; k < 8 && i + k < n; k++) if (w.pier[i + k]) b |= 1 << k;
+      buf[p++] = b;
+    }
+    buf[p++] = objs.length;
+    objs.forEach((o) => {
+      buf[p++] = Math.max(0, OBJ_CODES.indexOf(o.type));
+      buf[p++] = o.x & 255;
+      buf[p++] = o.y & 255;
+      buf[p++] = ((o.rot || 0) & 3) | (o.pier ? 4 : 0);
+    });
+    return toB64Url(buf.subarray(0, p));
+  }
+
+  /* 解坏了就返回 null，让调用方回到默认岛，不要半张岛 */
+  function unpackWorld(str) {
+    try {
+      const buf = fromB64Url(str);
+      const n = W * H;
+      if (buf[0] !== 0x50 || buf[1] !== 1) return null;
+      const pierBytes = Math.ceil(n / 8);
+      if (buf.length < 2 + n * 2 + pierBytes) return null;
+      let p = 2;
+      const height = new Array(n);
+      for (let i = 0; i < n; i++) height[i] = buf[p++] - 1;
+      const type = new Array(n);
+      for (let i = 0; i < n; i++) type[i] = buf[p++];
+      const pier = new Array(n).fill(0);
+      for (let i = 0; i < n; i += 8) {
+        const b = buf[p++];
+        for (let k = 0; k < 8 && i + k < n; k++) pier[i + k] = (b >> k) & 1;
+      }
+      const count = buf[p++];
+      const objects = [];
+      for (let k = 0; k < count; k++) {
+        const code = buf[p++];
+        const x = buf[p++];
+        const y = buf[p++];
+        const meta = buf[p++];
+        const t = OBJ_CODES[code];
+        if (!t) continue;
+        objects.push({ type: t, x, y, rot: meta & 3, pier: (meta & 4) ? 1 : 0, id: 'oL' + k });
+      }
+      return { height, type, pier, objects };
+    } catch (e) {
+      return null;
+    }
+  }
+
   /* ---------- 地图阅读 ---------- */
 
   function shoreCells(w) {
@@ -479,6 +572,6 @@
     W, H, T, idx, inside, at, heightAt, typeAt, isLand,
     makeWorld, addObject, objectAt, setType, setHeight,
     snapshot, restore, shoreCells, flatAreas, hillPeak, findPond, stats, regionName,
-    applyOps, labelOf, footprintFree, saveState, loadState,
+    applyOps, labelOf, footprintFree, saveState, loadState, packWorld, unpackWorld,
   };
 })();

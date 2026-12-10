@@ -537,11 +537,17 @@
         ctx.moveTo(pts[0].x, pts[0].y);
         for (let i = 1; i < 4; i++) ctx.lineTo(pts[i].x, pts[i].y);
         ctx.closePath();
-        ctx.fillStyle = hexA(zn.color, 0.2);
+        ctx.fillStyle = hexA(zn.color, 0.24);
         ctx.fill();
-        ctx.setLineDash([5, 4]);
-        ctx.lineWidth = 1.4;
-        ctx.strokeStyle = hexA(zn.color, 0.85);
+        // 先垫一圈浅色，再画虚线：浅色底上看不清虚实线
+        ctx.setLineDash([]);
+        ctx.lineJoin = 'round';
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = 'rgba(255,253,242,0.85)';
+        ctx.stroke();
+        ctx.setLineDash([6, 5]);
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = hexA(zn.color, 0.95);
         ctx.stroke();
         ctx.restore();
 

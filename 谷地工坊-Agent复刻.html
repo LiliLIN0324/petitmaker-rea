@@ -637,6 +637,188 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
   flex: none;
 }
 
+/* 蓝图库 */
+.bp-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 4px 0 14px;
+}
+
+.bp-hint {
+  font-size: 12px;
+  color: var(--ink-faint);
+}
+
+.bp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+  max-height: 46vh;
+  overflow: auto;
+  padding-right: 4px;
+}
+
+.bp-empty {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 22px;
+  border-radius: 16px;
+  background: rgba(67, 65, 63, 0.05);
+  color: var(--ink-faint);
+  font-size: 13px;
+  text-align: center;
+}
+
+.bp-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  border-radius: 16px;
+  border: 1px solid rgba(67, 65, 63, 0.1);
+  background: #fffdf0;
+}
+
+.bp-thumb {
+  height: 96px;
+  border-radius: 11px;
+  overflow: hidden;
+  background: #f0eedb;
+}
+
+.bp-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.bp-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 12px;
+  color: var(--ink-faint);
+}
+
+.bp-body b {
+  font-size: 13px;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.bp-card-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.bp-card-actions .btn {
+  padding: 6px 12px;
+  font-size: 12px;
+}
+
+/* 分享链接 */
+.link-box {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.link-box[hidden] { display: none; }
+
+.link-box input {
+  flex: 1;
+  min-width: 0;
+  padding: 9px 11px;
+  border-radius: 10px;
+  border: 1px solid rgba(67, 65, 63, 0.16);
+  background: #fffdf0;
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+
+/* 沉浸模式：只看岛，工具收起来；按 h 或 Esc 回来 */
+body.is-immersive .shelf-wrap,
+body.is-immersive .view-rail,
+body.is-immersive .hud-left,
+body.is-immersive .composer-wrap {
+  opacity: 0;
+  transform: translateY(6px);
+  pointer-events: none;
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+/* 面板整块让位，地图铺满整屏 */
+body.is-immersive .panel {
+  width: 0;
+  min-width: 0;
+  flex: none;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+body.is-immersive .stage {
+  flex: 1 1 100%;
+}
+
+body.is-immersive .hud-right {
+  right: 24px;
+}
+
+.immersive-tip {
+  position: fixed;
+  left: 50%;
+  bottom: 26px;
+  transform: translateX(-50%) translateY(8px);
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: rgba(255, 253, 242, 0.9);
+  border: 1px solid rgba(67, 65, 63, 0.12);
+  color: var(--ink-soft);
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+  z-index: 40;
+}
+
+body.is-immersive .immersive-tip {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* 快捷键提示 */
+.key-help {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  margin: 10px 0 0;
+  font-size: 12px;
+  color: var(--ink-faint);
+}
+
+.key-help kbd {
+  display: inline-block;
+  min-width: 18px;
+  padding: 1px 5px;
+  margin-right: 4px;
+  border-radius: 5px;
+  border: 1px solid rgba(67, 65, 63, 0.18);
+  background: #fffdf2;
+  font-family: inherit;
+  font-size: 11px;
+  color: var(--ink-soft);
+}
+
 .stage-item {
   display: flex;
   gap: 10px;
@@ -1239,6 +1421,9 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
       <button class="rail-btn" id="shareBtn" title="保存与分享">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="M7.5 8.5L12 4l4.5 4.5"/><path d="M5 14v5.5h14V14"/></svg>
       </button>
+      <button class="rail-btn" id="bpBtn" title="蓝图库：把计划存起来，下次直接套">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>
+      </button>
       <button class="rail-btn" id="opsBtn" title="运营台：台账与方案库">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V9M12 20V4M19 20v-7"/></svg>
       </button>
@@ -1297,6 +1482,8 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
     </div>
   </aside>
 
+  <div class="immersive-tip" id="immersiveTip">沉浸模式 · 按 H 或 Esc 回来</div>
+
   <div class="modal-mask" id="settingsModal">
     <div class="modal" role="dialog" aria-label="助手设置">
       <h3>连接一个模型</h3>
@@ -1348,6 +1535,14 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
         </div>
       </div>
       <div class="legal">这是个人学习用的非官方复刻，与谷地工坊、米哈游及 HoYoverse 均无隶属关系。</div>
+      <p class="key-help">
+        <span><kbd>G</kbd>网格</span>
+        <span><kbd>V</kbd>2D / 3D</span>
+        <span><kbd>F</kbd>取景</span>
+        <span><kbd>H</kbd>沉浸</span>
+        <span><kbd>Ctrl</kbd>+<kbd>Z</kbd>撤回一步</span>
+        <span><kbd>Esc</kbd>关掉弹窗</span>
+      </p>
       <div class="modal-actions">
         <button class="btn btn-ghost" data-close>取消</button>
         <button class="btn btn-primary" id="saveSettings" style="flex:none">保存并连接</button>
@@ -1362,11 +1557,17 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
       <div class="share-grid">
         <button class="share-opt" id="exportPng"><b>一张图片</b><span>PNG · 适合发给朋友看</span></button>
         <button class="share-opt" id="exportJson"><b>一份存档</b><span>JSON · 下次还能打开继续改</span></button>
+        <button class="share-opt" id="exportLink"><b>一条链接</b><span>把这张岛编进网址，点开就能看</span></button>
         <button class="share-opt" id="importJson"><b>打开一份存档</b><span>JSON · 接着上次的样子改</span></button>
       </div>
+      <div class="link-box" id="linkBox" hidden>
+        <input id="linkField" readonly />
+        <button class="btn btn-ghost" id="linkCopy" style="flex:none">复制</button>
+      </div>
       <input type="file" id="importFile" accept="application/json,.json" hidden>
-      <div class="legal">图片会连同当前视角、天气和计划标注一起导出；存档只认这个页面导出的 JSON。</div>
+      <div class="legal">图片会连同当前视角、天气和计划标注一起导出；存档只认这个页面导出的 JSON；链接里只带地形和物件，不带密钥。</div>
       <div class="modal-actions">
+        <button class="text-link" id="newIsland">换一座岛</button>
         <button class="text-link" id="resetWorld">把这座岛恢复成刚打开时的样子</button>
         <button class="btn btn-ghost" data-close>关闭</button>
       </div>
@@ -1406,6 +1607,21 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
     </div>
   </div>
 
+  <div class="modal-mask" id="bpModal">
+    <div class="modal ops-modal" role="dialog" aria-label="蓝图库">
+      <div class="ops-head">
+        <h3 style="margin:0">蓝图库</h3>
+        <button class="text-link" id="bpClose">关掉</button>
+      </div>
+      <p class="lead">把满意的计划存成蓝图；下回想在别处照着建，点「套用」就载进审批。</p>
+      <div class="bp-actions">
+        <button class="btn btn-ghost" id="bpSave" style="flex:none">把当前计划存成蓝图</button>
+        <span class="bp-hint" id="bpHint">计划出来后，这里才能存</span>
+      </div>
+      <div class="bp-grid" id="bpGrid"></div>
+    </div>
+  </div>
+
   <div class="toast" id="toast"></div>
 
 <script>/* 谷地工坊 Agent 复刻 —— 世界模型
@@ -1432,7 +1648,7 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
     return h / 4294967295;
   }
 
-  function makeWorld() {
+  function makeWorld(seed) {
     const w = {
       w: W,
       h: H,
@@ -1443,7 +1659,7 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
       version: 0,
       userEdits: 0,
     };
-    generate(w);
+    generate(w, seed);
     return w;
   }
 
@@ -1454,21 +1670,33 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
   const typeAt = (w, x, y) => (inside(x, y) ? w.type[idx(x, y)] : T.WATER);
   const isLand = (w, x, y) => heightAt(w, x, y) >= 0;
 
-  function generate(w) {
-    const rnd = mulberry32(20261209);
+  function generate(w, seed) {
+    const s = (seed === undefined || seed === null) ? 20261209 : (seed >>> 0);
+    const rnd = mulberry32(s);
+    /* 换个种子：山的重心、海湾位置、岛形都在附近挪一点，看上去是另一座岛，规则还是一套 */
+    const cx = 19 + (rnd() - 0.5) * 3;
+    const cy = 19 + (rnd() - 0.5) * 3;
+    const m1x = 12 + (rnd() - 0.5) * 6;
+    const m1y = 12 + (rnd() - 0.5) * 6;
+    const m1h = 3.0 + rnd() * 1.2;
+    const m2x = 27 + (rnd() - 0.5) * 6;
+    const m2y = 13 + (rnd() - 0.5) * 6;
+    const bayx = 29 + (rnd() - 0.5) * 4;
+    const bayy = 28 + (rnd() - 0.5) * 4;
+    w.seed = s;
 
     // 岛屿轮廓：椭圆 + 两层角度噪声，东南留一个海湾
     for (let y = 0; y < H; y++) {
       for (let x = 0; x < W; x++) {
-        const dx = (x + 0.5 - 19) / 15.6;
-        const dy = (y + 0.5 - 19) / 13.8;
+        const dx = (x + 0.5 - cx) / 15.6;
+        const dy = (y + 0.5 - cy) / 13.8;
         const ang = Math.atan2(dy, dx);
         const wobble =
           0.05 * Math.sin(ang * 3 + 1.2) +
           0.035 * Math.sin(ang * 5 - 0.6) +
           0.025 * Math.sin(ang * 9 + 2.1);
         const d = Math.hypot(dx, dy) + wobble;
-        const bay = Math.exp(-(((x - 29) ** 2) / 26 + ((y - 28) ** 2) / 20)) * 0.9;
+        const bay = Math.exp(-(((x - bayx) ** 2) / 26 + ((y - bayy) ** 2) / 20)) * 0.9;
         const i = idx(x, y);
         if (d + bay * 0.55 > 1) {
           w.height[i] = -1;
@@ -1486,8 +1714,8 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
       for (let x = 0; x < W; x++) {
         const i = idx(x, y);
         if (w.height[i] < 0) continue;
-        const g1 = Math.exp(-(((x - 12) ** 2) / 46 + ((y - 12) ** 2) / 38)) * 3.8;
-        const g2 = Math.exp(-(((x - 27) ** 2) / 30 + ((y - 13) ** 2) / 26)) * 2.2;
+        const g1 = Math.exp(-(((x - m1x) ** 2) / 46 + ((y - m1y) ** 2) / 38)) * m1h;
+        const g2 = Math.exp(-(((x - m2x) ** 2) / 30 + ((y - m2y) ** 2) / 26)) * 2.2;
         const g3 = Math.exp(-(((x - 21) ** 2) / 26 + ((y - 31) ** 2) / 20)) * 1.1;
         raw[i] = g1 + g2 + g3 + (rnd() - 0.5) * 0.22;
       }
@@ -1708,6 +1936,87 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
     return w;
   }
 
+  /* ---------- 分享链接：把整座岛压成一段 base64，塞进网址的 # ---------- */
+
+  const OBJ_CODES = ['pine', 'house', 'lamp', 'flower', 'rock', 'windmill', 'tree'];
+
+  function toB64Url(bytes) {
+    let s = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) {
+      s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    }
+    return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+
+  function fromB64Url(str) {
+    const s = String(str || '').replace(/-/g, '+').replace(/_/g, '/');
+    const pad = s.length % 4 ? '='.repeat(4 - (s.length % 4)) : '';
+    const raw = atob(s + pad);
+    const out = new Uint8Array(raw.length);
+    for (let i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+    return out;
+  }
+
+  function packWorld(w) {
+    const n = W * H;
+    const objs = w.objects.filter((o) => !o.dead).slice(0, 240);
+    const pierBytes = Math.ceil(n / 8);
+    const buf = new Uint8Array(2 + n * 2 + pierBytes + 1 + objs.length * 4);
+    let p = 0;
+    buf[p++] = 0x50; // 'P'
+    buf[p++] = 1;
+    for (let i = 0; i < n; i++) buf[p++] = Math.max(0, Math.min(4, w.height[i] + 1));
+    for (let i = 0; i < n; i++) buf[p++] = Math.max(0, Math.min(5, w.type[i] || 0));
+    for (let i = 0; i < n; i += 8) {
+      let b = 0;
+      for (let k = 0; k < 8 && i + k < n; k++) if (w.pier[i + k]) b |= 1 << k;
+      buf[p++] = b;
+    }
+    buf[p++] = objs.length;
+    objs.forEach((o) => {
+      buf[p++] = Math.max(0, OBJ_CODES.indexOf(o.type));
+      buf[p++] = o.x & 255;
+      buf[p++] = o.y & 255;
+      buf[p++] = ((o.rot || 0) & 3) | (o.pier ? 4 : 0);
+    });
+    return toB64Url(buf.subarray(0, p));
+  }
+
+  /* 解坏了就返回 null，让调用方回到默认岛，不要半张岛 */
+  function unpackWorld(str) {
+    try {
+      const buf = fromB64Url(str);
+      const n = W * H;
+      if (buf[0] !== 0x50 || buf[1] !== 1) return null;
+      const pierBytes = Math.ceil(n / 8);
+      if (buf.length < 2 + n * 2 + pierBytes) return null;
+      let p = 2;
+      const height = new Array(n);
+      for (let i = 0; i < n; i++) height[i] = buf[p++] - 1;
+      const type = new Array(n);
+      for (let i = 0; i < n; i++) type[i] = buf[p++];
+      const pier = new Array(n).fill(0);
+      for (let i = 0; i < n; i += 8) {
+        const b = buf[p++];
+        for (let k = 0; k < 8 && i + k < n; k++) pier[i + k] = (b >> k) & 1;
+      }
+      const count = buf[p++];
+      const objects = [];
+      for (let k = 0; k < count; k++) {
+        const code = buf[p++];
+        const x = buf[p++];
+        const y = buf[p++];
+        const meta = buf[p++];
+        const t = OBJ_CODES[code];
+        if (!t) continue;
+        objects.push({ type: t, x, y, rot: meta & 3, pier: (meta & 4) ? 1 : 0, id: 'oL' + k });
+      }
+      return { height, type, pier, objects };
+    } catch (e) {
+      return null;
+    }
+  }
+
   /* ---------- 地图阅读 ---------- */
 
   function shoreCells(w) {
@@ -1889,7 +2198,7 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
     W, H, T, idx, inside, at, heightAt, typeAt, isLand,
     makeWorld, addObject, objectAt, setType, setHeight,
     snapshot, restore, shoreCells, flatAreas, hillPeak, findPond, stats, regionName,
-    applyOps, labelOf, footprintFree, saveState, loadState,
+    applyOps, labelOf, footprintFree, saveState, loadState, packWorld, unpackWorld,
   };
 })();
 </script>
@@ -2432,11 +2741,17 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
         ctx.moveTo(pts[0].x, pts[0].y);
         for (let i = 1; i < 4; i++) ctx.lineTo(pts[i].x, pts[i].y);
         ctx.closePath();
-        ctx.fillStyle = hexA(zn.color, 0.2);
+        ctx.fillStyle = hexA(zn.color, 0.24);
         ctx.fill();
-        ctx.setLineDash([5, 4]);
-        ctx.lineWidth = 1.4;
-        ctx.strokeStyle = hexA(zn.color, 0.85);
+        // 先垫一圈浅色，再画虚线：浅色底上看不清虚实线
+        ctx.setLineDash([]);
+        ctx.lineJoin = 'round';
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = 'rgba(255,253,242,0.85)';
+        ctx.stroke();
+        ctx.setLineDash([6, 5]);
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = hexA(zn.color, 0.95);
         ctx.stroke();
         ctx.restore();
 
@@ -3390,6 +3705,7 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
     put('flower', -1, -2);
     put('flower', 1, -2);
     return {
+      exact: true,
       title: '铺一个院落套件',
       summary: `以 (${c.x}, ${c.y}) 的正屋为中心，左右各一盏灯、四角对称的花${leftOut.length ? `；${leftOut.length} 件位置被占，先让开` : ''}。`,
       read: `找了一块高 ${c.h} 的平地，院子按正屋与开门的轴线镜像对称。`,
@@ -3397,7 +3713,10 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
         label: '院落',
         color: '#B99A6A',
         cells: [],
-        box: [c.x - 2, c.y - 2, c.x + 2, c.y + 2],
+        x: c.x - 2,
+        y: c.y - 2,
+        w: 5,
+        h: 5,
       }],
       stages: [{ label: '按轴线铺开套件', kind: 'decor', detail: '正屋、灯与花按轴线对称铺开', ops: pieces }],
     };
@@ -3476,6 +3795,140 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
     return spec;
   }
 
+  /* ---------- 按街区铺满（ASST-48 的简化版） ---------- */
+
+  function blockPlan(w, text) {
+    const span = /一整片|整片|全岛|整座|铺满/.test(text) ? 13 : 9;
+    const x0 = 1, y0 = 1;
+    let best = null;
+    for (let y = y0; y <= H - span - 1; y++) {
+      for (let x = x0; x <= W - span - 1; x++) {
+        let free = 0;
+        let z = null;
+        let even = true;
+        for (let dy = 0; dy < span; dy++) {
+          for (let dx = 0; dx < span; dx++) {
+            const cx = x + dx;
+            const cy = y + dy;
+            if (World.heightAt(w, cx, cy) < 0) continue;
+            const tp = World.typeAt(w, cx, cy);
+            if (tp === T.WATER || tp === T.SAND) continue;
+            if (World.objectAt(w, cx, cy)) continue;
+            free++;
+            if (z === null) z = World.heightAt(w, cx, cy);
+            else if (World.heightAt(w, cx, cy) !== z) even = false;
+          }
+        }
+        const score = free * (even ? 1 : 0.72);
+        if (!best || score > best.score) best = { x, y, free, z: z === null ? 0 : z, even, score };
+      }
+    }
+    if (!best || best.free < span * span * 0.28) return null;
+
+    const bx = best.x;
+    const by = best.y;
+    const usable = (x, y) => {
+      if (x < 1 || y < 1 || x >= W - 1 || y >= H - 1) return false;
+      if (World.heightAt(w, x, y) < 0) return false;
+      const tp = World.typeAt(w, x, y);
+      if (tp === T.WATER || tp === T.SAND) return false;
+      return !World.objectAt(w, x, y);
+    };
+
+    const road = [];
+    const houses = [];
+    const trees = [];
+    const lamps = [];
+    const taken = new Set();
+    const take = (x, y) => {
+      const k = `${x},${y}`;
+      if (taken.has(k)) return false;
+      taken.add(k);
+      return true;
+    };
+
+    // 主干道：每 4 格一条街，横竖各拉一遍（街区内部留出 3 格：房子占 2 格、剩 1 格种树点灯）
+    const STEP = 4;
+    for (let i = 0; i <= span; i += STEP) {
+      for (let k = 0; k <= span; k++) {
+        const ax = bx + k;
+        const ay = by + i;
+        if (usable(ax, ay) && take(ax, ay)) road.push([ax, ay]);
+        const bx2 = bx + i;
+        const by2 = by + k;
+        if (usable(bx2, by2) && take(bx2, by2)) road.push([bx2, by2]);
+      }
+    }
+
+    // 街区里排房：房子占 2×2，四面都得空着、还在同一层；摆不下就换一格起手
+    for (let i = 1; i < span; i += STEP) {
+      for (let k = 1; k < span; k += STEP) {
+        const fits = (cx, cy) => {
+          const z0 = World.heightAt(w, cx, cy);
+          for (let dy = 0; dy < 2; dy++) {
+            for (let dx = 0; dx < 2; dx++) {
+              if (!usable(cx + dx, cy + dy)) return false;
+              if (World.heightAt(w, cx + dx, cy + dy) !== z0) return false;
+              if (taken.has(`${cx + dx},${cy + dy}`)) return false;
+            }
+          }
+          return true;
+        };
+        const spot = [[0, 0], [1, 0], [0, 1], [1, 1]]
+          .map(([dx, dy]) => [bx + k + dx, by + i + dy])
+          .find(([cx, cy]) => cx < W - 2 && cy < H - 2 && fits(cx, cy));
+        if (!spot) continue;
+        for (let dy = 0; dy < 2; dy++) {
+          for (let dx = 0; dx < 2; dx++) taken.add(`${spot[0] + dx},${spot[1] + dy}`);
+        }
+        houses.push(spot);
+      }
+    }
+
+    // 街区剩余那格：一间点灯、一间种树，交替着来
+    let corner = 0;
+    for (let i = 1; i < span; i += STEP) {
+      for (let k = 1; k < span; k += STEP) {
+        const gx = bx + k + 2;
+        const gy = by + i + 2;
+        if (!usable(gx, gy) || !take(gx, gy)) continue;
+        if (corner % 2 === 0 && lamps.length < 6) lamps.push([gx, gy]);
+        else if (trees.length < 12) trees.push([gx, gy]);
+        corner++;
+      }
+    }
+
+    if (road.length < 8 || houses.length < 3) return null;
+
+    const stages = [
+      { label: '拉出街区路网', kind: 'path', detail: `${span + 1}×${span + 1} 的街区，每 4 格一条街`, ops: [{ t: 'road', cells: road }] },
+      { label: '沿街排房屋', kind: 'build', detail: `${houses.length} 个街区各放一间`, ops: [{ t: 'objects', kind: 'house', cells: houses }] },
+      { label: '种树点灯', kind: 'decor', ops: [
+        { t: 'objects', kind: 'pine', cells: trees },
+        { t: 'objects', kind: 'lamp', cells: lamps },
+      ] },
+    ];
+
+    return {
+      exact: true,
+      title: span >= 13 ? '把一整片街区铺满' : '铺一条小街',
+      summary: `从 (${bx}, ${by}) 起铺 ${span}×${span} 的街区：${road.length} 格路、${houses.length} 间房、${trees.length} 棵树、${lamps.length} 盏灯。`,
+      read: best.even
+        ? `找到一块高 ${best.z} 的完整平地，按每 3 格一条街的尺度切街区。`
+        : `这块地高差有点碎，能吃下的街区块按实际可铺的格子走。`,
+      zones: [{
+        label: '街区',
+        color: '#9DB0C9',
+        cells: [],
+        x: bx,
+        y: by,
+        w: span + 1,
+        h: span + 1,
+      }],
+      stages,
+    };
+  }
+
   function route(text, w) {
     const order = String(text || '').trim();
     if (!order) return null;
@@ -3492,6 +3945,10 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
     const h = helpOf(order);
     if (h) return { kind: 'help', text: h };
 
+    if (/铺满|铺一条街|整个街区|一片街区|街区|街道|路网/.test(order)) {
+      const plan = blockPlan(w, order);
+      if (plan) return { kind: 'plan', plan };
+    }
     if (/套件|院落|院子/.test(order)) {
       const plan = courtyardPlan(w, order);
       if (plan) return { kind: 'plan', plan };
@@ -4453,6 +4910,107 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
     toast('方案载入，等你确认');
   }
 
+  /* ---------- 蓝图库：把计划连缩略图一起存下来（ASST-34 的替身） ---------- */
+  const BP_KEY = 'petit-clone-blueprints';
+
+  function escapeHtml(s) {
+    return String(s === undefined || s === null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function loadBps() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(BP_KEY) || '[]');
+      return Array.isArray(raw) ? raw : [];
+    } catch (e) { return []; }
+  }
+  function saveBps(list) {
+    try { localStorage.setItem(BP_KEY, JSON.stringify(list.slice(0, 24))); } catch (e) { /* 存不下就算了 */ }
+  }
+  function bpCanSave() {
+    return !!(session.active && session.active.plan && session.active.status === 'await');
+  }
+  function renderBps() {
+    const grid = $('bpGrid');
+    if (!grid) return;
+    const list = loadBps();
+    const ok = bpCanSave();
+    $('bpSave').disabled = !ok;
+    $('bpHint').textContent = ok ? '当前这份计划可以存' : '计划出来后，这里才能存';
+    if (!list.length) {
+      grid.innerHTML = '<p class="bp-empty">还没有蓝图。跑一单满意的，出计划时点上面的按钮存一份。</p>';
+      return;
+    }
+    grid.innerHTML = list.map((b) => `
+      <article class="bp-card" data-bp="${b.id}">
+        <div class="bp-thumb">${b.thumb ? `<img alt="" src="${b.thumb}">` : ''}</div>
+        <div class="bp-body">
+          <b>${escapeHtml(b.name || '蓝图')}</b>
+          <span>${(b.stages || []).length} 阶段 · 用过 ${b.uses || 0} 次</span>
+        </div>
+        <div class="bp-card-actions">
+          <button class="btn btn-primary bp-apply" data-bp-apply="${b.id}">套用</button>
+          <button class="text-link bp-del" data-bp-del="${b.id}">删掉</button>
+        </div>
+      </article>`).join('');
+  }
+  function openBps() {
+    renderBps();
+    $('bpModal').classList.add('is-open');
+  }
+  function saveCurrentBp() {
+    const t = session.active;
+    if (!bpCanSave()) { toast('先让它出一份计划，再存蓝图'); return; }
+    const thumb = renderer && renderer.snapshotThumb ? renderer.snapshotThumb(300, 150) : '';
+    const list = loadBps();
+    list.unshift({
+      id: 'b' + Date.now(),
+      name: t.plan.title || '蓝图',
+      summary: t.plan.summary || '',
+      zones: t.plan.zones || [],
+      stages: JSON.parse(JSON.stringify(t.plan.stages || [])),
+      thumb,
+      uses: 0,
+      createdAt: Date.now(),
+    });
+    saveBps(list);
+    renderBps();
+    toast('存进蓝图库了');
+  }
+  function applyBp(id) {
+    const list = loadBps();
+    const bp = list.filter((b) => b.id === id)[0];
+    if (!bp) return;
+    bp.uses = (bp.uses || 0) + 1;
+    saveBps(list);
+    const t = session.active;
+    if (t && t.status === 'await' && t.plan) {
+      const plan = {
+        title: bp.name,
+        summary: bp.summary || '',
+        zones: bp.zones || [],
+        stages: JSON.parse(JSON.stringify(bp.stages || [])),
+      };
+      stripChildren(plan);
+      repairPlan(plan);
+      t.plan = plan;
+      t.dry = dryRun(plan);
+      trace(t, '蓝图', `套用「${bp.name}」，${t.dry.changes} 处改动`);
+      drawZones(plan.zones);
+      render();
+      toast('蓝图套到当前计划上，等你批准');
+    } else {
+      applyRecipe(bp, '套用蓝图「' + bp.name + '」');
+    }
+    $('bpModal').classList.remove('is-open');
+  }
+  function delBp(id) {
+    saveBps(loadBps().filter((b) => b.id !== id));
+    renderBps();
+    toast('删掉了');
+  }
+
   function handleIntent(order, intent) {
     const mode = session.settings.supervision;
 
@@ -4506,7 +5064,27 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
 
     if (intent.kind === 'plan') {
       const turn = baseTurn(order, 'await');
-      turn.plan = intent.plan;
+      const plan = intent.plan;
+      turn.trace = [];
+      trace(turn, '本地套件', plan.title || '');
+      /* 套件自己已经挑过空地，不再换点（换点会把成套的排布打散） */
+      if (!plan.exact) {
+        const rep = repairPlan(plan);
+        if (rep.moved) trace(turn, '重排', `${rep.moved} 处换点`);
+      }
+      turn.dry = dryRun(plan);
+      trace(turn, '试算', `改 ${turn.dry.changes} 处${turn.dry.refused.length ? `，${turn.dry.refused.length} 处放不下` : '，没有冲突'}`);
+      if (turn.dry.refused.length && !plan.exact) {
+        const rep2 = repairPlan(plan);
+        if (rep2.moved) {
+          const dry2 = dryRun(plan);
+          if (dry2.refused.length <= turn.dry.refused.length) {
+            turn.dry = dry2;
+            trace(turn, '收尾', `${rep2.moved} 处换点，还剩 ${dry2.refused.length} 处放不下`);
+          }
+        }
+      }
+      turn.plan = plan;
       turn.annotOff = annotOff();
       pushTurn(turn);
       drawZones(turn.plan.zones || []);
@@ -5923,6 +6501,16 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
       if (f) { e.preventDefault(); setRef(f); }
     });
     $('gearBtn').addEventListener('click', openSettings);
+    $('bpBtn').addEventListener('click', openBps);
+    $('bpClose').addEventListener('click', () => $('bpModal').classList.remove('is-open'));
+    $('bpSave').addEventListener('click', saveCurrentBp);
+    $('bpGrid').addEventListener('click', (e) => {
+      const ap = e.target.closest('[data-bp-apply]');
+      if (ap) return applyBp(ap.dataset.bpApply);
+      const del = e.target.closest('[data-bp-del]');
+      if (del) return delBp(del.dataset.bpDel);
+      return null;
+    });
     $('dockBtn').addEventListener('click', () => {
       document.body.classList.toggle('panel-left');
       toast(document.body.classList.contains('panel-left') ? '面板停靠到左侧' : '面板停靠到右侧');
@@ -5995,6 +6583,7 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
     sendOrder,
     togglePanel,
     applyRecipe,
+    stopTask: stopJob,
     isOpen: () => session.panelOpen,
     state: session,
     toast,
@@ -6195,9 +6784,24 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
     renderer.addPuff(x, y, tool === 'water' ? 'water' : tool === 'tree' || tool === 'house' ? 'green' : 'dust');
   }
 
+  /* ---------- 快捷键（ASST-31 的一部分） ---------- */
+
+  let immersive = false;
+  function setImmersive(on) {
+    immersive = on;
+    document.body.classList.toggle('is-immersive', on);
+    // 面板让位后地图变宽，画布要重新量一次尺寸并取景
+    setTimeout(() => {
+      renderer.resize();
+      renderer.fit(0.92);
+    }, 380);
+    if (on) Panel.toast('沉浸模式 · 按 H 或 Esc 回来');
+  }
+
   window.addEventListener('keydown', (e) => {
     const inField = /input|textarea|select/i.test(document.activeElement && document.activeElement.tagName);
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !inField) {
+    const key = (e.key || '').toLowerCase();
+    if ((e.ctrlKey || e.metaKey) && key === 'z' && !inField) {
       e.preventDefault();
       const s = undoStack.pop();
       if (s) {
@@ -6206,10 +6810,20 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
         Panel.render();
         Panel.toast('撤回一步');
       }
+      return;
     }
     if (e.key === 'Escape') {
-      document.querySelectorAll('.modal-mask.is-open').forEach((m) => m.classList.remove('is-open'));
+      const open = document.querySelectorAll('.modal-mask.is-open');
+      if (open.length) open.forEach((m) => m.classList.remove('is-open'));
+      else if (immersive) setImmersive(false);
+      return;
     }
+    if (inField || e.ctrlKey || e.metaKey || e.altKey) return;
+
+    if (key === 'g') { $('gridBtn').click(); }
+    else if (key === 'v') { $('viewBtn').click(); }
+    else if (key === 'f') { renderer.fit(0.92); Panel.toast('取景回来了'); }
+    else if (key === 'h') { setImmersive(!immersive); }
   });
 
   /* ---------- 视图 ---------- */
@@ -6313,6 +6927,60 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
 
   $('importJson').addEventListener('click', () => $('importFile').click());
 
+  /* 一条链接：整座岛编进 #，点开就还原（不带任何密钥） */
+  $('exportLink').addEventListener('click', async () => {
+    renderer.draw();
+    const code = World.packWorld(world);
+    const base = location.href.split('#')[0];
+    const url = base + '#island=' + code;
+    $('linkField').value = url;
+    $('linkBox').hidden = false;
+    try {
+      await navigator.clipboard.writeText(url);
+      Panel.toast('链接已复制，发给谁都能打开这座岛');
+    } catch (e) {
+      $('linkField').focus();
+      $('linkField').select();
+      Panel.toast('链接已生成，手动复制一下');
+    }
+    $('linkField').addEventListener('change', () => {
+      try { localStorage.setItem(SAVE_KEY, JSON.stringify(World.saveState(world))); } catch (err) { /* 忽略 */ }
+    });
+  });
+
+  $('linkCopy').addEventListener('click', async () => {
+    const v = $('linkField').value;
+    if (!v) return;
+    try {
+      await navigator.clipboard.writeText(v);
+      Panel.toast('已复制');
+    } catch (e) {
+      $('linkField').focus();
+      $('linkField').select();
+    }
+  });
+
+  /* 换一座岛：先把正在跑的活儿停下，再换地形（ASST-26：换图即停） */
+  $('newIsland').addEventListener('click', () => {
+    if (Panel.stopTask) Panel.stopTask();
+    const seed = (Date.now() % 1000000) + 1;
+    const next = World.makeWorld(seed);
+    World.restore(world, {
+      height: Array.from(next.height),
+      type: Array.from(next.type),
+      pier: Array.from(next.pier),
+      objects: [],
+    });
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(World.saveState(world))); } catch (e) { /* 忽略 */ }
+    renderer.setZones && renderer.setZones([]);
+    renderer.invalidate();
+    renderer.fit(0.9);
+    renderer.draw();
+    Panel.render();
+    $('shareModal').classList.remove('is-open');
+    Panel.toast('换了一座岛 · 种子 ' + seed);
+  });
+
   $('importFile').addEventListener('change', async (e) => {
     const f = e.target.files && e.target.files[0];
     if (!f) return;
@@ -6344,6 +7012,17 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
 
   /* ---------- 启动 ---------- */
   function boot() {
+    /* 打开带 #island= 的链接：先按链接还原，再交给后续存档 */
+    try {
+      const m = String(location.hash || '').match(/island=([A-Za-z0-9\-_]+)/);
+      if (m) {
+        const st = World.unpackWorld(m[1]);
+        if (st) {
+          World.restore(world, st);
+          try { localStorage.setItem(SAVE_KEY, JSON.stringify(World.saveState(world))); } catch (e) { /* 忽略 */ }
+        }
+      }
+    } catch (e) { /* 链接坏了就当没带 */ }
     renderer.resize();
     renderer.fit(0.9);
     renderer.draw();

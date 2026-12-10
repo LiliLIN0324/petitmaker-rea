@@ -189,9 +189,24 @@
     renderer.addPuff(x, y, tool === 'water' ? 'water' : tool === 'tree' || tool === 'house' ? 'green' : 'dust');
   }
 
+  /* ---------- 快捷键（ASST-31 的一部分） ---------- */
+
+  let immersive = false;
+  function setImmersive(on) {
+    immersive = on;
+    document.body.classList.toggle('is-immersive', on);
+    // 面板让位后地图变宽，画布要重新量一次尺寸并取景
+    setTimeout(() => {
+      renderer.resize();
+      renderer.fit(0.92);
+    }, 380);
+    if (on) Panel.toast('沉浸模式 · 按 H 或 Esc 回来');
+  }
+
   window.addEventListener('keydown', (e) => {
     const inField = /input|textarea|select/i.test(document.activeElement && document.activeElement.tagName);
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !inField) {
+    const key = (e.key || '').toLowerCase();
+    if ((e.ctrlKey || e.metaKey) && key === 'z' && !inField) {
       e.preventDefault();
       const s = undoStack.pop();
       if (s) {
@@ -200,10 +215,20 @@
         Panel.render();
         Panel.toast('撤回一步');
       }
+      return;
     }
     if (e.key === 'Escape') {
-      document.querySelectorAll('.modal-mask.is-open').forEach((m) => m.classList.remove('is-open'));
+      const open = document.querySelectorAll('.modal-mask.is-open');
+      if (open.length) open.forEach((m) => m.classList.remove('is-open'));
+      else if (immersive) setImmersive(false);
+      return;
     }
+    if (inField || e.ctrlKey || e.metaKey || e.altKey) return;
+
+    if (key === 'g') { $('gridBtn').click(); }
+    else if (key === 'v') { $('viewBtn').click(); }
+    else if (key === 'f') { renderer.fit(0.92); Panel.toast('取景回来了'); }
+    else if (key === 'h') { setImmersive(!immersive); }
   });
 
   /* ---------- 视图 ---------- */
@@ -307,6 +332,60 @@
 
   $('importJson').addEventListener('click', () => $('importFile').click());
 
+  /* 一条链接：整座岛编进 #，点开就还原（不带任何密钥） */
+  $('exportLink').addEventListener('click', async () => {
+    renderer.draw();
+    const code = World.packWorld(world);
+    const base = location.href.split('#')[0];
+    const url = base + '#island=' + code;
+    $('linkField').value = url;
+    $('linkBox').hidden = false;
+    try {
+      await navigator.clipboard.writeText(url);
+      Panel.toast('链接已复制，发给谁都能打开这座岛');
+    } catch (e) {
+      $('linkField').focus();
+      $('linkField').select();
+      Panel.toast('链接已生成，手动复制一下');
+    }
+    $('linkField').addEventListener('change', () => {
+      try { localStorage.setItem(SAVE_KEY, JSON.stringify(World.saveState(world))); } catch (err) { /* 忽略 */ }
+    });
+  });
+
+  $('linkCopy').addEventListener('click', async () => {
+    const v = $('linkField').value;
+    if (!v) return;
+    try {
+      await navigator.clipboard.writeText(v);
+      Panel.toast('已复制');
+    } catch (e) {
+      $('linkField').focus();
+      $('linkField').select();
+    }
+  });
+
+  /* 换一座岛：先把正在跑的活儿停下，再换地形（ASST-26：换图即停） */
+  $('newIsland').addEventListener('click', () => {
+    if (Panel.stopTask) Panel.stopTask();
+    const seed = (Date.now() % 1000000) + 1;
+    const next = World.makeWorld(seed);
+    World.restore(world, {
+      height: Array.from(next.height),
+      type: Array.from(next.type),
+      pier: Array.from(next.pier),
+      objects: [],
+    });
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(World.saveState(world))); } catch (e) { /* 忽略 */ }
+    renderer.setZones && renderer.setZones([]);
+    renderer.invalidate();
+    renderer.fit(0.9);
+    renderer.draw();
+    Panel.render();
+    $('shareModal').classList.remove('is-open');
+    Panel.toast('换了一座岛 · 种子 ' + seed);
+  });
+
   $('importFile').addEventListener('change', async (e) => {
     const f = e.target.files && e.target.files[0];
     if (!f) return;
@@ -338,6 +417,17 @@
 
   /* ---------- 启动 ---------- */
   function boot() {
+    /* 打开带 #island= 的链接：先按链接还原，再交给后续存档 */
+    try {
+      const m = String(location.hash || '').match(/island=([A-Za-z0-9\-_]+)/);
+      if (m) {
+        const st = World.unpackWorld(m[1]);
+        if (st) {
+          World.restore(world, st);
+          try { localStorage.setItem(SAVE_KEY, JSON.stringify(World.saveState(world))); } catch (e) { /* 忽略 */ }
+        }
+      }
+    } catch (e) { /* 链接坏了就当没带 */ }
     renderer.resize();
     renderer.fit(0.9);
     renderer.draw();

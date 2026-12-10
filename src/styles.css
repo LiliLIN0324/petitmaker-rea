@@ -631,6 +631,188 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
   flex: none;
 }
 
+/* 蓝图库 */
+.bp-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 4px 0 14px;
+}
+
+.bp-hint {
+  font-size: 12px;
+  color: var(--ink-faint);
+}
+
+.bp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+  max-height: 46vh;
+  overflow: auto;
+  padding-right: 4px;
+}
+
+.bp-empty {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 22px;
+  border-radius: 16px;
+  background: rgba(67, 65, 63, 0.05);
+  color: var(--ink-faint);
+  font-size: 13px;
+  text-align: center;
+}
+
+.bp-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  border-radius: 16px;
+  border: 1px solid rgba(67, 65, 63, 0.1);
+  background: #fffdf0;
+}
+
+.bp-thumb {
+  height: 96px;
+  border-radius: 11px;
+  overflow: hidden;
+  background: #f0eedb;
+}
+
+.bp-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.bp-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 12px;
+  color: var(--ink-faint);
+}
+
+.bp-body b {
+  font-size: 13px;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.bp-card-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.bp-card-actions .btn {
+  padding: 6px 12px;
+  font-size: 12px;
+}
+
+/* 分享链接 */
+.link-box {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.link-box[hidden] { display: none; }
+
+.link-box input {
+  flex: 1;
+  min-width: 0;
+  padding: 9px 11px;
+  border-radius: 10px;
+  border: 1px solid rgba(67, 65, 63, 0.16);
+  background: #fffdf0;
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+
+/* 沉浸模式：只看岛，工具收起来；按 h 或 Esc 回来 */
+body.is-immersive .shelf-wrap,
+body.is-immersive .view-rail,
+body.is-immersive .hud-left,
+body.is-immersive .composer-wrap {
+  opacity: 0;
+  transform: translateY(6px);
+  pointer-events: none;
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+/* 面板整块让位，地图铺满整屏 */
+body.is-immersive .panel {
+  width: 0;
+  min-width: 0;
+  flex: none;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+body.is-immersive .stage {
+  flex: 1 1 100%;
+}
+
+body.is-immersive .hud-right {
+  right: 24px;
+}
+
+.immersive-tip {
+  position: fixed;
+  left: 50%;
+  bottom: 26px;
+  transform: translateX(-50%) translateY(8px);
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: rgba(255, 253, 242, 0.9);
+  border: 1px solid rgba(67, 65, 63, 0.12);
+  color: var(--ink-soft);
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+  z-index: 40;
+}
+
+body.is-immersive .immersive-tip {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* 快捷键提示 */
+.key-help {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  margin: 10px 0 0;
+  font-size: 12px;
+  color: var(--ink-faint);
+}
+
+.key-help kbd {
+  display: inline-block;
+  min-width: 18px;
+  padding: 1px 5px;
+  margin-right: 4px;
+  border-radius: 5px;
+  border: 1px solid rgba(67, 65, 63, 0.18);
+  background: #fffdf2;
+  font-family: inherit;
+  font-size: 11px;
+  color: var(--ink-soft);
+}
+
 .stage-item {
   display: flex;
   gap: 10px;

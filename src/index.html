@@ -61,6 +61,9 @@
       <button class="rail-btn" id="shareBtn" title="保存与分享">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="M7.5 8.5L12 4l4.5 4.5"/><path d="M5 14v5.5h14V14"/></svg>
       </button>
+      <button class="rail-btn" id="bpBtn" title="蓝图库：把计划存起来，下次直接套">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>
+      </button>
       <button class="rail-btn" id="opsBtn" title="运营台：台账与方案库">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V9M12 20V4M19 20v-7"/></svg>
       </button>
@@ -119,6 +122,8 @@
     </div>
   </aside>
 
+  <div class="immersive-tip" id="immersiveTip">沉浸模式 · 按 H 或 Esc 回来</div>
+
   <div class="modal-mask" id="settingsModal">
     <div class="modal" role="dialog" aria-label="助手设置">
       <h3>连接一个模型</h3>
@@ -170,6 +175,14 @@
         </div>
       </div>
       <div class="legal">这是个人学习用的非官方复刻，与谷地工坊、米哈游及 HoYoverse 均无隶属关系。</div>
+      <p class="key-help">
+        <span><kbd>G</kbd>网格</span>
+        <span><kbd>V</kbd>2D / 3D</span>
+        <span><kbd>F</kbd>取景</span>
+        <span><kbd>H</kbd>沉浸</span>
+        <span><kbd>Ctrl</kbd>+<kbd>Z</kbd>撤回一步</span>
+        <span><kbd>Esc</kbd>关掉弹窗</span>
+      </p>
       <div class="modal-actions">
         <button class="btn btn-ghost" data-close>取消</button>
         <button class="btn btn-primary" id="saveSettings" style="flex:none">保存并连接</button>
@@ -184,11 +197,17 @@
       <div class="share-grid">
         <button class="share-opt" id="exportPng"><b>一张图片</b><span>PNG · 适合发给朋友看</span></button>
         <button class="share-opt" id="exportJson"><b>一份存档</b><span>JSON · 下次还能打开继续改</span></button>
+        <button class="share-opt" id="exportLink"><b>一条链接</b><span>把这张岛编进网址，点开就能看</span></button>
         <button class="share-opt" id="importJson"><b>打开一份存档</b><span>JSON · 接着上次的样子改</span></button>
       </div>
+      <div class="link-box" id="linkBox" hidden>
+        <input id="linkField" readonly />
+        <button class="btn btn-ghost" id="linkCopy" style="flex:none">复制</button>
+      </div>
       <input type="file" id="importFile" accept="application/json,.json" hidden>
-      <div class="legal">图片会连同当前视角、天气和计划标注一起导出；存档只认这个页面导出的 JSON。</div>
+      <div class="legal">图片会连同当前视角、天气和计划标注一起导出；存档只认这个页面导出的 JSON；链接里只带地形和物件，不带密钥。</div>
       <div class="modal-actions">
+        <button class="text-link" id="newIsland">换一座岛</button>
         <button class="text-link" id="resetWorld">把这座岛恢复成刚打开时的样子</button>
         <button class="btn btn-ghost" data-close>关闭</button>
       </div>
@@ -225,6 +244,21 @@
       <div class="modal-actions">
         <button class="btn btn-ghost" id="opsExport" style="flex:none">导出台账 JSON</button>
       </div>
+    </div>
+  </div>
+
+  <div class="modal-mask" id="bpModal">
+    <div class="modal ops-modal" role="dialog" aria-label="蓝图库">
+      <div class="ops-head">
+        <h3 style="margin:0">蓝图库</h3>
+        <button class="text-link" id="bpClose">关掉</button>
+      </div>
+      <p class="lead">把满意的计划存成蓝图；下回想在别处照着建，点「套用」就载进审批。</p>
+      <div class="bp-actions">
+        <button class="btn btn-ghost" id="bpSave" style="flex:none">把当前计划存成蓝图</button>
+        <span class="bp-hint" id="bpHint">计划出来后，这里才能存</span>
+      </div>
+      <div class="bp-grid" id="bpGrid"></div>
     </div>
   </div>
 

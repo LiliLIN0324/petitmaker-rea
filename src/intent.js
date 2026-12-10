@@ -107,6 +107,7 @@
     put('flower', -1, -2);
     put('flower', 1, -2);
     return {
+      exact: true,
       title: '铺一个院落套件',
       summary: `以 (${c.x}, ${c.y}) 的正屋为中心，左右各一盏灯、四角对称的花${leftOut.length ? `；${leftOut.length} 件位置被占，先让开` : ''}。`,
       read: `找了一块高 ${c.h} 的平地，院子按正屋与开门的轴线镜像对称。`,
@@ -114,7 +115,10 @@
         label: '院落',
         color: '#B99A6A',
         cells: [],
-        box: [c.x - 2, c.y - 2, c.x + 2, c.y + 2],
+        x: c.x - 2,
+        y: c.y - 2,
+        w: 5,
+        h: 5,
       }],
       stages: [{ label: '按轴线铺开套件', kind: 'decor', detail: '正屋、灯与花按轴线对称铺开', ops: pieces }],
     };
@@ -193,6 +197,140 @@
     return spec;
   }
 
+  /* ---------- 按街区铺满（ASST-48 的简化版） ---------- */
+
+  function blockPlan(w, text) {
+    const span = /一整片|整片|全岛|整座|铺满/.test(text) ? 13 : 9;
+    const x0 = 1, y0 = 1;
+    let best = null;
+    for (let y = y0; y <= H - span - 1; y++) {
+      for (let x = x0; x <= W - span - 1; x++) {
+        let free = 0;
+        let z = null;
+        let even = true;
+        for (let dy = 0; dy < span; dy++) {
+          for (let dx = 0; dx < span; dx++) {
+            const cx = x + dx;
+            const cy = y + dy;
+            if (World.heightAt(w, cx, cy) < 0) continue;
+            const tp = World.typeAt(w, cx, cy);
+            if (tp === T.WATER || tp === T.SAND) continue;
+            if (World.objectAt(w, cx, cy)) continue;
+            free++;
+            if (z === null) z = World.heightAt(w, cx, cy);
+            else if (World.heightAt(w, cx, cy) !== z) even = false;
+          }
+        }
+        const score = free * (even ? 1 : 0.72);
+        if (!best || score > best.score) best = { x, y, free, z: z === null ? 0 : z, even, score };
+      }
+    }
+    if (!best || best.free < span * span * 0.28) return null;
+
+    const bx = best.x;
+    const by = best.y;
+    const usable = (x, y) => {
+      if (x < 1 || y < 1 || x >= W - 1 || y >= H - 1) return false;
+      if (World.heightAt(w, x, y) < 0) return false;
+      const tp = World.typeAt(w, x, y);
+      if (tp === T.WATER || tp === T.SAND) return false;
+      return !World.objectAt(w, x, y);
+    };
+
+    const road = [];
+    const houses = [];
+    const trees = [];
+    const lamps = [];
+    const taken = new Set();
+    const take = (x, y) => {
+      const k = `${x},${y}`;
+      if (taken.has(k)) return false;
+      taken.add(k);
+      return true;
+    };
+
+    // 主干道：每 4 格一条街，横竖各拉一遍（街区内部留出 3 格：房子占 2 格、剩 1 格种树点灯）
+    const STEP = 4;
+    for (let i = 0; i <= span; i += STEP) {
+      for (let k = 0; k <= span; k++) {
+        const ax = bx + k;
+        const ay = by + i;
+        if (usable(ax, ay) && take(ax, ay)) road.push([ax, ay]);
+        const bx2 = bx + i;
+        const by2 = by + k;
+        if (usable(bx2, by2) && take(bx2, by2)) road.push([bx2, by2]);
+      }
+    }
+
+    // 街区里排房：房子占 2×2，四面都得空着、还在同一层；摆不下就换一格起手
+    for (let i = 1; i < span; i += STEP) {
+      for (let k = 1; k < span; k += STEP) {
+        const fits = (cx, cy) => {
+          const z0 = World.heightAt(w, cx, cy);
+          for (let dy = 0; dy < 2; dy++) {
+            for (let dx = 0; dx < 2; dx++) {
+              if (!usable(cx + dx, cy + dy)) return false;
+              if (World.heightAt(w, cx + dx, cy + dy) !== z0) return false;
+              if (taken.has(`${cx + dx},${cy + dy}`)) return false;
+            }
+          }
+          return true;
+        };
+        const spot = [[0, 0], [1, 0], [0, 1], [1, 1]]
+          .map(([dx, dy]) => [bx + k + dx, by + i + dy])
+          .find(([cx, cy]) => cx < W - 2 && cy < H - 2 && fits(cx, cy));
+        if (!spot) continue;
+        for (let dy = 0; dy < 2; dy++) {
+          for (let dx = 0; dx < 2; dx++) taken.add(`${spot[0] + dx},${spot[1] + dy}`);
+        }
+        houses.push(spot);
+      }
+    }
+
+    // 街区剩余那格：一间点灯、一间种树，交替着来
+    let corner = 0;
+    for (let i = 1; i < span; i += STEP) {
+      for (let k = 1; k < span; k += STEP) {
+        const gx = bx + k + 2;
+        const gy = by + i + 2;
+        if (!usable(gx, gy) || !take(gx, gy)) continue;
+        if (corner % 2 === 0 && lamps.length < 6) lamps.push([gx, gy]);
+        else if (trees.length < 12) trees.push([gx, gy]);
+        corner++;
+      }
+    }
+
+    if (road.length < 8 || houses.length < 3) return null;
+
+    const stages = [
+      { label: '拉出街区路网', kind: 'path', detail: `${span + 1}×${span + 1} 的街区，每 4 格一条街`, ops: [{ t: 'road', cells: road }] },
+      { label: '沿街排房屋', kind: 'build', detail: `${houses.length} 个街区各放一间`, ops: [{ t: 'objects', kind: 'house', cells: houses }] },
+      { label: '种树点灯', kind: 'decor', ops: [
+        { t: 'objects', kind: 'pine', cells: trees },
+        { t: 'objects', kind: 'lamp', cells: lamps },
+      ] },
+    ];
+
+    return {
+      exact: true,
+      title: span >= 13 ? '把一整片街区铺满' : '铺一条小街',
+      summary: `从 (${bx}, ${by}) 起铺 ${span}×${span} 的街区：${road.length} 格路、${houses.length} 间房、${trees.length} 棵树、${lamps.length} 盏灯。`,
+      read: best.even
+        ? `找到一块高 ${best.z} 的完整平地，按每 3 格一条街的尺度切街区。`
+        : `这块地高差有点碎，能吃下的街区块按实际可铺的格子走。`,
+      zones: [{
+        label: '街区',
+        color: '#9DB0C9',
+        cells: [],
+        x: bx,
+        y: by,
+        w: span + 1,
+        h: span + 1,
+      }],
+      stages,
+    };
+  }
+
   function route(text, w) {
     const order = String(text || '').trim();
     if (!order) return null;
@@ -209,6 +347,10 @@
     const h = helpOf(order);
     if (h) return { kind: 'help', text: h };
 
+    if (/铺满|铺一条街|整个街区|一片街区|街区|街道|路网/.test(order)) {
+      const plan = blockPlan(w, order);
+      if (plan) return { kind: 'plan', plan };
+    }
     if (/套件|院落|院子/.test(order)) {
       const plan = courtyardPlan(w, order);
       if (plan) return { kind: 'plan', plan };
