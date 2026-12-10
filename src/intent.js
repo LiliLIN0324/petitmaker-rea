@@ -161,6 +161,38 @@
     };
   }
 
+  /* 计划已经摆出来、还没批准时，用户说「把第三阶段的房子挪到东边」这类话，是在改计划 */
+  function isEditAsk(text) {
+    const s = String(text || '');
+    if (!/(挪|移|搬|换到|改到|改成|少|减|多|加|删|去掉|取消|别|不要|第.{1,3}(阶段|步))/.test(s)) return false;
+    return /(房|屋|树|松|灯|花|路|田|水|草|阶段|步|计划|它)/.test(s);
+  }
+
+  /* 把一句改法拆成能直接算的动作：往哪挪、要几个、删掉哪一步 */
+  function editSpec(text) {
+    const s = String(text || '');
+    const spec = { dir: '', dx: 0, dy: 0, kind: '', delta: 0, dropStage: 0 };
+    if (/东/.test(s)) { spec.dir = 'east'; spec.dx = 4; }
+    else if (/西/.test(s)) { spec.dir = 'west'; spec.dx = -4; }
+    else if (/北|上/.test(s)) { spec.dir = 'north'; spec.dy = -4; }
+    else if (/南|下/.test(s)) { spec.dir = 'south'; spec.dy = 4; }
+    if (/房|屋/.test(s)) spec.kind = 'house';
+    else if (/松|树|林/.test(s)) spec.kind = 'pine';
+    else if (/灯/.test(s)) spec.kind = 'lamp';
+    else if (/花/.test(s)) spec.kind = 'flower';
+    const num = s.match(/([一两二三四五六七八九十\d]+)\s*(间|座|棵|盏|朵|栋)/);
+    const cn = { 一: 1, 两: 2, 二: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9, 十: 10 };
+    const n = num ? (cn[num[1]] || Number(num[1]) || 0) : 0;
+    if (/(少|减|去掉|别|不要|删)/.test(s)) spec.delta = -(n || 1);
+    else if (/(多|加|再盖|再来)/.test(s) && n) spec.delta = n;
+    const st = s.match(/第\s*([一二三四五六七八九十\d]+)\s*(?:个)?\s*(阶段|步)/);
+    if (st) {
+      const k = cn[st[1]] || Number(st[1]) || 0;
+      if (k > 0 && /(删|去掉|不要|取消)/.test(s)) spec.dropStage = k;
+    }
+    return spec;
+  }
+
   function route(text, w) {
     const order = String(text || '').trim();
     if (!order) return null;
@@ -188,5 +220,5 @@
     return null;
   }
 
-  window.Intent = { route, ACTIONS, HELP };
+  window.Intent = { route, editSpec, isEditAsk, ACTIONS, HELP };
 })();

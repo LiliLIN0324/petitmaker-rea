@@ -15,11 +15,12 @@
   const session = {
     state: 'offline',
     connected: false,
-    settings: { provider: 'local', key: '', model: '', base: '', real: false, supervision: 'checkpoint' },
+    settings: { provider: 'local', key: '', model: '', visionModel: '', base: '', real: false, supervision: 'checkpoint' },
     turns: [],
     active: null,
     variant: 0,
     panelOpen: true,
+    ref: null,
   };
 
   let world = null;
@@ -569,6 +570,31 @@
     renderer.setZones(annotOff() ? [] : (zones || []));
   }
 
+  /* ---------- 参考图：贴一张图，让模型照图估布局（ASST 里有原型，这里补上） ---------- */
+  function setRef(file) {
+    if (!file) return;
+    if (!/^image\//.test(file.type || '')) { toast('只能放图片'); return; }
+    if (file.size > 8 * 1024 * 1024) { toast('图太大了，换一张小一点的'); return; }
+    const reader = new FileReader();
+    reader.onload = () => {
+      session.ref = { dataUrl: String(reader.result || ''), name: file.name || '参考图' };
+      const chip = $('refChip');
+      $('refThumb').src = session.ref.dataUrl;
+      $('refName').textContent = session.ref.name.length > 14 ? session.ref.name.slice(0, 12) + '…' : session.ref.name;
+      chip.hidden = false;
+      if (!(session.settings.real && !isLocal())) toast('参考图要接视觉模型才能看；没有的话就只用文字描述');
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function clearRef() {
+    session.ref = null;
+    const chip = $('refChip');
+    if (chip) chip.hidden = true;
+    const input = $('refInput');
+    if (input) input.value = '';
+  }
+
   function sendOrder(text) {
     const order = String(text || '').trim();
     if (!order) return;
@@ -581,6 +607,9 @@
     }
     if (session.active && session.active.status === 'await-step') {
       return guidePendingStage(order);
+    }
+    if (session.active && session.active.status === 'await' && window.Intent && Intent.isEditAsk(order)) {
+      return editPlan(session.active, order);
     }
     if (!screen(order)) {
       const turn = {
@@ -622,9 +651,11 @@
       stepBase: [],
       userBase: world.userEdits || 0,
       baseline: World.snapshot(world, '开工前', 'agent'),
+      ref: session.ref || null,
     };
     session.turns.push(turn);
     session.active = turn;
+    clearRef();
     session.state = 'thinking';
     $('composer').value = '';
     autoGrow();
@@ -771,6 +802,37 @@
     return r;
   }
 
+  /* 模型常把一坨东西塞进一个阶段：按「先地形、再路、再房子、再树和灯」拆开，读起来才像在施工 */
+  const SPLIT_LABEL = {
+    water: '引出一片水', road: '铺木栈道', field: '开出一块田', raise: '堆高地形', lower: '压低地形', clear: '清掉杂物',
+  };
+  const SPLIT_KIND = { house: '盖起房屋', pine: '栽松树', lamp: '沿路点灯', flower: '种下花丛' };
+  function stageSplit(plan) {
+    if (!plan || !plan.stages || plan.stages.length !== 1) return plan;
+    const ops = plan.stages[0].ops || [];
+    const key = (o) => (o.t === 'objects' ? o.kind : o.t);
+    const order = [];
+    const bucket = {};
+    ops.forEach((o) => {
+      const k = key(o);
+      if (!bucket[k]) { bucket[k] = []; order.push(k); }
+      bucket[k].push(o);
+    });
+    if (order.length < 2) return plan;
+    const rank = (k) => (['raise', 'lower', 'water', 'field', 'road', 'clear'].indexOf(k) >= 0
+      ? ['raise', 'lower', 'water', 'field', 'road', 'clear'].indexOf(k)
+      : 10 + ['house', 'pine', 'lamp', 'flower'].indexOf(k));
+    order.sort((a, b) => rank(a) - rank(b));
+    plan.stages = order.map((k) => ({
+      label: SPLIT_KIND[k] || SPLIT_LABEL[k] || '继续施工',
+      kind: ['house', 'pine', 'lamp', 'flower'].indexOf(k) >= 0 ? 'decor' : 'terrain',
+      detail: '',
+      checkpoint: false,
+      ops: bucket[k],
+    }));
+    return plan;
+  }
+
   function beginPlan(turn) {
     const order = turn.order;
     const delay = isLocalFor(turn) ? 850 : 0;
@@ -787,6 +849,12 @@
       }
       if (r.fellBack) toast('模型没有给出可用的方案，已用本地规划器兜底');
       let plan = r.plan;
+      /* 贴了图还反问「你想要什么风格」时，再催一次：别问，直接按图排 */
+      if (plan.clarify && turn.ref && !isLocalFor(turn)) {
+        const again = await askModel(order + '（别反问，直接按图给计划）', turn);
+        if (session.active !== turn) return;
+        if (again && again.plan && !again.plan.clarify) plan = again.plan;
+      }
       if (plan.clarify) {
         turn.status = 'clarify';
         turn.clarify = plan.clarify;
@@ -796,10 +864,12 @@
         return;
       }
       plan.stages.forEach((s) => { if (s.kind === 'read') s.detail = s.detail || ''; });
+      stageSplit(plan);
 
       /* 1. 先按地图把放不下的点换个位置 2. 在副本上试算 3. 真模型再自检一轮 */
       turn.trace = [];
       trace(turn, r.fellBack ? '本地规划' : isLocalFor(turn) ? '本地规划' : '模型出计划', r.fellBack ? '模型没给出可用方案' : '');
+      if (turn.ref) trace(turn, '参考图', isLocalFor(turn) ? '本地规划器看不了图，只按文字' : turn.refDropped ? '这个模型看不了图，按文字来' : '照图估布局');
       const rep = repairPlan(plan);
       if (rep.moved) trace(turn, '重排', `${rep.moved} 处换点`);
       let dry = dryRun(plan);
@@ -814,7 +884,7 @@
           const dry2 = dryRun(fixed);
           const better = dry2.refused.length <= dry.refused.length && dry2.changes >= dry.changes;
           if (better) {
-            if (!fixed.title || fixed.title === '一单计划') fixed.title = plan.title;
+            if (thin || !fixed.title || fixed.title === '一单计划') fixed.title = plan.title;
             plan = fixed;
             dry = dry2;
             trace(turn, '自检', `${thin ? '计划补厚' : '修正冲突'}：${dry.changes} 处改动、冲突 ${dry.refused.length} 处${rep2.moved ? `，换点 ${rep2.moved}` : ''}`);
@@ -823,6 +893,17 @@
           }
         } else {
           trace(turn, '自检', '模型没给出修正，沿用原计划');
+        }
+      }
+      /* 收尾：还剩放不下的，再换一次点，能挪的都挪走 */
+      if (dry.refused.length) {
+        const rep3 = repairPlan(plan);
+        if (rep3.moved) {
+          const dry3 = dryRun(plan);
+          if (dry3.refused.length <= dry.refused.length) {
+            dry = dry3;
+            trace(turn, '收尾', `${rep3.moved} 处换点，还剩 ${dry.refused.length} 处放不下`);
+          }
         }
       }
       turn.dry = dry;
@@ -836,8 +917,131 @@
     }, delay);
   }
 
-  function retryOrder() {
-    const t = session.active;
+  /* ---------- 计划已经摆出来时，用一句话改计划 ---------- */
+  const DIR_CN = { east: '东边', west: '西边', north: '北边', south: '南边' };
+  const KIND_CN = { house: '房子', pine: '松树', lamp: '灯', flower: '花' };
+
+  function shiftCells(cells, dx, dy) {
+    return cells.map(([x, y]) => [
+      Math.max(1, Math.min(World.W - 2, x + dx)),
+      Math.max(1, Math.min(World.H - 2, y + dy)),
+    ]);
+  }
+
+  /* 分身是按原计划每一格切出来的：改过之后就对不上了，统一拆掉，按改后的 ops 走 */
+  function stripChildren(plan) {
+    if (!plan || !plan.stages) return plan;
+    plan.stages.forEach((s) => { delete s.children; });
+    return plan;
+  }
+
+  /* 把「往东挪 / 少盖两间 / 删掉第三步」直接算到计划副本上 */
+  function applySpec(plan, spec) {
+    const next = JSON.parse(JSON.stringify(plan));
+    const logs = [];
+    if (spec.dropStage || spec.dir || spec.delta) stripChildren(next);
+    if (spec.dropStage && spec.dropStage <= next.stages.length) {
+      const gone = next.stages.splice(spec.dropStage - 1, 1)[0];
+      logs.push(`删掉第 ${spec.dropStage} 阶段「${gone.label || ''}」`);
+    }
+    if (spec.dir) {
+      let moved = 0;
+      next.stages.forEach((s) => (s.ops || []).forEach((op) => {
+        if (op.t !== 'objects' || !op.cells) return;
+        if (spec.kind && op.kind !== spec.kind) return;
+        const before = op.cells.map((c) => c.join(',')).join('|');
+        op.cells = shiftCells(op.cells, spec.dx, spec.dy);
+        if (op.cells.map((c) => c.join(',')).join('|') !== before) moved += op.cells.length;
+      }));
+      if (moved) logs.push(`往${DIR_CN[spec.dir]}挪 ${moved} 处`);
+    }
+    if (spec.delta && spec.kind) {
+      const groups = [];
+      next.stages.forEach((s) => (s.ops || []).forEach((op) => {
+        if (op.t === 'objects' && op.kind === spec.kind && op.cells && op.cells.length) groups.push(op);
+      }));
+      if (spec.delta < 0) {
+        let need = -spec.delta;
+        let removed = 0;
+        for (let i = groups.length - 1; i >= 0 && need > 0; i--) {
+          while (need > 0 && groups[i].cells.length) { groups[i].cells.pop(); need--; removed++; }
+        }
+        if (removed) logs.push(`少 ${removed} 个${KIND_CN[spec.kind] || spec.kind}`);
+      } else {
+        /* 新加的东西要躲开这份计划里已经排好的点，否则一批准就互相压住 */
+        const busy = new Set();
+        next.stages.forEach((s) => (s.ops || []).forEach((op) => {
+          (op.cells || []).forEach((c) => {
+            takenFootprint(world, op.kind || 'pine', c[0], c[1]).forEach(([x, y]) => busy.add(y * World.W + x));
+          });
+        }));
+        const pts = placeCells('objects', spec.kind, spec.delta, busy).slice(0, spec.delta);
+        if (pts.length) {
+          const last = next.stages[next.stages.length - 1];
+          const pure = last && (last.ops || []).every((o) => o.t === 'objects' && o.kind === spec.kind);
+          if (pure) last.ops = last.ops.concat([{ t: 'objects', kind: spec.kind, cells: pts }]);
+          else next.stages.push({ label: `补${KIND_CN[spec.kind] || '东西'}`, kind: 'decor', detail: '按你说的加', ops: [{ t: 'objects', kind: spec.kind, cells: pts }] });
+          logs.push(`多 ${pts.length} 个${KIND_CN[spec.kind] || spec.kind}`);
+        }
+      }
+    }
+    return { plan: next, logs };
+  }
+
+  async function editPlan(t, text) {
+    if (!screen(text)) {
+      $('composer').value = '';
+      autoGrow();
+      toast('这句话没过本地检查，计划没有改动');
+      return;
+    }
+    if (!t.plan) return;
+    $('composer').value = '';
+    autoGrow();
+    const spec = window.Intent ? Intent.editSpec(text) : { dir: '', dx: 0, dy: 0, kind: '', delta: 0, dropStage: 0 };
+    const old = t.plan;
+    const oldDry = t.dry || dryRun(old);
+    let next = null;
+    let logs = [];
+    let via = '';
+
+    if (session.settings.real && !isLocalFor(t)) {
+      const r = await askModel(text, t, { plan: old });
+      if (session.active !== t) return;
+      if (r && r.plan) {
+        stripChildren(r.plan);
+        const rep = repairPlan(r.plan);
+        const dry = dryRun(r.plan);
+        if (dry.refused.length <= oldDry.refused.length) {
+          next = r.plan;
+          via = 'model';
+          t.dry = dry;
+          if (rep.moved) logs.push(`换点 ${rep.moved}`);
+        }
+      }
+    }
+    if (!next && (spec.dir || spec.delta || spec.dropStage)) {
+      const res = applySpec(old, spec);
+      next = res.plan;
+      logs = logs.concat(res.logs);
+      const rep = repairPlan(next);
+      if (rep.moved) logs.push(`换点 ${rep.moved}`);
+      via = 'local';
+    }
+    if (!next) {
+      toast('没听出要改哪一步，换个说法：把第三阶段的房子挪到东边');
+      return;
+    }
+    if (!next.title) next.title = old.title;
+    t.plan = next;
+    t.dry = dryRun(next);
+    trace(t, '改计划', `${via === 'model' ? '照你说的改' : '按规则改'}${logs.length ? `：${logs.join('，')}` : ''}，现在 ${t.dry.changes} 处`);
+    drawZones(next.zones || []);
+    render();
+    toast(via === 'model' ? '计划改好了，还是等你批准' : '计划按说法改了，还是等你批准');
+  }
+
+  function retryOrder() {    const t = session.active;
     if (!t || t.status !== 'error') return;
     t.status = 'thinking';
     t.error = null;
@@ -886,6 +1090,8 @@
   function approvePlan() {
     const t = session.active;
     if (!t || !t.plan) return;
+    /* 已经开工了就不再重复批准，避免整单跑两遍 */
+    if (t.status === 'building' || t.status === 'paused') return;
     t.status = 'building';
     t.startedAt = t.startedAt || Date.now();
     t.lock = t.lock || { provider: session.settings.provider, model: session.settings.model, base: session.settings.base, key: session.settings.key, real: session.settings.real };
@@ -953,7 +1159,11 @@
 
   function approveStep() {
     const t = session.active;
-    if (!t) return;
+    if (!t || !job) return;
+    /* 同一步只认一次：连点、或多点一下，都不会把这一步再盖一遍 */
+    if (t.status === 'building' || t.status === 'paused') return;
+    if (job.approvedIdx === job.idx) return;
+    job.approvedIdx = job.idx;
     t.status = 'building';
     render();
     runStage(t.plan.stages[job.idx]);
@@ -1259,6 +1469,7 @@
     $('setProvider').value = s.provider;
     $('setKey').value = s.key;
     $('setModel').value = s.model || providerOf().model;
+    $('setVision').value = s.visionModel || '';
     $('setBase').value = s.base;
     $('setReal').checked = s.real;
     syncProviderFields();
@@ -1318,13 +1529,14 @@
     s.provider = prov;
     s.key = key;
     s.model = $('setModel').value.trim() || (PROVIDERS[prov] || {}).model || '';
+    s.visionModel = $('setVision').value.trim();
     s.base = base;
     s.real = $('setReal').checked;
     document.querySelectorAll('#supervisionSeg button').forEach((b) => {
       if (b.classList.contains('is-on')) s.supervision = b.dataset.mode;
     });
     try {
-      localStorage.setItem('petit-clone-settings', JSON.stringify({ provider: s.provider, model: s.model, base: s.base, real: s.real, supervision: s.supervision }));
+      localStorage.setItem('petit-clone-settings', JSON.stringify({ provider: s.provider, model: s.model, visionModel: s.visionModel || '', base: s.base, real: s.real, supervision: s.supervision }));
     } catch (e) {}
     saveVault();
     $('settingsModal').classList.remove('is-open');
@@ -1420,7 +1632,7 @@
     session.state = 'idle';
     try {
       const s = session.settings;
-      localStorage.setItem('petit-clone-settings', JSON.stringify({ provider: s.provider, model: s.model, base: s.base, real: s.real, supervision: s.supervision }));
+      localStorage.setItem('petit-clone-settings', JSON.stringify({ provider: s.provider, model: s.model, visionModel: s.visionModel || '', base: s.base, real: s.real, supervision: s.supervision }));
     } catch (e) { /* 忽略 */ }
     render();
     toast('本地规划器已就位');
@@ -1481,9 +1693,11 @@
     }
   }
 
-  async function askModel(order, t) {
+  async function askModel(order, t, opts) {
     const l = lockOf(t);
     const s = l || session.settings;
+    const o = opts || {};
+    const ref = (t && t.ref) || null;
     const p = PROVIDERS[s.provider] || PROVIDERS.local;
     const base = normBase(s.base || p.base || '').base;
     if (!base || !s.key) return { err: { kind: 'key', text: '还没有可用的密钥，先去设置里连一个模型。' } };
@@ -1511,26 +1725,74 @@
 3. cells 是 [[x,y],...]，必须是整数，0 <= x <= ${World.W - 1}、0 <= y <= ${World.H - 1}。
 4. 放房子、松树、灯、花（objects）时不用写坐标，写 "n": 数量（1~6）即可，落点由系统在地图上找。
 5. 写坐标时 cells 不允许超过 6 个；一次订单 2 ~ 4 个阶段。
-6. 不要输出 markdown、注释或多余文字；宁可少写，也不要写成一大片。`;
-    const post = (b) => fetchPlan(b + '/chat/completions', {
+6. 不要输出 markdown、注释或多余文字；宁可少写，也不要写成一大片。${ref ? '\n7. 用户附了一张参考图：先看它的构图、疏密和主次，把图里的东西映射到 pine / house / lamp / flower 与 water / road / field，只报数量和大致方位，不要照抄图像的像素细节。' : ''}${o.plan ? '\n8. 这是在改一份已有计划：保留没被要求改的部分，只动用户点名的地方，仍输出完整计划。' : ''}`;
+    const userText = o.plan
+      ? '现有计划：' + JSON.stringify({
+        title: o.plan.title,
+        stages: (o.plan.stages || []).map((st) => ({
+          label: st.label, detail: st.detail, kind: st.kind, ops: st.ops || [],
+        })),
+      }) + '\n改法：' + order
+      : '地图摘要：' + JSON.stringify(brief) + '\n指令：' + order + (ref ? '\n（附带参考图，照它估布局）' : '');
+
+    /* 找对地址：本机 Ollama / LM Studio 常常只认 /v1，补一次就记住 */
+    let usedBase = base;
+    const post = (b, content, temp, maxTok, modelName) => fetchPlan(b + '/chat/completions', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + s.key },
       body: JSON.stringify({
-        model: s.model,
-        messages: [{ role: 'system', content: sys }, { role: 'user', content: '地图摘要：' + JSON.stringify(brief) + '\n指令：' + order }],
-        temperature: 0.2,
-        max_tokens: 2200,
+        model: modelName || s.model,
+        messages: [{ role: 'system', content: sys }, { role: 'user', content }],
+        temperature: temp === undefined ? 0.2 : temp,
+        max_tokens: maxTok || 2200,
       }),
     });
-    let res = await post(base);
-    /* 地址少了版本段时（本机 Ollama、LM Studio 常见），只补一次 /v1 再试，不换域名 */
-    if (res && (res.status === 404 || res.status === 405) && !/\/v\d+[a-z0-9]*$/i.test(base)) {
-      const again = await post(base + '/v1');
+    const call = async (content, temp, maxTok, modelName) => {
+      let r = await post(usedBase, content, temp, maxTok, modelName);
+      if (r && (r.status === 404 || r.status === 405) && !/\/v\d+[a-z0-9]*$/i.test(usedBase)) {
+        const again = await post(usedBase + '/v1', content, temp, maxTok, modelName);
+        if (again && again.status !== 404 && again.status !== 405) {
+          r = again;
+          usedBase = usedBase + '/v1';
+          if (again.ok) {
+            session.settings.base = usedBase;
+            if (t && t.lock) t.lock = { ...t.lock, base: session.settings.base };
+            saveVault();
+          }
+        }
+      }
+      return r;
+    };
+
+    /* 有参考图时先让模型用一两句话读图，再拿这段描述去排计划：比硬看图直接出坐标稳 */
+    let scene = '';
+    if (ref && !o.plan) {
+      const dres = await call([{
+        type: 'text',
+        text: '用两句话说出这张图的布局：水在哪一边、路怎么走、房子和树大概在哪、各有多少。只描述，不要 JSON。',
+      }, { type: 'image_url', image_url: { url: ref.dataUrl } }], 0.3, 220, s.visionModel || s.model);
+      if (dres && dres.ok) {
+        try {
+          const dj = await dres.json();
+          scene = String((dj.choices && dj.choices[0] && dj.choices[0].message.content) || '').trim().slice(0, 400);
+        } catch (e) { scene = ''; }
+      } else if (dres && dres.status >= 400 && dres.status < 500 && t) {
+        t.refDropped = true;
+      }
+    }
+
+    const planText = scene
+      ? userText + '\n参考图里是：' + scene + '\n按这段描述排 3~4 个阶段，把数量和大致方位落到 kind 上。'
+      : userText + (ref ? '\n先看清图里有几片水、几条路、房子和树大概在哪一角，再按 3~4 个阶段排出来。' : '');
+    let res = ref && !scene
+      ? await call([{ type: 'text', text: planText }, { type: 'image_url', image_url: { url: ref.dataUrl } }])
+      : await call(planText);
+    /* 接的是纯文本模型时，带图的请求会被拒：去掉图再发一次，并让计划卡说明这件事 */
+    if (res && !res.ok && ref && res.status >= 400 && res.status < 500) {
+      const again = await call(planText + '\n（模型看不了图，按你的文字描述来）');
       if (again && again.ok) {
         res = again;
-        session.settings.base = base + '/v1';
-        if (t && t.lock) t.lock = { ...t.lock, base: session.settings.base };
-        saveVault();
+        if (t) t.refDropped = true;
       }
     }
     if (!res) return { err: netError() };
@@ -1738,11 +2000,16 @@
       + (thin ? '\n这份计划太薄了：请补成 2~4 个阶段、总共 6~20 处改动，阶段名用「铺木栈道 / 盖起房屋 / 栽松树 / 点灯」这样的短句。' : '\n只改掉会失败的地方，其他阶段名和顺序保持不变。')
       + '\n计划：' + JSON.stringify(plan.stages.map((st) => ({ label: st.label, ops: st.ops.map((o) => ({ t: o.t, kind: o.kind, n: (o.cells || []).length })) })));
     try {
-      const res = await fetchPlan(base + '/chat/completions', {
+      const send = (b) => fetchPlan(b + '/chat/completions', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + s.key },
-        body: JSON.stringify({ model: s.model, messages: [{ role: 'system', content: sys }, { role: 'user', content: user }], temperature: 0.1, max_tokens: 900 }),
+        body: JSON.stringify({ model: s.model, messages: [{ role: 'system', content: sys }, { role: 'user', content: user }], temperature: 0.1, max_tokens: 1600 }),
       });
+      let res = await send(base);
+      if (res && (res.status === 404 || res.status === 405) && !/\/v\d+[a-z0-9]*$/i.test(base)) {
+        const again = await send(base + '/v1');
+        if (again && again.ok) res = again;
+      }
       if (!res || !res.ok) return null;
       const data = await res.json().catch(() => null);
       const text = data && data.choices && data.choices[0] && data.choices[0].message.content;
@@ -1913,6 +2180,28 @@
       }
     });
     $('sendBtn').addEventListener('click', () => sendOrder(ta.value));
+    /* 参考图：点按钮选、拖进来、或者直接 Ctrl+V 贴 */
+    $('refBtn').addEventListener('click', () => $('refInput').click());
+    $('refInput').addEventListener('change', (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (f) setRef(f);
+    });
+    $('refClear').addEventListener('click', () => { clearRef(); toast('参考图去掉了'); });
+    ta.addEventListener('paste', (e) => {
+      const items = (e.clipboardData || {}).items || [];
+      for (let i = 0; i < items.length; i++) {
+        if (items[i].type && items[i].type.indexOf('image/') === 0) {
+          setRef(items[i].getAsFile());
+          e.preventDefault();
+          return;
+        }
+      }
+    });
+    ta.addEventListener('dragover', (e) => e.preventDefault());
+    ta.addEventListener('drop', (e) => {
+      const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if (f) { e.preventDefault(); setRef(f); }
+    });
     $('gearBtn').addEventListener('click', openSettings);
     $('dockBtn').addEventListener('click', () => {
       document.body.classList.toggle('panel-left');
@@ -1989,7 +2278,7 @@
     isOpen: () => session.panelOpen,
     state: session,
     toast,
-    debug: { dryRun, repairPlan, criticPass, tidyPlan, placeCells },
+    debug: { dryRun, repairPlan, criticPass, tidyPlan, placeCells, world: () => world, applySpec, editSpec: (x) => (window.Intent ? Intent.editSpec(x) : null), setRef },
   };
 })();
 

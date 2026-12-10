@@ -102,12 +102,19 @@
     </div>
     <div class="record" id="record"></div>
     <div class="composer-wrap">
+      <div class="ref-chip" id="refChip" hidden>
+        <img id="refThumb" alt="参考图" />
+        <span id="refName">参考图</span>
+        <button class="ref-x" id="refClear" title="去掉参考图">✕</button>
+      </div>
       <div class="composer">
+        <button class="pick-ref" id="refBtn" title="加一张参考图（也可以直接粘贴）">图</button>
         <textarea id="composer" rows="1" placeholder="输入你要建的东西"></textarea>
         <button class="send" id="sendBtn" title="发送">
           <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.4l17.5-8.4a.6.6 0 0 0 0-1.1L3.4 2.6a.6.6 0 0 0-.85.7L4.5 11H13a1 1 0 0 1 0 2H4.5l-1.95 7.7a.6.6 0 0 0 .85.7z"/></svg>
         </button>
       </div>
+      <input type="file" id="refInput" accept="image/*" hidden />
       <div class="disclaimer" id="disclaimer">我会出错，也可能破坏你的设计。</div>
     </div>
   </aside>
@@ -139,6 +146,11 @@
       <div class="field only-real">
         <label for="setModel">模型</label>
         <input id="setModel" type="text" placeholder="gpt-4o-mini">
+      </div>
+      <div class="field only-real">
+        <label for="setVision">看图模型（可选）</label>
+        <input id="setVision" spellcheck="false" placeholder="如 qwen2.5vl:3b，只在贴了参考图时用" />
+        <div class="hint-line">不填就用上面的模型看图。主模型是纯文本时，这里填一个视觉模型：先读图，再排计划。</div>
       </div>
       <div class="field only-custom">
         <label for="setBase">接口地址</label>

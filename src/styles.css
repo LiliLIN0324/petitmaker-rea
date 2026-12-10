@@ -589,6 +589,48 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
 
 .trace li em { font-style: normal; opacity: 0.75; }
 
+.ref-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  padding: 6px 8px;
+  border-radius: 12px;
+  background: rgba(139, 198, 197, 0.18);
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+
+.ref-chip[hidden] { display: none; }
+
+.ref-chip img {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  object-fit: cover;
+  display: block;
+}
+
+.ref-x {
+  border: 0;
+  background: transparent;
+  color: var(--ink-faint);
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.pick-ref {
+  width: 34px;
+  height: 34px;
+  border: 1px solid rgba(67, 65, 63, 0.14);
+  background: #fffdf0;
+  border-radius: 10px;
+  color: var(--ink-soft);
+  font-size: 12px;
+  cursor: pointer;
+  flex: none;
+}
+
 .stage-item {
   display: flex;
   gap: 10px;
