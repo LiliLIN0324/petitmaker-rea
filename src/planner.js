@@ -176,11 +176,15 @@
         {
           label: '盖起房屋', kind: 'build', checkpoint: true, detail: `${houseCells.length} 间，沿栈道排开`,
           ops: [{ t: 'objects', kind: 'house', cells: houseCells }],
-          children: [{ label: '放置房屋', kind: 'house', count: houseCells.length }],
+          children: houseCells.map((c, i) => ({ label: `第 ${i + 1} 间`, kind: 'house', count: 1, ops: [{ t: 'objects', kind: 'house', cells: [c] }] })),
         },
         {
           label: '栽种松树', kind: 'plant', detail: `${trees.length} 棵，挡住海风`,
           ops: [{ t: 'objects', kind: 'pine', cells: trees }],
+          children: [
+            { label: '东侧松林', count: Math.ceil(trees.length / 2), ops: [{ t: 'objects', kind: 'pine', cells: trees.filter((_, i) => i % 2 === 0) }] },
+            { label: '西侧松林', count: Math.floor(trees.length / 2), ops: [{ t: 'objects', kind: 'pine', cells: trees.filter((_, i) => i % 2 === 1) }] },
+          ],
         },
         {
           label: '沿栈道点灯', kind: 'decor', detail: `${lampCells.length} 盏灯`,

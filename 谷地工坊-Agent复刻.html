@@ -2919,11 +2919,15 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
         {
           label: '盖起房屋', kind: 'build', checkpoint: true, detail: `${houseCells.length} 间，沿栈道排开`,
           ops: [{ t: 'objects', kind: 'house', cells: houseCells }],
-          children: [{ label: '放置房屋', kind: 'house', count: houseCells.length }],
+          children: houseCells.map((c, i) => ({ label: `第 ${i + 1} 间`, kind: 'house', count: 1, ops: [{ t: 'objects', kind: 'house', cells: [c] }] })),
         },
         {
           label: '栽种松树', kind: 'plant', detail: `${trees.length} 棵，挡住海风`,
           ops: [{ t: 'objects', kind: 'pine', cells: trees }],
+          children: [
+            { label: '东侧松林', count: Math.ceil(trees.length / 2), ops: [{ t: 'objects', kind: 'pine', cells: trees.filter((_, i) => i % 2 === 0) }] },
+            { label: '西侧松林', count: Math.floor(trees.length / 2), ops: [{ t: 'objects', kind: 'pine', cells: trees.filter((_, i) => i % 2 === 1) }] },
+          ],
         },
         {
           label: '沿栈道点灯', kind: 'decor', detail: `${lampCells.length} 盏灯`,
@@ -3937,7 +3941,12 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
             <span class="label">${esc(s.label)}</span>
             ${r ? `<span class="count">${esc(r.short)}</span>` : ''}
           </li>
-          ${s.children && (state === 'doing' || r) ? `<div class="subtask"><ul class="todo">${s.children.map((c) => `<li class="${r ? 'done' : 'doing'}"><span class="mark">${r ? '✓' : ''}</span><span class="label">${esc(c.label)}</span><span class="count">${c.count}</span></li>`).join('')}</ul></div>` : ''}`;
+          ${s.children && (state === 'doing' || r) ? `<div class="subtask"><ul class="todo">${s.children.map((c, ci) => {
+            const p = t.childProgress && t.childProgress[i] ? t.childProgress[i][ci] : null;
+            const total = p ? p.total : (c.ops ? (c.ops.length || 1) : c.count || 1);
+            const done = r ? total : (p ? p.done : 0);
+            return `<li class="${r ? 'done' : 'doing'}"><span class="mark">${r ? '✓' : ''}</span><span class="label">${esc(c.label)}</span><span class="count">${done}/${total}</span></li>`;
+          }).join('')}</ul></div>` : ''}`;
       }).join('');
     }
 
@@ -4565,11 +4574,12 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
     runStage(st);
   }
 
-  function chunksOf(stage) {
+  function chunksOf(stage, size) {
+    const step = size || 4;
     const chunks = [];
     for (const op of stage.ops || []) {
-      if (op.cells && op.cells.length > 4) {
-        for (let i = 0; i < op.cells.length; i += 4) chunks.push({ ...op, cells: op.cells.slice(i, i + 4) });
+      if (op.cells && op.cells.length > step) {
+        for (let i = 0; i < op.cells.length; i += step) chunks.push({ ...op, cells: op.cells.slice(i, i + step) });
       } else {
         chunks.push(op);
       }
@@ -4582,25 +4592,63 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
     t.status = 'building';
     if (!t.stepBase) t.stepBase = [];
     if (!t.stepBase[job.idx]) t.stepBase[job.idx] = World.snapshot(world, `第 ${job.idx + 1} 步前`, 'agent');
-    job.queue = chunksOf(stage);
     job.agg = { tiles: 0, objects: 0, cleared: 0, refused: [] };
+    /* 有分身就并行跑：每个分身一条队列，一格一格同时落（ASST-30） */
+    const helpers = (stage.children || []).filter((c) => c.ops && c.ops.length);
+    if (helpers.length) {
+      job.children = helpers.map((c) => {
+        const queue = chunksOf({ ops: c.ops }, 1);
+        return { label: c.label, queue, total: queue.length, done: 0 };
+      });
+      job.queue = [];
+      if (!t.childProgress) t.childProgress = {};
+      t.childProgress[job.idx] = job.children.map((c) => ({ label: c.label, done: 0, total: c.total }));
+    } else {
+      job.children = null;
+      job.queue = chunksOf(stage);
+    }
     render();
     tick();
+  }
+
+  function applyChunk(op, agg) {
+    const r = World.applyOps(world, [op]);
+    agg.tiles += r.tiles;
+    agg.objects += r.objects;
+    agg.cleared += r.cleared;
+    r.refused.forEach((x) => { if (agg.refused.length < 3) agg.refused.push(x); });
+    const kind = op.t === 'water' ? 'water' : op.t === 'objects' ? 'green' : 'dust';
+    if (op.cells) renderer.burst(op.cells, kind);
+    return r;
   }
 
   function tick() {
     const t = job.turn;
     if (job.stop) return;
     if (job.pause) { t.status = 'paused'; render(); return; }
+
+    if (job.children) {
+      let worked = 0;
+      for (const ch of job.children) {
+        const op = ch.queue.shift();
+        if (!op) continue;
+        applyChunk(op, job.agg);
+        ch.done++;
+        worked++;
+      }
+      if (t.childProgress && t.childProgress[job.idx]) {
+        t.childProgress[job.idx] = job.children.map((c) => ({ label: c.label, done: c.done, total: c.total }));
+      }
+      renderer.invalidate();
+      if (!worked) return endStage();
+      updateProgressDom();
+      job.timer = setTimeout(tick, 90);
+      return;
+    }
+
     const op = job.queue.shift();
     if (!op) return endStage();
-    const r = World.applyOps(world, [op]);
-    job.agg.tiles += r.tiles;
-    job.agg.objects += r.objects;
-    job.agg.cleared += r.cleared;
-    r.refused.forEach((x) => { if (job.agg.refused.length < 3) job.agg.refused.push(x); });
-    const kind = op.t === 'water' ? 'water' : op.t === 'objects' ? 'green' : 'dust';
-    if (op.cells) renderer.burst(op.cells, kind);
+    applyChunk(op, job.agg);
     renderer.invalidate();
     updateProgressDom();
     job.timer = setTimeout(tick, 68);

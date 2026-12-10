@@ -1091,6 +1091,27 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
   body.panel-left .panel { margin: 0 10px 10px; }
   .shelf { overflow-x: auto; max-width: calc(100vw - 140px); }
 }
+
+/* ---------- 运营台 ---------- */
+
+.ops-modal { width: min(880px, 92vw); max-height: 86vh; overflow: auto; }
+.ops-head { display: flex; align-items: center; justify-content: space-between; }
+.ops-metrics { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin: 12px 0 16px; }
+.ops-metric { background: #fffdf0; border: 1px solid #ece3bf; border-radius: 14px; padding: 10px 6px; text-align: center; }
+.ops-metric b { display: block; font-size: 18px; }
+.ops-metric span { font-size: 11px; color: var(--ink-soft); }
+.ops-cols { display: grid; grid-template-columns: 1.15fr 1fr; gap: 16px; }
+.ops-cols h4 { margin: 0 0 8px; font-size: 13px; color: var(--ink-soft); }
+.ops-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; max-height: 44vh; overflow: auto; }
+.ops-row { background: #fffdf0; border: 1px solid #ece3bf; border-radius: 14px; padding: 10px 12px; }
+.ops-row-main { display: flex; gap: 8px; align-items: center; font-size: 13px; flex-wrap: wrap; }
+.ops-tag { font-size: 10px; border: 1px solid #e2d9bd; border-radius: 999px; padding: 1px 7px; color: var(--ink-soft); }
+.ops-tag.ok { color: #3f7a52; border-color: #bcd8c2; }
+.ops-tag.err { color: #a5452f; border-color: #e3b7a8; }
+.ops-tag.warn { color: #8a6a2f; border-color: #e2cf9f; }
+.ops-row-meta { font-size: 11px; color: var(--ink-soft); margin-top: 4px; }
+.ops-row-order { font-size: 11px; color: var(--ink-faint); margin-top: 2px; }
+.ops-empty { font-size: 12px; color: var(--ink-soft); }
 </style>
 </head>
 <body>
@@ -1147,6 +1168,9 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
       </button>
       <button class="rail-btn" id="shareBtn" title="保存与分享">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="M7.5 8.5L12 4l4.5 4.5"/><path d="M5 14v5.5h14V14"/></svg>
+      </button>
+      <button class="rail-btn" id="opsBtn" title="运营台：台账与方案库">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V9M12 20V4M19 20v-7"/></svg>
       </button>
     </div>
 
@@ -1273,6 +1297,30 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
       <p class="lead">这次任务的每一步，以及地图上的结果。</p>
       <div id="logBody"></div>
       <div class="modal-actions"><button class="btn btn-ghost" data-close>关闭</button></div>
+    </div>
+  </div>
+
+  <div class="modal-mask" id="opsModal">
+    <div class="modal ops-modal" role="dialog" aria-label="运营台">
+      <div class="ops-head">
+        <h3 style="margin:0">运营台</h3>
+        <button class="text-link" id="opsClose">关掉</button>
+      </div>
+      <p class="lead">这台记着每个任务做了什么、花了多少；成功的计划可以存成方案，下回照着重做。</p>
+      <div class="ops-metrics" id="opsMetrics"></div>
+      <div class="ops-cols">
+        <section>
+          <h4>任务台账</h4>
+          <ul class="ops-list" id="opsJobs"></ul>
+        </section>
+        <section>
+          <h4>方案库</h4>
+          <ul class="ops-list" id="opsRecipes"></ul>
+        </section>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" id="opsExport" style="flex:none">导出台账 JSON</button>
+      </div>
     </div>
   </div>
 
@@ -2871,11 +2919,15 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
         {
           label: '盖起房屋', kind: 'build', checkpoint: true, detail: `${houseCells.length} 间，沿栈道排开`,
           ops: [{ t: 'objects', kind: 'house', cells: houseCells }],
-          children: [{ label: '放置房屋', kind: 'house', count: houseCells.length }],
+          children: houseCells.map((c, i) => ({ label: `第 ${i + 1} 间`, kind: 'house', count: 1, ops: [{ t: 'objects', kind: 'house', cells: [c] }] })),
         },
         {
           label: '栽种松树', kind: 'plant', detail: `${trees.length} 棵，挡住海风`,
           ops: [{ t: 'objects', kind: 'pine', cells: trees }],
+          children: [
+            { label: '东侧松林', count: Math.ceil(trees.length / 2), ops: [{ t: 'objects', kind: 'pine', cells: trees.filter((_, i) => i % 2 === 0) }] },
+            { label: '西侧松林', count: Math.floor(trees.length / 2), ops: [{ t: 'objects', kind: 'pine', cells: trees.filter((_, i) => i % 2 === 1) }] },
+          ],
         },
         {
           label: '沿栈道点灯', kind: 'decor', detail: `${lampCells.length} 盏灯`,
@@ -3147,6 +3199,411 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
   window.Planner = { plan, noteStage, sketch, readLine, ZONE };
 })();
 </script>
+<script>/* 谷地工坊 Agent 复刻 —— 意图路由：App 动作、帮助问答、方案库、院落套件、邻居住宅
+   在地图规划器之前先过一遍；都不是地图改动的，交给助理用「动作」或「回答」收尾（ASST-31/32/33）。 */
+(function () {
+  const W = World.W;
+  const H = World.H;
+  const T = World.T;
+
+  const ACTIONS = {
+    'view-2d': { label: '把视图切成 2D', hard: false, run: () => click('viewBtn') },
+    'view-3d': { label: '把视图切回 3D', hard: false, run: () => click('viewBtn') },
+    'grid-on': { label: '打开网格', hard: false, run: () => setCheck('cbGrid', true) },
+    'grid-off': { label: '关掉网格', hard: false, run: () => setCheck('cbGrid', false) },
+    'dock-left': { label: '把面板停到左边', hard: false, run: () => dock('left') },
+    'dock-right': { label: '把面板停回右边', hard: false, run: () => dock('right') },
+    fit: { label: '把镜头对准整座岛', hard: false, run: () => click('fitBtn') },
+    'export-png': { label: '导出这张岛的图片', hard: true, run: () => shareThen('exportPng') },
+    'export-json': { label: '存一份存档', hard: true, run: () => shareThen('exportJson') },
+    'zones-off': { label: '隐藏计划标注图层', hard: false, run: () => setCheck('cbZones', false) },
+    'zones-on': { label: '显示计划标注图层', hard: false, run: () => setCheck('cbZones', true) },
+  };
+
+  function click(id) {
+    const el = document.getElementById(id);
+    if (el) el.click();
+  }
+  function setCheck(id, on) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.checked = on;
+    el.dispatchEvent(new Event('change'));
+  }
+  function dock(side) {
+    const left = document.body.classList.contains('panel-left');
+    if ((side === 'left') !== left) click('dockBtn');
+  }
+  function shareThen(id) {
+    document.getElementById('shareModal').classList.add('is-open');
+    setTimeout(() => click(id), 60);
+  }
+
+  const HELP = [
+    { keys: ['撤回', '撤销'], a: '回执背面有「撤回这一单」，会先问你要收回几步、其中几处是你自己的编辑；只想退最后一步，点那一步后面的「撤回这一步」。' },
+    { keys: ['暂停', '停一下', '继续'], a: '施工中面板上有「暂停 / 继续」，暂停会停在这一步；关掉页面再打开也是暂停态，点「继续」接着做。' },
+    { keys: ['换模型', '换一个模型', '接模型', '密钥', 'key'], a: '右上角齿轮里换。密钥只存在你自己的浏览器里，过一层混淆保存，不会经过任何中转；点「移除这把密钥」会把连接一并断掉。' },
+    { keys: ['拖动', '平移', '缩放', '视角', '旋转', '快捷键'], a: '左键拖动平移，滚轮缩放，右键拖动转视角；右侧竖排按钮可以切 2D/3D、开图层、对准整座岛。' },
+    { keys: ['导出', '保存', '分享', '图片', '存档'], a: '右侧上传按钮打开「保存与分享」：一张图片（PNG）、一份存档（JSON），也能打开之前的存档接着改。' },
+    { keys: ['监督', '审批', '批准', '放手', '严格'], a: '设置里三档：每次都问、只在大范围改动前问、放手让它做。改档从下一次改动起生效。' },
+    { keys: ['方案', '复用', '刚才那版'], a: '回执背面点「存成方案」，之后在运营台（右侧量杯按钮）里点「照这个再做一次」就能复用整份计划。' },
+  ];
+
+  function actionOf(text) {
+    const t = text;
+    if (/2d/i.test(t) && /切|换|看|显示/.test(t)) return 'view-2d';
+    if (/3d/i.test(t) && /切|换|看|显示/.test(t)) return 'view-3d';
+    if (/网格/.test(t)) return /关|隐藏|去掉/.test(t) ? 'grid-off' : 'grid-on';
+    if (/标注|计划框/.test(t)) return /关|隐藏|收/.test(t) ? 'zones-off' : 'zones-on';
+    if (/面板/.test(t) && /左|右/.test(t)) return /左/.test(t) ? 'dock-left' : 'dock-right';
+    if (/取景|对准|整座岛|适应/.test(t)) return 'fit';
+    if (/导出|存成图片|截图|发我一张/.test(t)) return /存档|json|备份/i.test(t) ? 'export-json' : 'export-png';
+    if (/存一份|备份|存档/.test(t)) return 'export-json';
+    return null;
+  }
+
+  function helpOf(text) {
+    if (!/怎么|如何|在哪|能不能|可以吗|帮我查|是什么/.test(text)) return null;
+    let best = null;
+    let score = 0;
+    for (const h of HELP) {
+      const s = h.keys.filter((k) => text.includes(k)).length;
+      if (s > score) { score = s; best = h; }
+    }
+    return best && score > 0 ? best.a : null;
+  }
+
+  /* ---------- 院落套件（ASST-42 ~ 46 的简化版） ---------- */
+
+  function courtyardPlan(w, text) {
+    const spots = [];
+    for (let y = 2; y < H - 3; y++) {
+      for (let x = 2; x < W - 3; x++) {
+        const h = World.heightAt(w, x, y);
+        if (h < 0 || World.typeAt(w, x, y) === T.WATER) continue;
+        let flat = true;
+        for (let dy = -1; dy <= 1 && flat; dy++) {
+          for (let dx = -1; dx <= 1 && flat; dx++) {
+            if (World.heightAt(w, x + dx, y + dy) !== h) flat = false;
+          }
+        }
+        if (flat && !World.objectAt(w, x, y)) spots.push({ x, y, h });
+      }
+    }
+    if (!spots.length) return null;
+    const c = spots[Math.floor(spots.length / 2)];
+    const pieces = [];
+    const leftOut = [];
+    const put = (kind, dx, dy) => {
+      const x = c.x + dx;
+      const y = c.y + dy;
+      if (World.objectAt(w, x, y)) { leftOut.push(`${kind}(${dx},${dy})`); return; }
+      pieces.push({ t: 'objects', kind, cells: [[x, y]] });
+    };
+    put('house', 0, 0);
+    put('lamp', -2, 0);
+    put('lamp', 2, 0);
+    put('flower', -1, 2);
+    put('flower', 1, 2);
+    put('flower', -1, -2);
+    put('flower', 1, -2);
+    return {
+      title: '铺一个院落套件',
+      summary: `以 (${c.x}, ${c.y}) 的正屋为中心，左右各一盏灯、四角对称的花${leftOut.length ? `；${leftOut.length} 件位置被占，先让开` : ''}。`,
+      read: `找了一块高 ${c.h} 的平地，院子按正屋与开门的轴线镜像对称。`,
+      zones: [{
+        label: '院落',
+        color: '#B99A6A',
+        cells: [],
+        box: [c.x - 2, c.y - 2, c.x + 2, c.y + 2],
+      }],
+      stages: [{ label: '按轴线铺开套件', kind: 'decor', detail: '正屋、灯与花按轴线对称铺开', ops: pieces }],
+    };
+  }
+
+  /* ---------- 邻居住宅（ASST-41 的简化版） ---------- */
+
+  const NEIGHBOURS = {
+    阿海: { like: '花和灯', house: 'house' },
+    阿绫: { like: '松树和花', house: 'house' },
+    小满: { like: '灯和水', house: 'house' },
+  };
+
+  function neighbourPlan(w, text) {
+    const name = Object.keys(NEIGHBOURS).find((n) => text.includes(n));
+    if (!name) return null;
+    const want = NEIGHBOURS[name];
+    const spot = [];
+    for (let y = 2; y < H - 3; y++) {
+      for (let x = 2; x < W - 3; x++) {
+        const h = World.heightAt(w, x, y);
+        if (h < 0 || World.typeAt(w, x, y) !== T.GRASS) continue;
+        if (World.objectAt(w, x, y)) continue;
+        spot.push({ x, y, z: h });
+      }
+    }
+    if (spot.length < 4) return null;
+    const base = spot[Math.floor(spot.length / 2)];
+    const pick = (kind, list) => list.splice(0, Math.min(list.length, 1))[0];
+    const flowers = spot.slice(0, 6);
+    return {
+      title: `给${name}盖一个家`,
+      summary: `${name}喜欢${want.like}，所以屋里留一间正屋，门前摆花、屋侧点灯。`,
+      read: `按${name}的喜好选了一处草地，先把正屋立起来，再补他喜欢的东西。`,
+      zones: [],
+      stages: [
+        { label: '选中一块草地', kind: 'read', detail: `${name}喜欢${want.like}`, ops: [] },
+        { label: '盖上正屋', kind: 'build', ops: [{ t: 'objects', kind: 'house', cells: [[base.x, base.y]] }] },
+        { label: `补${want.like}`, kind: 'decor', ops: [
+          { t: 'objects', kind: 'flower', cells: flowers.slice(0, 4).map((s) => [s.x, s.y]) },
+          { t: 'objects', kind: 'lamp', cells: flowers.slice(4, 6).map((s) => [s.x, s.y]) },
+        ] },
+      ],
+    };
+  }
+
+  function route(text, w) {
+    const order = String(text || '').trim();
+    if (!order) return null;
+
+    if (/存成方案|保存成方案|存成模板|记住这份计划/.test(order)) {
+      return { kind: 'recipe-save' };
+    }
+    const apply = order.match(/照(.{2,16}?)再做|用方案(.{2,16}?)$/);
+    if (apply) return { kind: 'recipe-apply', name: (apply[1] || apply[2] || '').trim() };
+
+    const a = actionOf(order);
+    if (a) return { kind: 'action', action: a, ...ACTIONS[a] };
+
+    const h = helpOf(order);
+    if (h) return { kind: 'help', text: h };
+
+    if (/套件|院落|院子/.test(order)) {
+      const plan = courtyardPlan(w, order);
+      if (plan) return { kind: 'plan', plan };
+    }
+    if (/阿海|阿绫|小满|邻居|住户/.test(order)) {
+      const plan = neighbourPlan(w, order);
+      if (plan) return { kind: 'plan', plan };
+    }
+    return null;
+  }
+
+  window.Intent = { route, ACTIONS, HELP };
+})();
+</script>
+<script>/* 谷地工坊 Agent 复刻 —— 运营台：任务台账、方案库、花费估算 */
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const KEY = 'petit-clone-ops';
+
+  const PRICE = {
+    'gpt-4o-mini': [0.15, 0.6],
+    'gpt-4o': [2.5, 10],
+    'deepseek-chat': [0.27, 1.1],
+    'moonshot-v1-8k': [1.7, 1.7],
+    'claude-3-5-haiku': [0.8, 4],
+  };
+
+  let ledger = { jobs: [], recipes: [] };
+  let onApplyRecipe = null;
+  let getSession = null;
+
+  function load() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (raw && Array.isArray(raw.jobs)) ledger = { jobs: raw.jobs, recipes: raw.recipes || [] };
+    } catch (e) { /* 忽略 */ }
+  }
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(ledger)); } catch (e) { /* 忽略 */ }
+  }
+
+  function estimateTokens(turn) {
+    const plan = turn.plan ? JSON.stringify(turn.plan) : '';
+    return Math.max(60, Math.round((String(turn.order || '').length + plan.length) / 3));
+  }
+
+  function costOf(model, tokens, local) {
+    if (local) return 0;
+    const p = PRICE[model] || [0.5, 1.5];
+    return (tokens / 1e6) * (p[0] + p[1]);
+  }
+
+  function record(turn, extra) {
+    if (!turn || !turn.id) return;
+    const local = !(turn.lock ? turn.lock.real && turn.lock.key : false);
+    const model = turn.lock ? turn.lock.model || '本地规则引擎' : '本地规则引擎';
+    const tokens = estimateTokens(turn);
+    const row = {
+      id: turn.id,
+      order: turn.order || '',
+      title: turn.plan ? turn.plan.title : (turn.helpText ? '帮助：「' + String(turn.order || '').slice(0, 14) + '」' : (turn.actionLabel || '就直接做了')),
+      model,
+      local,
+      status: turn.status,
+      steps: (turn.results || []).length,
+      total: turn.plan ? turn.plan.stages.length : 0,
+      changes: turn.changeCount || 0,
+      startedAt: turn.startedAt || Date.now(),
+      endedAt: turn.endedAt || Date.now(),
+      tokens,
+      cost: costOf(model, tokens, local),
+      note: (extra && extra.note) || turn.failNote || '',
+    };
+    const i = ledger.jobs.findIndex((j) => j.id === row.id);
+    if (i >= 0) ledger.jobs[i] = row;
+    else ledger.jobs.unshift(row);
+    if (ledger.jobs.length > 60) ledger.jobs.length = 60;
+    save();
+  }
+
+  function addRecipe(turn, name) {
+    if (!turn || !turn.plan) return null;
+    const rec = {
+      id: 'r' + Date.now(),
+      name: String(name || turn.plan.title || '没起名的方案').slice(0, 40),
+      order: turn.order || '',
+      stages: turn.plan.stages,
+      zones: turn.plan.zones || [],
+      summary: turn.plan.summary || '',
+      createdAt: Date.now(),
+    };
+    ledger.recipes.unshift(rec);
+    if (ledger.recipes.length > 30) ledger.recipes.length = 30;
+    save();
+    return rec;
+  }
+
+  function metrics() {
+    const jobs = ledger.jobs;
+    const runs = jobs.filter((j) => j.status === 'done' || j.status === 'stopped' || j.status === 'error' || j.status === 'building' || j.status === 'paused');
+    const done = jobs.filter((j) => j.status === 'done').length;
+    const failed = jobs.filter((j) => j.status === 'error' || j.status === 'stopped').length;
+    const refused = jobs.filter((j) => j.status === 'refused').length;
+    const dur = runs.filter((j) => j.endedAt > j.startedAt).map((j) => j.endedAt - j.startedAt);
+    const avg = dur.length ? Math.round(dur.reduce((a, b) => a + b, 0) / dur.length / 1000) : 0;
+    const cost = jobs.reduce((a, j) => a + (j.cost || 0), 0);
+    const tokens = jobs.reduce((a, j) => a + (j.tokens || 0), 0);
+    return {
+      total: jobs.length,
+      runs: runs.length,
+      rate: runs.length ? Math.round((done / runs.length) * 100) : 0,
+      done, failed, refused, avg, cost, tokens,
+    };
+  }
+
+  function fmtTime(ms) {
+    const d = new Date(ms);
+    return `${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  const STATUS_TEXT = {
+    done: ['已完成', 'ok'],
+    stopped: ['已停止', 'warn'],
+    error: ['失败', 'err'],
+    refused: ['未发送', 'warn'],
+    await: ['等你确认', 'warn'],
+    building: ['施工中', 'warn'],
+    paused: ['已暂停', 'warn'],
+    action: ['已执行', 'ok'],
+    help: ['已回答', 'ok'],
+    clarify: ['待澄清', 'warn'],
+  };
+
+  function render() {
+    const m = metrics();
+    $('opsMetrics').innerHTML = `
+      <div class="ops-metric"><b>${m.total}</b><span>任务</span></div>
+      <div class="ops-metric"><b>${m.rate}%</b><span>完成率</span></div>
+      <div class="ops-metric"><b>${m.avg}s</b><span>平均耗时</span></div>
+      <div class="ops-metric"><b>$${m.cost.toFixed(3)}</b><span>估算花费</span></div>
+      <div class="ops-metric"><b>${(m.tokens / 1000).toFixed(1)}k</b><span>tokens</span></div>
+      <div class="ops-metric"><b>${m.failed + m.refused}</b><span>失败/未发送</span></div>`;
+
+    if (!ledger.jobs.length) {
+      $('opsJobs').innerHTML = '<li class="ops-empty">还没有任务。回面板下一条指令，这里会自动记一笔。</li>';
+    } else {
+      $('opsJobs').innerHTML = ledger.jobs.map((j) => {
+        const st = STATUS_TEXT[j.status] || [j.status, ''];
+        return `<li class="ops-row">
+          <div class="ops-row-main">
+            <b>${esc(j.title)}</b>
+            <span class="ops-tag ${st[1]}">${st[0]}</span>
+            ${j.local ? '<span class="ops-tag">本地</span>' : `<span class="ops-tag">${esc(j.model)}</span>`}
+          </div>
+          <div class="ops-row-meta">${fmtTime(j.startedAt)} · ${j.steps}/${j.total} 步 · ${j.changes} 处改动 · ${j.tokens} tok · $${(j.cost || 0).toFixed(4)}</div>
+          <div class="ops-row-order">${esc(j.order).slice(0, 60)}</div>
+        </li>`;
+      }).join('');
+    }
+
+    if (!ledger.recipes.length) {
+      $('opsRecipes').innerHTML = '<li class="ops-empty">回执背面点「存成方案」，这条计划就能在这里被下一单直接复用。</li>';
+    } else {
+      $('opsRecipes').innerHTML = ledger.recipes.map((r) => `<li class="ops-row">
+        <div class="ops-row-main"><b>${esc(r.name)}</b><span class="ops-tag">${r.stages.length} 步</span></div>
+        <div class="ops-row-meta">${fmtTime(r.createdAt)} · 来自「${esc(r.order).slice(0, 24)}」</div>
+        <div class="btn-row" style="margin-top:8px">
+          <button class="btn btn-ghost btn-small" data-recipe="${r.id}">照这个再做一次</button>
+          <button class="text-link" data-recipe-del="${r.id}">删掉</button>
+        </div>
+      </li>`).join('');
+    }
+  }
+
+  function open() {
+    render();
+    $('opsModal').classList.add('is-open');
+  }
+
+  function close() {
+    $('opsModal').classList.remove('is-open');
+  }
+
+  function exportJson() {
+    const data = JSON.stringify({ exportedAt: new Date().toISOString(), metrics: metrics(), ...ledger }, null, 2);
+    const url = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'petit-agent-ops-' + Date.now() + '.json';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+  }
+
+  function init(opts) {
+    getSession = opts.getSession;
+    onApplyRecipe = opts.onApplyRecipe;
+    load();
+    $('opsBtn').addEventListener('click', open);
+    $('opsClose').addEventListener('click', close);
+    $('opsExport').addEventListener('click', exportJson);
+    document.addEventListener('click', (e) => {
+      const apply = e.target.closest('[data-recipe]');
+      if (apply) {
+        const rec = ledger.recipes.find((r) => r.id === apply.dataset.recipe);
+        if (rec && onApplyRecipe) { close(); onApplyRecipe(rec); }
+        return;
+      }
+      const del = e.target.closest('[data-recipe-del]');
+      if (del) {
+        ledger.recipes = ledger.recipes.filter((r) => r.id !== del.dataset.recipeDel);
+        save();
+        render();
+      }
+    });
+  }
+
+  window.Ops = { init, record, addRecipe, open, render, metrics, recipes: () => ledger.recipes };
+})();
+</script>
 <script>/* 谷地工坊 Agent 复刻 —— 助手面板与任务引擎 */
 (function () {
   const $ = (id) => document.getElementById(id);
@@ -3264,6 +3721,9 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
     if (t.status === 'done') return 'done';
     if (t.status === 'stopped') return 'stopped';
     if (t.status === 'refused') return 'stopped';
+    if (t.status === 'help') return 'idle';
+    if (t.status === 'action') return 'done';
+    if (t.status === 'action-ask') return 'await';
     if (t.status === 'error') return 'stopped';
     if (t.status === 'clarify') return 'idle';
     return 'idle';
@@ -3285,6 +3745,9 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
       case 'stopped': return { title: '已停止', sub: '已经建好的部分留在岛上' };
       case 'error': return { title: '没连上', sub: '这一步没发出去' };
       case 'refused': return { title: '这句话没发出去', sub: '没过本地检查' };
+      case 'help': return { title: '查到了', sub: '从帮助里读的' };
+      case 'action-ask': return { title: '要不要我动手', sub: t.actionLabel || '' };
+      case 'action': return { title: '办了', sub: t.actionLabel || '' };
       case 'clarify': return { title: '想确认一下', sub: '还差一点信息' };
       default: return { title: '等待指令', sub: '' };
     }
@@ -3395,6 +3858,31 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
         <div class="plan-foot">换个说法再试一次就行。</div>
       </div>`;
     }
+    if (t.status === 'help') {
+      h += `<div class="sheet">
+        <span class="result-badge" style="background:#eef3e6;border-color:#cddcbf;color:#4c6b3f">? 从帮助里查到的</span>
+        <p style="margin:10px 0 0;font-size:13px;line-height:1.7">${esc(t.helpText || '')}</p>
+        <div class="plan-foot">这条是查帮助答的，没有动地图。</div>
+      </div>`;
+    }
+    if (t.status === 'action-ask') {
+      h += `<div class="sheet">
+        <span class="result-badge" style="background:#fbf1d8;border-color:#e7d3a2;color:#8a6a2f">? 要不要我动手</span>
+        <p style="margin:10px 0 0;font-size:13px">${esc(t.actionLabel)}</p>
+        <div class="plan-foot">${t.actionHard ? '这一步不好收回（会写文件或离开这一页），所以先问你一声。' : '这一步只改界面，不动地图。'}</div>
+        <div class="btn-row">
+          <button class="btn btn-primary btn-small" data-act="action-go">做吧</button>
+          <button class="btn btn-ghost btn-small" data-act="action-cancel">算了</button>
+        </div>
+      </div>`;
+    }
+    if (t.status === 'action') {
+      h += `<div class="sheet">
+        <span class="result-badge" style="background:#eef3e6;border-color:#cddcbf;color:#4c6b3f">✓ 已经办了</span>
+        <p style="margin:10px 0 0;font-size:13px">${esc(t.actionLabel || '')}</p>
+        <div class="plan-foot">这不是地图改动：不算进这一单的步数和改动数，也不会占一步撤回。</div>
+      </div>`;
+    }
     if (t.status === 'thinking') {
       h += `<div class="sheet"><div class="nap"><span class="zzz">· · ·</span><span>正在读地图、拆步骤…</span></div></div>`;
     }
@@ -3453,7 +3941,12 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
             <span class="label">${esc(s.label)}</span>
             ${r ? `<span class="count">${esc(r.short)}</span>` : ''}
           </li>
-          ${s.children && (state === 'doing' || r) ? `<div class="subtask"><ul class="todo">${s.children.map((c) => `<li class="${r ? 'done' : 'doing'}"><span class="mark">${r ? '✓' : ''}</span><span class="label">${esc(c.label)}</span><span class="count">${c.count}</span></li>`).join('')}</ul></div>` : ''}`;
+          ${s.children && (state === 'doing' || r) ? `<div class="subtask"><ul class="todo">${s.children.map((c, ci) => {
+            const p = t.childProgress && t.childProgress[i] ? t.childProgress[i][ci] : null;
+            const total = p ? p.total : (c.ops ? (c.ops.length || 1) : c.count || 1);
+            const done = r ? total : (p ? p.done : 0);
+            return `<li class="${r ? 'done' : 'doing'}"><span class="mark">${r ? '✓' : ''}</span><span class="label">${esc(c.label)}</span><span class="count">${done}/${total}</span></li>`;
+          }).join('')}</ul></div>` : ''}`;
       }).join('');
     }
 
@@ -3541,9 +4034,9 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
           <div style="font-size:12.5px;color:var(--ink-soft);line-height:1.6">${t.undone ? '这一单已经撤回，岛回到开工前。' : '整单可以一次撤回；撤回只收这一单的改动，你之前的编辑不会被动到。'}</div>
           <div class="btn-row" style="margin-top:10px">
             <button class="btn btn-ghost btn-small" data-act="log">建造过程</button>
+            <button class="btn btn-ghost btn-small" data-act="save-recipe">存成方案</button>
             <button class="btn btn-ghost btn-small" data-act="flip">回执背面</button>
-          </div>
-        </div>`}
+          </div>        </div>`}
         <span class="flip-hint">▤ 回执可以翻面</span>
       </div>
     </div>`;
@@ -3622,6 +4115,9 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
       case 'log': openLog(); break;
       case 'flip': if (t) { t.flipped = !t.flipped; render({ top: true }); } break;
       case 'retry': retryOrder(); break;
+      case 'action-go': if (t && t.status === 'action-ask') runAction(t); break;
+      case 'action-cancel': if (t && t.status === 'action-ask') { t.status = 'stopped'; t.endedAt = Date.now(); Ops.record(t, { note: '动作被取消' }); render(); } break;
+      case 'save-recipe': if (t && t.plan) { const r = Ops.addRecipe(t, t.plan.title); toast(r ? `已存成方案「${r.name}」` : '这份计划存不下来'); } break;
       case 'fix-key': openSettings(); break;
       case 'use-local': useLocalInstead(); break;
       case 'draft': {
@@ -3708,8 +4204,11 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
       $('composer').value = '';
       autoGrow();
       render();
+      Ops.record(turn, { note: '没过本地检查' });
       return;
     }
+    const intent = window.Intent ? Intent.route(order, world) : null;
+    if (intent) return handleIntent(order, intent);
     const turn = {
       id: 't' + Date.now(),
       order,
@@ -3749,6 +4248,125 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
     return !l.real || (PROVIDERS[l.provider] || {}).local || !l.key;
   }
 
+  /* ---------- 意图：动作 / 帮助 / 方案库（ASST-31/32/33） ---------- */
+
+  function baseTurn(order, status) {
+    return {
+      id: 't' + Date.now() + Math.floor(Math.random() * 100),
+      order,
+      status,
+      plan: null,
+      results: [],
+      notes: [],
+      startedAt: Date.now(),
+      endedAt: 0,
+      stageIdx: 0,
+      changeCount: 0,
+      flipped: false,
+      undone: false,
+      undoneList: [],
+      stepBase: [],
+      userBase: world.userEdits || 0,
+      baseline: World.snapshot(world, '开工前', 'agent'),
+    };
+  }
+
+  function pushTurn(turn) {
+    session.turns.push(turn);
+    session.active = turn;
+    $('composer').value = '';
+    autoGrow();
+    render();
+  }
+
+  function runAction(turn) {
+    const a = window.Intent && Intent.ACTIONS[turn.actionKey];
+    try {
+      if (a) a.run();
+    } catch (e) { /* 动作失败不拦任务 */ }
+    turn.status = 'action';
+    turn.endedAt = Date.now();
+    Ops.record(turn, { note: turn.actionLabel });
+    render();
+    toast('办好了：' + (turn.actionLabel || ''));
+  }
+
+  function applyRecipe(rec, order) {
+    const t = baseTurn(order || ('照「' + rec.name + '」再做一次'), 'await');
+    t.plan = {
+      title: rec.name,
+      summary: rec.summary || '',
+      zones: rec.zones || [],
+      stages: JSON.parse(JSON.stringify(rec.stages || [])),
+    };
+    t.annotOff = annotOff();
+    pushTurn(t);
+    drawZones(t.plan.zones);
+    render();
+    toast('方案载入，等你确认');
+  }
+
+  function handleIntent(order, intent) {
+    const mode = session.settings.supervision;
+
+    if (intent.kind === 'help') {
+      const turn = baseTurn(order, 'help');
+      turn.helpText = intent.text;
+      turn.endedAt = Date.now();
+      pushTurn(turn);
+      Ops.record(turn, { note: '帮助问答' });
+      return;
+    }
+
+    if (intent.kind === 'action') {
+      const need = intent.hard ? mode !== 'auto' : mode === 'strict';
+      const turn = baseTurn(order, need ? 'action-ask' : 'action');
+      turn.actionKey = intent.action;
+      turn.actionLabel = intent.label;
+      turn.actionHard = !!intent.hard;
+      pushTurn(turn);
+      if (!need) runAction(turn);
+      return;
+    }
+
+    if (intent.kind === 'recipe-save') {
+      const cur = session.active;
+      if (!cur || !cur.plan) {
+        toast('还没有能存下来的计划');
+        return;
+      }
+      const rec = Ops.addRecipe(cur, cur.plan.title);
+      const turn = baseTurn(order, 'action');
+      turn.actionLabel = `把「${rec.name}」存进方案库`;
+      turn.endedAt = Date.now();
+      pushTurn(turn);
+      Ops.record(turn, { note: '方案库' });
+      toast('存进方案库了，在运营台里能复用');
+      return;
+    }
+
+    if (intent.kind === 'recipe-apply') {
+      const list = Ops.recipes();
+      const name = intent.name || '';
+      const hit = list.find((r) => r.name.indexOf(name) >= 0 || (name && name.indexOf(r.name) >= 0)) || list[0];
+      if (!hit) {
+        toast('方案库还是空的，先把一份计划存进去');
+        return;
+      }
+      applyRecipe(hit, order);
+      return;
+    }
+
+    if (intent.kind === 'plan') {
+      const turn = baseTurn(order, 'await');
+      turn.plan = intent.plan;
+      turn.annotOff = annotOff();
+      pushTurn(turn);
+      drawZones(turn.plan.zones || []);
+      render();
+    }
+  }
+
   async function requestPlan(order, t) {
     if (isLocalFor(t)) return { plan: Planner.plan(order, world, session.variant++) };
     const r = await askModel(order, t);
@@ -3768,6 +4386,7 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
         turn.error = r.err;
         session.state = 'error';
         render();
+        Ops.record(turn, { note: '失败：' + (r.err.kind || '') });
         return;
       }
       if (r.fellBack) toast('模型没有给出可用的方案，已用本地规划器兜底');
@@ -3955,11 +4574,12 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
     runStage(st);
   }
 
-  function chunksOf(stage) {
+  function chunksOf(stage, size) {
+    const step = size || 4;
     const chunks = [];
     for (const op of stage.ops || []) {
-      if (op.cells && op.cells.length > 4) {
-        for (let i = 0; i < op.cells.length; i += 4) chunks.push({ ...op, cells: op.cells.slice(i, i + 4) });
+      if (op.cells && op.cells.length > step) {
+        for (let i = 0; i < op.cells.length; i += step) chunks.push({ ...op, cells: op.cells.slice(i, i + step) });
       } else {
         chunks.push(op);
       }
@@ -3972,25 +4592,63 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
     t.status = 'building';
     if (!t.stepBase) t.stepBase = [];
     if (!t.stepBase[job.idx]) t.stepBase[job.idx] = World.snapshot(world, `第 ${job.idx + 1} 步前`, 'agent');
-    job.queue = chunksOf(stage);
     job.agg = { tiles: 0, objects: 0, cleared: 0, refused: [] };
+    /* 有分身就并行跑：每个分身一条队列，一格一格同时落（ASST-30） */
+    const helpers = (stage.children || []).filter((c) => c.ops && c.ops.length);
+    if (helpers.length) {
+      job.children = helpers.map((c) => {
+        const queue = chunksOf({ ops: c.ops }, 1);
+        return { label: c.label, queue, total: queue.length, done: 0 };
+      });
+      job.queue = [];
+      if (!t.childProgress) t.childProgress = {};
+      t.childProgress[job.idx] = job.children.map((c) => ({ label: c.label, done: 0, total: c.total }));
+    } else {
+      job.children = null;
+      job.queue = chunksOf(stage);
+    }
     render();
     tick();
+  }
+
+  function applyChunk(op, agg) {
+    const r = World.applyOps(world, [op]);
+    agg.tiles += r.tiles;
+    agg.objects += r.objects;
+    agg.cleared += r.cleared;
+    r.refused.forEach((x) => { if (agg.refused.length < 3) agg.refused.push(x); });
+    const kind = op.t === 'water' ? 'water' : op.t === 'objects' ? 'green' : 'dust';
+    if (op.cells) renderer.burst(op.cells, kind);
+    return r;
   }
 
   function tick() {
     const t = job.turn;
     if (job.stop) return;
     if (job.pause) { t.status = 'paused'; render(); return; }
+
+    if (job.children) {
+      let worked = 0;
+      for (const ch of job.children) {
+        const op = ch.queue.shift();
+        if (!op) continue;
+        applyChunk(op, job.agg);
+        ch.done++;
+        worked++;
+      }
+      if (t.childProgress && t.childProgress[job.idx]) {
+        t.childProgress[job.idx] = job.children.map((c) => ({ label: c.label, done: c.done, total: c.total }));
+      }
+      renderer.invalidate();
+      if (!worked) return endStage();
+      updateProgressDom();
+      job.timer = setTimeout(tick, 90);
+      return;
+    }
+
     const op = job.queue.shift();
     if (!op) return endStage();
-    const r = World.applyOps(world, [op]);
-    job.agg.tiles += r.tiles;
-    job.agg.objects += r.objects;
-    job.agg.cleared += r.cleared;
-    r.refused.forEach((x) => { if (job.agg.refused.length < 3) job.agg.refused.push(x); });
-    const kind = op.t === 'water' ? 'water' : op.t === 'objects' ? 'green' : 'dust';
-    if (op.cells) renderer.burst(op.cells, kind);
+    applyChunk(op, job.agg);
     renderer.invalidate();
     updateProgressDom();
     job.timer = setTimeout(tick, 68);
@@ -4033,7 +4691,7 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
     t.receipt = {
       tiles,
       objects,
-      summary: t.plan.summary,
+      summary: tiles + objects === 0 ? '照这份计划走完，岛上没有新增改动（该在的都已经在了）。' : t.plan.summary,
     };
     t.thumb = renderer.snapshotThumb(420, 220);
     if (job.timer) clearTimeout(job.timer);
@@ -4041,6 +4699,7 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
     session.state = 'done';
     stopClock();
     clearPersistedJob();
+    Ops.record(t, { note: '完工' });
     render();
   }
 
@@ -4103,6 +4762,7 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
     job = null;
     stopClock();
     clearPersistedJob();
+    Ops.record(t, { note: '停下' });
     render();
     toast('停了，建好的部分都留着');
   }
@@ -4125,6 +4785,7 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
     drawZones(t.plan.zones || []);
     session.state = 'idle';
     clearPersistedJob();
+    Ops.record(t, { note: '中途停止' });
     render({ top: true });
     toast('撤回完成，岛回到开工前');
   }
@@ -4628,6 +5289,7 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
     render,
     sendOrder,
     togglePanel,
+    applyRecipe,
     isOpen: () => session.panelOpen,
     state: session,
     toast,
@@ -4978,6 +5640,7 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
     renderer.fit(0.9);
     renderer.draw();
     Panel.init({ world, renderer });
+    Ops.init({ onApplyRecipe: (rec) => Panel.applyRecipe(rec) });
     setTool('browse');
     applyView();
     $('viewBtn').classList.add('is-on');
