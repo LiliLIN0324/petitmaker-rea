@@ -1453,25 +1453,52 @@
     const p = PROVIDERS[s.provider] || PROVIDERS.local;
     const base = normBase(s.base || p.base || '').base;
     if (!base || !s.key) return { err: { kind: 'key', text: '还没有可用的密钥，先去设置里连一个模型。' } };
+    const grass = [];
+    for (let y = 0; y < World.H && grass.length < 12; y += 3) {
+      for (let x = 0; x < World.W && grass.length < 12; x += 3) {
+        const i = y * World.W + x;
+        if (world.type[i] === 0 && world.height[i] === 0) grass.push([x, y]);
+      }
+    }
     const brief = {
       size: [World.W, World.H],
       stats: World.stats(world),
       shore: World.shoreCells(world).length,
       hills: World.hillPeak(world),
       objects: world.objects.filter((o) => !o.dead).slice(0, 24).map((o) => [o.type, o.x, o.y]),
+      grass: grass,
     };
-    const sys = `你是谷地工坊的地图助手。根据用户指令和地图摘要，输出严格 JSON：
-{"title":"","summary":"","stages":[{"label":"","detail":"","checkpoint":false,"ops":[{"t":"raise|lower|water|road|field|clear|objects","kind":"pine|house|lamp|flower","cells":[[x,y]]}]}]}
-只允许这些操作；坐标系 ${World.W}x${World.H}，x 向右，y 向下；不要输出解释。`;
-    const res = await fetchPlan(base + '/chat/completions', {
+    const sys = `你是谷地工坊的地图助手。根据地图摘要和指令，只输出一个 JSON 对象，不要解释、不要代码块。
+格式：
+{"title":"短标题","summary":"一句话","stages":[{"label":"阶段名","detail":"做什么","checkpoint":false,"ops":[{"t":"objects","kind":"house","cells":[[10,10]]}]}]}
+规则：
+1. t 只能是 raise / lower / water / road / field / clear / objects 之一。
+2. 只有 t 是 objects 时才写 kind（pine / house / lamp / flower）；花草灯房都必须用 objects。
+3. cells 是 [[x,y],...]，必须是整数，0 <= x <= ${World.W - 1}、0 <= y <= ${World.H - 1}。
+4. 放房子、松树、灯、花（objects）时不用写坐标，写 "n": 数量（1~6）即可，落点由系统在地图上找。
+5. 写坐标时 cells 不允许超过 6 个；一次订单 2 ~ 4 个阶段。
+6. 不要输出 markdown、注释或多余文字；宁可少写，也不要写成一大片。`;
+    const post = (b) => fetchPlan(b + '/chat/completions', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + s.key },
       body: JSON.stringify({
         model: s.model,
         messages: [{ role: 'system', content: sys }, { role: 'user', content: '地图摘要：' + JSON.stringify(brief) + '\n指令：' + order }],
-        temperature: 0.4,
+        temperature: 0.2,
+        max_tokens: 2200,
       }),
     });
+    let res = await post(base);
+    /* 地址少了版本段时（本机 Ollama、LM Studio 常见），只补一次 /v1 再试，不换域名 */
+    if (res && (res.status === 404 || res.status === 405) && !/\/v\d+[a-z0-9]*$/i.test(base)) {
+      const again = await post(base + '/v1');
+      if (again && again.ok) {
+        res = again;
+        session.settings.base = base + '/v1';
+        if (t && t.lock) t.lock = { ...t.lock, base: session.settings.base };
+        saveVault();
+      }
+    }
     if (!res) return { err: netError() };
     if (!res.ok) {
       let detail = '';
@@ -1486,13 +1513,104 @@
       return { err: { kind: 'shape', text: '对方回的不是对话结果，可能地址指到了网页而不是接口。' } };
     }
     const text = data.choices && data.choices[0] && data.choices[0].message.content;
+    try { window.__lastModelText = String(text || ''); } catch (e) { /* 调试用 */ }
     const m = String(text || '').match(/\{[\s\S]*\}/);
     if (!m) return { plan: null };
     let plan;
     try { plan = JSON.parse(m[0]); } catch (e) { return { plan: null }; }
     if (!plan.stages || !plan.stages.length) return { plan: null };
+    plan = tidyPlan(plan);
+    if (!plan) return { plan: null };
     plan.zones = plan.zones || [];
     return { plan };
+  }
+
+  /* 模型给的坐标和操作经常不守规矩：这里只留能落地的部分，剩下的丢掉（宁可少做，不要乱做） */
+  function tidyPlan(plan) {
+    const TYPES = ['raise', 'lower', 'water', 'road', 'field', 'clear', 'objects'];
+    const KINDS = ['pine', 'house', 'lamp', 'flower'];
+    const stages = [];
+    for (const s of plan.stages || []) {
+      const ops = [];
+      for (const op of s.ops || []) {
+        if (!op) continue;
+        let t = String(op.t || '').toLowerCase();
+        let kind = op.kind ? String(op.kind).toLowerCase() : '';
+        if (KINDS.indexOf(t) >= 0) { kind = t; t = 'objects'; }
+        if (TYPES.indexOf(t) < 0) continue;
+        if (t === 'objects' && KINDS.indexOf(kind) < 0) kind = 'pine';
+        let cells = (op.cells || []).map((c) => {
+          if (!Array.isArray(c) || c.length < 2) return null;
+          const x = Math.round(Number(c[0]));
+          const y = Math.round(Number(c[1]));
+          if (!isFinite(x) || !isFinite(y)) return null;
+          if (x < 0 || y < 0 || x >= World.W || y >= World.H) return null;
+          return [x, y];
+        }).filter(Boolean).slice(0, 8);
+        const n = Math.min(Math.max(Number(op.n) || cells.length || 2, 1), 6);
+        /* 模型给的点靠谱就照用；不靠谱（水面、石头、已有东西）就由地图另找落点 */
+        cells = cells.filter((c) => usableCell(t, kind, c)).slice(0, 6);
+        if (!cells.length) cells = placeCells(t, kind, n);
+        if (!cells.length) continue;
+        ops.push(t === 'objects' ? { t, kind, cells } : { t, cells });
+      }
+      if (!ops.length) continue;
+      stages.push({ label: String(s.label || '按计划施工').slice(0, 24), detail: String(s.detail || ''), checkpoint: !!s.checkpoint, ops });
+    }
+    if (!stages.length) return null;
+    return { title: String(plan.title || '一单计划').slice(0, 24), summary: String(plan.summary || ''), stages, zones: plan.zones || [] };
+  }
+
+  function usableCell(t, kind, c) {
+    const [x, y] = c;
+    const w = world;
+    const i = y * World.W + x;
+    const bad = (j) => w.height[j] < 0 || w.type[j] === 1 || w.type[j] === 2;
+    if (t === 'road') return w.height[i] >= 0;
+    if (bad(i)) return false;
+    if (t === 'objects') {
+      if (World.objectAt(w, x, y)) return false;
+      if (kind === 'house') {
+        for (const [dx, dy] of [[1, 0], [0, 1], [1, 1]]) {
+          if (x + dx >= World.W || y + dy >= World.H) return false;
+          const j = (y + dy) * World.W + (x + dx);
+          if (bad(j) || World.objectAt(w, x + dx, y + dy)) return false;
+        }
+      }
+      return w.height[i] === 0;
+    }
+    return true;
+  }
+
+  /* 模型只说「放 3 间房」时，落点由地图自己找：先挑 2×2 平地，再退到单格空地 */  function placeCells(t, kind, n) {    const w = world;
+    const pick = (list, key) => {
+      const out = [];
+      for (let k = 0; k < list.length && out.length < n; k++) {
+        const c = list[(k + session.variant * 3) % list.length];
+        if (!c) continue;
+        out.push(key(c));
+      }
+      return out;
+    };
+    if (t === 'objects') {
+      if (kind === 'house') {
+        const areas = World.flatAreas(w, 2, 2).filter((a) => a.z === 0);
+        return pick(areas, (a) => [a.x, a.y]);
+      }
+      return pick(World.flatAreas(w, 1, 1).filter((a) => a.z === 0), (a) => [a.x, a.y]);
+    }
+    if (t === 'road') return pick(World.shoreCells(w), (c) => [c[0], c[1]]);
+    if (t === 'water') {
+      const p = World.findPond(w);
+      const out = [];
+      for (let d = 0; d < n; d++) out.push([Math.min(World.W - 2, p.x + d + 1), p.y]);
+      return out;
+    }
+    if (t === 'raise' || t === 'lower') {
+      const areas = World.flatAreas(w, 1, 1);
+      return pick(areas, (a) => [a.x, a.y]);
+    }
+    return pick(World.flatAreas(w, 1, 1).filter((a) => a.z === 0), (a) => [a.x, a.y]);
   }
 
   /* ---------- 吉祥物 ---------- */
@@ -1689,3 +1807,5 @@
     toast,
   };
 })();
+
+
