@@ -310,8 +310,12 @@
     };
 
     // 主干道：每 4 格一条街，横竖各拉一遍（街区内部留出 3 格：房子占 2 格、剩 1 格种树点灯）
+    // 每 8 格那一条再加宽一格：主街 / 支路分两级，先有连通的主路，再往下分（ASST-21 的路径次序）
     const STEP = 4;
+    const mainLines = [];
     for (let i = 0; i <= span; i += STEP) {
+      const main = i % 8 === 0;
+      if (main) mainLines.push(i);
       for (let k = 0; k <= span; k++) {
         const ax = bx + k;
         const ay = by + i;
@@ -319,6 +323,21 @@
         const bx2 = bx + i;
         const by2 = by + k;
         if (usable(bx2, by2) && take(bx2, by2)) road.push([bx2, by2]);
+        if (main) {
+          if (usable(ax, ay + 1) && take(ax, ay + 1)) road.push([ax, ay + 1]);
+          if (usable(bx2 + 1, by2) && take(bx2 + 1, by2)) road.push([bx2 + 1, by2]);
+        }
+      }
+    }
+
+    /* 广场：街区中心 3×3 铺成一块硬地，主路都收在这里 */
+    const px = bx + Math.floor(span / 2);
+    const py = by + Math.floor(span / 2);
+    for (let dy = 0; dy < 3; dy++) {
+      for (let dx = 0; dx < 3; dx++) {
+        const gx = px + dx;
+        const gy = py + dy;
+        if (usable(gx, gy) && take(gx, gy)) road.push([gx, gy]);
       }
     }
 
@@ -360,33 +379,80 @@
       }
     }
 
+    /* 长凳：主街两侧每 3 格一张（这一版没有长凳件，用石头当坐处） */
+    const benches = [];
+    mainLines.forEach((i) => {
+      for (let k = 1; k <= span; k += 3) {
+        const spots = [[bx + k, by + i - 1], [bx + k, by + i + 2], [bx + i - 1, by + k], [bx + i + 2, by + k]];
+        const hit = spots.find(([gx, gy]) => usable(gx, gy) && !taken.has(`${gx},${gy}`));
+        if (hit && take(hit[0], hit[1])) benches.push(hit);
+      }
+    });
+
     if (road.length < 8 || houses.length < 3) return null;
 
+    /* 入口定在南边那条主街上，广场落在街区中心（ASST-21：入口 / 路线 / 焦点三类标注） */
+    const gateX = bx + (mainLines.length ? mainLines[0] : 0);
+    const gateY = by + span;
+    const zones = [{
+      label: '街区',
+      color: '#9DB0C9',
+      cells: [],
+      x: bx,
+      y: by,
+      w: span + 1,
+      h: span + 1,
+    }, {
+      label: '主街',
+      color: '#7FA9A8',
+      kind: 'route',
+      x: bx + (mainLines.length ? mainLines[0] : 0),
+      y: by,
+      w: 1,
+      h: span + 1,
+    }, {
+      label: '入口',
+      color: '#7FA9A8',
+      kind: 'entrance',
+      x: gateX,
+      y: Math.min(H - 2, gateY),
+      w: 1,
+      h: 1,
+    }, {
+      label: '广场',
+      color: '#B99A6A',
+      kind: 'chip',
+      x: px,
+      y: py,
+      w: 1,
+      h: 1,
+    }];
+
     const stages = [
-      { label: '拉出街区路网', kind: 'path', detail: `${span + 1}×${span + 1} 的街区，每 4 格一条街`, ops: [{ t: 'road', cells: road }] },
-      { label: '沿街排房屋', kind: 'build', detail: `${houses.length} 个街区各放一间`, ops: [{ t: 'objects', kind: 'house', cells: houses }] },
-      { label: '种树点灯', kind: 'decor', ops: [
+      { label: '先拉主街再铺支路', kind: 'path', detail: `${span + 1}×${span + 1} 的街区，主街加宽、每 4 格一条支路，都收到广场`, ops: [{ t: 'road', cells: road }] },
+      { label: '沿街排房屋', kind: 'build', detail: `${houses.length} 块地各派一个 helper`, ops: [{ t: 'objects', kind: 'house', cells: houses }] },
+      { label: '种树点灯摆坐处', kind: 'decor', ops: [
         { t: 'objects', kind: 'pine', cells: trees },
         { t: 'objects', kind: 'lamp', cells: lamps },
+        { t: 'objects', kind: 'rock', cells: benches },
       ] },
     ];
+
+    /* 地块 lead：这一片比一个地点大，于是按「每块地一个 helper」分派（ASST-30 的两级） */
+    stages[1].lead = true;
+    stages[1].children = houses.map((h, i) => ({
+      label: `第 ${i + 1} 块地`,
+      ops: [{ t: 'objects', kind: 'house', cells: [h] }],
+    }));
 
     return {
       exact: true,
       title: span >= 13 ? '把一整片街区铺满' : '铺一条小街',
-      summary: `从 (${bx}, ${by}) 起铺 ${span}×${span} 的街区：${road.length} 格路、${houses.length} 间房、${trees.length} 棵树、${lamps.length} 盏灯。`,
+      summary: `从 (${bx}, ${by}) 起铺 ${span}×${span} 的街区：${road.length} 格路（含一块 3×3 广场）、${houses.length} 间房、${trees.length} 棵树、${lamps.length} 盏灯、${benches.length} 处坐处。`,
       read: best.even
-        ? `找到一块高 ${best.z} 的完整平地，按每 3 格一条街的尺度切街区。`
-        : `这块地高差有点碎，能吃下的街区块按实际可铺的格子走。`,
-      zones: [{
-        label: '街区',
-        color: '#9DB0C9',
-        cells: [],
-        x: bx,
-        y: by,
-        w: span + 1,
-        h: span + 1,
-      }],
+        ? `找到一块高 ${best.z} 的完整平地；先把主街和广场拉通，再每隔 4 格分一条支路，房子排在支路之间。`
+        : `这块地高差有点碎，主路先顺着能走的地方拉，能吃下的街区块按实际可铺的格子走。`,
+      zones,
       stages,
     };
   }

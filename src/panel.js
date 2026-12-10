@@ -825,6 +825,8 @@
     return names;
   }
 
+  const BP_TRASH = '待删（你确认后清掉）';
+
   function renderBps() {
     const grid = $('bpGrid');
     if (!grid) return;
@@ -837,27 +839,54 @@
       return;
     }
     const folders = bpFolders(list);
-    const opts = (cur) => folders.map((f) => `<option value="${escapeHtml(f)}"${f === cur ? ' selected' : ''}>${escapeHtml(f)}</option>`).join('') + '<option value="__new">新建文件夹…</option>';
+    const opts = (cur) => folders.filter((f) => f !== BP_TRASH)
+      .map((f) => `<option value="${escapeHtml(f)}"${f === cur ? ' selected' : ''}>${escapeHtml(f)}</option>`).join('')
+      + '<option value="__new">新建文件夹…</option>';
     grid.innerHTML = folders.map((folder) => {
       const items = list.filter((b) => (b.folder || '未分组') === folder);
+      const trash = folder === BP_TRASH;
       return `<div class="bp-folder" data-folder="${escapeHtml(folder)}">
-        <h4 class="bp-folder-name">${escapeHtml(folder)} <span>${items.length}</span></h4>
+        <h4 class="bp-folder-name">${escapeHtml(folder)} <span>${items.length}</span>${trash ? '<em class="bp-trash-note">· 还没删，随时能拿回来</em>' : ''}</h4>
         <div class="bp-folder-grid">${items.map((b) => `
           <article class="bp-card" data-bp="${b.id}">
             <div class="bp-thumb">${b.thumb ? `<img alt="" src="${b.thumb}">` : ''}</div>
             <div class="bp-body">
               <b class="bp-name">${escapeHtml(b.name || '蓝图')}</b>
               <span>${(b.stages || []).length} 阶段 · 用过 ${b.uses || 0} 次</span>
-              <select class="bp-move" data-bp-move="${b.id}" title="换一个文件夹">${opts(folder)}</select>
+              ${trash ? '' : `<select class="bp-move" data-bp-move="${b.id}" title="换一个文件夹">${opts(folder)}</select>`}
             </div>
             <div class="bp-card-actions">
-              <button class="btn btn-primary bp-apply" data-bp-apply="${b.id}">套用</button>
-              <button class="text-link bp-rename" data-bp-rename="${b.id}">改名</button>
-              <button class="text-link bp-del" data-bp-del="${b.id}">删掉</button>
+              ${trash
+                ? `<button class="btn btn-ghost bp-restore" data-bp-restore="${b.id}">拿回来</button>
+                   <button class="text-link bp-del-forever" data-bp-forever="${b.id}">彻底删掉</button>`
+                : `<button class="btn btn-primary bp-apply" data-bp-apply="${b.id}">套用</button>
+                   <button class="text-link bp-rename" data-bp-rename="${b.id}">改名</button>
+                   <button class="text-link bp-up" data-bp-up="${b.id}" title="往前挪">↑</button>
+                   <button class="text-link bp-down" data-bp-down="${b.id}" title="往后挪">↓</button>
+                   <button class="text-link bp-del" data-bp-del="${b.id}">删掉</button>`}
             </div>
           </article>`).join('')}</div>
       </div>`;
     }).join('');
+  }
+
+  /* 同一文件夹内换位；跨文件夹不换（收进待删的那一层不动） */
+  function moveOrder(id, dir) {
+    const list = loadBps();
+    const bp = list.filter((b) => b.id === id)[0];
+    if (!bp) return;
+    const folder = bp.folder || '未分组';
+    const sameFolder = list.filter((b) => (b.folder || '未分组') === folder);
+    const at = sameFolder.indexOf(bp);
+    const to = at + dir;
+    if (to < 0 || to >= sameFolder.length) return;
+    const other = sameFolder[to];
+    const i = list.indexOf(bp);
+    const j = list.indexOf(other);
+    list[i] = other;
+    list[j] = bp;
+    saveBps(list);
+    renderBps();
   }
   function openBps() {
     renderBps();
@@ -997,9 +1026,32 @@
     $('bpModal').classList.remove('is-open');
   }
   function delBp(id) {
+    /* 不真删：先进「待删」文件夹，用户自己确认才清（ASST-34） */
+    const list = loadBps();
+    const bp = list.filter((b) => b.id === id)[0];
+    if (!bp) return;
+    bp.folder = BP_TRASH;
+    bp.deletedAt = Date.now();
+    saveBps(list);
+    renderBps();
+    toast('挪进「待删」了，没真删');
+  }
+
+  function restoreBp(id) {
+    const list = loadBps();
+    const bp = list.filter((b) => b.id === id)[0];
+    if (!bp) return;
+    bp.folder = '未分组';
+    delete bp.deletedAt;
+    saveBps(list);
+    renderBps();
+    toast('拿回来了，在「未分组」里');
+  }
+
+  function deleteBpForever(id) {
     saveBps(loadBps().filter((b) => b.id !== id));
     renderBps();
-    toast('删掉了');
+    toast('彻底删掉了');
   }
 
   function handleIntent(order, intent) {
@@ -1556,6 +1608,7 @@
       job.queue = [];
       if (!t.childProgress) t.childProgress = {};
       t.childProgress[job.idx] = job.children.map((c) => ({ label: c.label, done: 0, total: c.total }));
+      if (stage.lead) trace(t, '派单', `地块 lead 把这一片分成 ${helpers.length} 块，各派一个 helper`);
     } else {
       job.children = null;
       job.queue = chunksOf(stage);
@@ -1626,7 +1679,13 @@
     if (a.objects) bits.push(`${a.objects} 个物品`);
     if (a.cleared) bits.push(`清走 ${a.cleared} 件`);
     const short = bits.length ? bits.join(' · ') : '完成';
-    t.results.push({ label: st.label, short, detail: bits.join('，') + (a.refused.length ? `；有 ${a.refused.length} 处被规则拦下：${a.refused[0].rule}` : ''), refused: a.refused });
+    /* 有 helper 的这一步：回执里说清每个 helper 是干完、被拦、还是没动手（ASST-30） */
+    let helperLine = '';
+    if (job.children && job.children.length) {
+      const done = job.children.filter((c) => c.done >= c.total).length;
+      helperLine = `；派了 ${job.children.length} 个 helper，${done} 个干完${a.refused.length ? `，${a.refused.length} 处被规则拦下` : ''}`;
+    }
+    t.results.push({ label: st.label, short, detail: bits.join('，') + (a.refused.length ? `；有 ${a.refused.length} 处被规则拦下：${a.refused[0].rule}` : '') + helperLine, refused: a.refused });
     job.idx++;
     t.stageIdx = job.idx;
     render();
@@ -2620,6 +2679,14 @@
       if (del) return delBp(del.dataset.bpDel);
       const rn = e.target.closest('[data-bp-rename]');
       if (rn) return renameBp(rn.dataset.bpRename);
+      const up = e.target.closest('[data-bp-up]');
+      if (up) return moveOrder(up.dataset.bpUp, -1);
+      const down = e.target.closest('[data-bp-down]');
+      if (down) return moveOrder(down.dataset.bpDown, 1);
+      const back = e.target.closest('[data-bp-restore]');
+      if (back) return restoreBp(back.dataset.bpRestore);
+      const gone = e.target.closest('[data-bp-forever]');
+      if (gone) return deleteBpForever(gone.dataset.bpForever);
       return null;
     });
     $('bpGrid').addEventListener('change', (e) => {

@@ -4271,8 +4271,12 @@ body.is-immersive .tip-card {
     };
 
     // 主干道：每 4 格一条街，横竖各拉一遍（街区内部留出 3 格：房子占 2 格、剩 1 格种树点灯）
+    // 每 8 格那一条再加宽一格：主街 / 支路分两级，先有连通的主路，再往下分（ASST-21 的路径次序）
     const STEP = 4;
+    const mainLines = [];
     for (let i = 0; i <= span; i += STEP) {
+      const main = i % 8 === 0;
+      if (main) mainLines.push(i);
       for (let k = 0; k <= span; k++) {
         const ax = bx + k;
         const ay = by + i;
@@ -4280,6 +4284,21 @@ body.is-immersive .tip-card {
         const bx2 = bx + i;
         const by2 = by + k;
         if (usable(bx2, by2) && take(bx2, by2)) road.push([bx2, by2]);
+        if (main) {
+          if (usable(ax, ay + 1) && take(ax, ay + 1)) road.push([ax, ay + 1]);
+          if (usable(bx2 + 1, by2) && take(bx2 + 1, by2)) road.push([bx2 + 1, by2]);
+        }
+      }
+    }
+
+    /* 广场：街区中心 3×3 铺成一块硬地，主路都收在这里 */
+    const px = bx + Math.floor(span / 2);
+    const py = by + Math.floor(span / 2);
+    for (let dy = 0; dy < 3; dy++) {
+      for (let dx = 0; dx < 3; dx++) {
+        const gx = px + dx;
+        const gy = py + dy;
+        if (usable(gx, gy) && take(gx, gy)) road.push([gx, gy]);
       }
     }
 
@@ -4321,33 +4340,80 @@ body.is-immersive .tip-card {
       }
     }
 
+    /* 长凳：主街两侧每 3 格一张（这一版没有长凳件，用石头当坐处） */
+    const benches = [];
+    mainLines.forEach((i) => {
+      for (let k = 1; k <= span; k += 3) {
+        const spots = [[bx + k, by + i - 1], [bx + k, by + i + 2], [bx + i - 1, by + k], [bx + i + 2, by + k]];
+        const hit = spots.find(([gx, gy]) => usable(gx, gy) && !taken.has(`${gx},${gy}`));
+        if (hit && take(hit[0], hit[1])) benches.push(hit);
+      }
+    });
+
     if (road.length < 8 || houses.length < 3) return null;
 
+    /* 入口定在南边那条主街上，广场落在街区中心（ASST-21：入口 / 路线 / 焦点三类标注） */
+    const gateX = bx + (mainLines.length ? mainLines[0] : 0);
+    const gateY = by + span;
+    const zones = [{
+      label: '街区',
+      color: '#9DB0C9',
+      cells: [],
+      x: bx,
+      y: by,
+      w: span + 1,
+      h: span + 1,
+    }, {
+      label: '主街',
+      color: '#7FA9A8',
+      kind: 'route',
+      x: bx + (mainLines.length ? mainLines[0] : 0),
+      y: by,
+      w: 1,
+      h: span + 1,
+    }, {
+      label: '入口',
+      color: '#7FA9A8',
+      kind: 'entrance',
+      x: gateX,
+      y: Math.min(H - 2, gateY),
+      w: 1,
+      h: 1,
+    }, {
+      label: '广场',
+      color: '#B99A6A',
+      kind: 'chip',
+      x: px,
+      y: py,
+      w: 1,
+      h: 1,
+    }];
+
     const stages = [
-      { label: '拉出街区路网', kind: 'path', detail: `${span + 1}×${span + 1} 的街区，每 4 格一条街`, ops: [{ t: 'road', cells: road }] },
-      { label: '沿街排房屋', kind: 'build', detail: `${houses.length} 个街区各放一间`, ops: [{ t: 'objects', kind: 'house', cells: houses }] },
-      { label: '种树点灯', kind: 'decor', ops: [
+      { label: '先拉主街再铺支路', kind: 'path', detail: `${span + 1}×${span + 1} 的街区，主街加宽、每 4 格一条支路，都收到广场`, ops: [{ t: 'road', cells: road }] },
+      { label: '沿街排房屋', kind: 'build', detail: `${houses.length} 块地各派一个 helper`, ops: [{ t: 'objects', kind: 'house', cells: houses }] },
+      { label: '种树点灯摆坐处', kind: 'decor', ops: [
         { t: 'objects', kind: 'pine', cells: trees },
         { t: 'objects', kind: 'lamp', cells: lamps },
+        { t: 'objects', kind: 'rock', cells: benches },
       ] },
     ];
+
+    /* 地块 lead：这一片比一个地点大，于是按「每块地一个 helper」分派（ASST-30 的两级） */
+    stages[1].lead = true;
+    stages[1].children = houses.map((h, i) => ({
+      label: `第 ${i + 1} 块地`,
+      ops: [{ t: 'objects', kind: 'house', cells: [h] }],
+    }));
 
     return {
       exact: true,
       title: span >= 13 ? '把一整片街区铺满' : '铺一条小街',
-      summary: `从 (${bx}, ${by}) 起铺 ${span}×${span} 的街区：${road.length} 格路、${houses.length} 间房、${trees.length} 棵树、${lamps.length} 盏灯。`,
+      summary: `从 (${bx}, ${by}) 起铺 ${span}×${span} 的街区：${road.length} 格路（含一块 3×3 广场）、${houses.length} 间房、${trees.length} 棵树、${lamps.length} 盏灯、${benches.length} 处坐处。`,
       read: best.even
-        ? `找到一块高 ${best.z} 的完整平地，按每 3 格一条街的尺度切街区。`
-        : `这块地高差有点碎，能吃下的街区块按实际可铺的格子走。`,
-      zones: [{
-        label: '街区',
-        color: '#9DB0C9',
-        cells: [],
-        x: bx,
-        y: by,
-        w: span + 1,
-        h: span + 1,
-      }],
+        ? `找到一块高 ${best.z} 的完整平地；先把主街和广场拉通，再每隔 4 格分一条支路，房子排在支路之间。`
+        : `这块地高差有点碎，主路先顺着能走的地方拉，能吃下的街区块按实际可铺的格子走。`,
+      zones,
       stages,
     };
   }
@@ -5507,6 +5573,8 @@ body.is-immersive .tip-card {
     return names;
   }
 
+  const BP_TRASH = '待删（你确认后清掉）';
+
   function renderBps() {
     const grid = $('bpGrid');
     if (!grid) return;
@@ -5519,27 +5587,54 @@ body.is-immersive .tip-card {
       return;
     }
     const folders = bpFolders(list);
-    const opts = (cur) => folders.map((f) => `<option value="${escapeHtml(f)}"${f === cur ? ' selected' : ''}>${escapeHtml(f)}</option>`).join('') + '<option value="__new">新建文件夹…</option>';
+    const opts = (cur) => folders.filter((f) => f !== BP_TRASH)
+      .map((f) => `<option value="${escapeHtml(f)}"${f === cur ? ' selected' : ''}>${escapeHtml(f)}</option>`).join('')
+      + '<option value="__new">新建文件夹…</option>';
     grid.innerHTML = folders.map((folder) => {
       const items = list.filter((b) => (b.folder || '未分组') === folder);
+      const trash = folder === BP_TRASH;
       return `<div class="bp-folder" data-folder="${escapeHtml(folder)}">
-        <h4 class="bp-folder-name">${escapeHtml(folder)} <span>${items.length}</span></h4>
+        <h4 class="bp-folder-name">${escapeHtml(folder)} <span>${items.length}</span>${trash ? '<em class="bp-trash-note">· 还没删，随时能拿回来</em>' : ''}</h4>
         <div class="bp-folder-grid">${items.map((b) => `
           <article class="bp-card" data-bp="${b.id}">
             <div class="bp-thumb">${b.thumb ? `<img alt="" src="${b.thumb}">` : ''}</div>
             <div class="bp-body">
               <b class="bp-name">${escapeHtml(b.name || '蓝图')}</b>
               <span>${(b.stages || []).length} 阶段 · 用过 ${b.uses || 0} 次</span>
-              <select class="bp-move" data-bp-move="${b.id}" title="换一个文件夹">${opts(folder)}</select>
+              ${trash ? '' : `<select class="bp-move" data-bp-move="${b.id}" title="换一个文件夹">${opts(folder)}</select>`}
             </div>
             <div class="bp-card-actions">
-              <button class="btn btn-primary bp-apply" data-bp-apply="${b.id}">套用</button>
-              <button class="text-link bp-rename" data-bp-rename="${b.id}">改名</button>
-              <button class="text-link bp-del" data-bp-del="${b.id}">删掉</button>
+              ${trash
+                ? `<button class="btn btn-ghost bp-restore" data-bp-restore="${b.id}">拿回来</button>
+                   <button class="text-link bp-del-forever" data-bp-forever="${b.id}">彻底删掉</button>`
+                : `<button class="btn btn-primary bp-apply" data-bp-apply="${b.id}">套用</button>
+                   <button class="text-link bp-rename" data-bp-rename="${b.id}">改名</button>
+                   <button class="text-link bp-up" data-bp-up="${b.id}" title="往前挪">↑</button>
+                   <button class="text-link bp-down" data-bp-down="${b.id}" title="往后挪">↓</button>
+                   <button class="text-link bp-del" data-bp-del="${b.id}">删掉</button>`}
             </div>
           </article>`).join('')}</div>
       </div>`;
     }).join('');
+  }
+
+  /* 同一文件夹内换位；跨文件夹不换（收进待删的那一层不动） */
+  function moveOrder(id, dir) {
+    const list = loadBps();
+    const bp = list.filter((b) => b.id === id)[0];
+    if (!bp) return;
+    const folder = bp.folder || '未分组';
+    const sameFolder = list.filter((b) => (b.folder || '未分组') === folder);
+    const at = sameFolder.indexOf(bp);
+    const to = at + dir;
+    if (to < 0 || to >= sameFolder.length) return;
+    const other = sameFolder[to];
+    const i = list.indexOf(bp);
+    const j = list.indexOf(other);
+    list[i] = other;
+    list[j] = bp;
+    saveBps(list);
+    renderBps();
   }
   function openBps() {
     renderBps();
@@ -5679,9 +5774,32 @@ body.is-immersive .tip-card {
     $('bpModal').classList.remove('is-open');
   }
   function delBp(id) {
+    /* 不真删：先进「待删」文件夹，用户自己确认才清（ASST-34） */
+    const list = loadBps();
+    const bp = list.filter((b) => b.id === id)[0];
+    if (!bp) return;
+    bp.folder = BP_TRASH;
+    bp.deletedAt = Date.now();
+    saveBps(list);
+    renderBps();
+    toast('挪进「待删」了，没真删');
+  }
+
+  function restoreBp(id) {
+    const list = loadBps();
+    const bp = list.filter((b) => b.id === id)[0];
+    if (!bp) return;
+    bp.folder = '未分组';
+    delete bp.deletedAt;
+    saveBps(list);
+    renderBps();
+    toast('拿回来了，在「未分组」里');
+  }
+
+  function deleteBpForever(id) {
     saveBps(loadBps().filter((b) => b.id !== id));
     renderBps();
-    toast('删掉了');
+    toast('彻底删掉了');
   }
 
   function handleIntent(order, intent) {
@@ -6238,6 +6356,7 @@ body.is-immersive .tip-card {
       job.queue = [];
       if (!t.childProgress) t.childProgress = {};
       t.childProgress[job.idx] = job.children.map((c) => ({ label: c.label, done: 0, total: c.total }));
+      if (stage.lead) trace(t, '派单', `地块 lead 把这一片分成 ${helpers.length} 块，各派一个 helper`);
     } else {
       job.children = null;
       job.queue = chunksOf(stage);
@@ -6308,7 +6427,13 @@ body.is-immersive .tip-card {
     if (a.objects) bits.push(`${a.objects} 个物品`);
     if (a.cleared) bits.push(`清走 ${a.cleared} 件`);
     const short = bits.length ? bits.join(' · ') : '完成';
-    t.results.push({ label: st.label, short, detail: bits.join('，') + (a.refused.length ? `；有 ${a.refused.length} 处被规则拦下：${a.refused[0].rule}` : ''), refused: a.refused });
+    /* 有 helper 的这一步：回执里说清每个 helper 是干完、被拦、还是没动手（ASST-30） */
+    let helperLine = '';
+    if (job.children && job.children.length) {
+      const done = job.children.filter((c) => c.done >= c.total).length;
+      helperLine = `；派了 ${job.children.length} 个 helper，${done} 个干完${a.refused.length ? `，${a.refused.length} 处被规则拦下` : ''}`;
+    }
+    t.results.push({ label: st.label, short, detail: bits.join('，') + (a.refused.length ? `；有 ${a.refused.length} 处被规则拦下：${a.refused[0].rule}` : '') + helperLine, refused: a.refused });
     job.idx++;
     t.stageIdx = job.idx;
     render();
@@ -7302,6 +7427,14 @@ body.is-immersive .tip-card {
       if (del) return delBp(del.dataset.bpDel);
       const rn = e.target.closest('[data-bp-rename]');
       if (rn) return renameBp(rn.dataset.bpRename);
+      const up = e.target.closest('[data-bp-up]');
+      if (up) return moveOrder(up.dataset.bpUp, -1);
+      const down = e.target.closest('[data-bp-down]');
+      if (down) return moveOrder(down.dataset.bpDown, 1);
+      const back = e.target.closest('[data-bp-restore]');
+      if (back) return restoreBp(back.dataset.bpRestore);
+      const gone = e.target.closest('[data-bp-forever]');
+      if (gone) return deleteBpForever(gone.dataset.bpForever);
       return null;
     });
     $('bpGrid').addEventListener('change', (e) => {
