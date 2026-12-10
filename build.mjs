@@ -10,6 +10,8 @@ const html = read('src/index.html')
   .replace('/*__WORLD__*/', () => read('src/world.js'))
   .replace('/*__RENDER__*/', () => read('src/render.js'))
   .replace('/*__PLANNER__*/', () => read('src/planner.js'))
+  .replace('/*__INTENT__*/', () => read('src/intent.js'))
+  .replace('/*__OPS__*/', () => read('src/ops.js'))
   .replace('/*__PANEL__*/', () => read('src/panel.js'))
   .replace('/*__MAIN__*/', () => read('src/main.js'));
 

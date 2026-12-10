@@ -115,6 +115,9 @@
     if (t.status === 'done') return 'done';
     if (t.status === 'stopped') return 'stopped';
     if (t.status === 'refused') return 'stopped';
+    if (t.status === 'help') return 'idle';
+    if (t.status === 'action') return 'done';
+    if (t.status === 'action-ask') return 'await';
     if (t.status === 'error') return 'stopped';
     if (t.status === 'clarify') return 'idle';
     return 'idle';
@@ -136,6 +139,9 @@
       case 'stopped': return { title: '已停止', sub: '已经建好的部分留在岛上' };
       case 'error': return { title: '没连上', sub: '这一步没发出去' };
       case 'refused': return { title: '这句话没发出去', sub: '没过本地检查' };
+      case 'help': return { title: '查到了', sub: '从帮助里读的' };
+      case 'action-ask': return { title: '要不要我动手', sub: t.actionLabel || '' };
+      case 'action': return { title: '办了', sub: t.actionLabel || '' };
       case 'clarify': return { title: '想确认一下', sub: '还差一点信息' };
       default: return { title: '等待指令', sub: '' };
     }
@@ -244,6 +250,31 @@
         <span class="result-badge err">! 这句话没有发出去</span>
         <p class="err-text">这句话没过本机的文字检查（导出时用的也是这份），所以没有发给模型，岛上也没有动。</p>
         <div class="plan-foot">换个说法再试一次就行。</div>
+      </div>`;
+    }
+    if (t.status === 'help') {
+      h += `<div class="sheet">
+        <span class="result-badge" style="background:#eef3e6;border-color:#cddcbf;color:#4c6b3f">? 从帮助里查到的</span>
+        <p style="margin:10px 0 0;font-size:13px;line-height:1.7">${esc(t.helpText || '')}</p>
+        <div class="plan-foot">这条是查帮助答的，没有动地图。</div>
+      </div>`;
+    }
+    if (t.status === 'action-ask') {
+      h += `<div class="sheet">
+        <span class="result-badge" style="background:#fbf1d8;border-color:#e7d3a2;color:#8a6a2f">? 要不要我动手</span>
+        <p style="margin:10px 0 0;font-size:13px">${esc(t.actionLabel)}</p>
+        <div class="plan-foot">${t.actionHard ? '这一步不好收回（会写文件或离开这一页），所以先问你一声。' : '这一步只改界面，不动地图。'}</div>
+        <div class="btn-row">
+          <button class="btn btn-primary btn-small" data-act="action-go">做吧</button>
+          <button class="btn btn-ghost btn-small" data-act="action-cancel">算了</button>
+        </div>
+      </div>`;
+    }
+    if (t.status === 'action') {
+      h += `<div class="sheet">
+        <span class="result-badge" style="background:#eef3e6;border-color:#cddcbf;color:#4c6b3f">✓ 已经办了</span>
+        <p style="margin:10px 0 0;font-size:13px">${esc(t.actionLabel || '')}</p>
+        <div class="plan-foot">这不是地图改动：不算进这一单的步数和改动数，也不会占一步撤回。</div>
       </div>`;
     }
     if (t.status === 'thinking') {
@@ -392,9 +423,9 @@
           <div style="font-size:12.5px;color:var(--ink-soft);line-height:1.6">${t.undone ? '这一单已经撤回，岛回到开工前。' : '整单可以一次撤回；撤回只收这一单的改动，你之前的编辑不会被动到。'}</div>
           <div class="btn-row" style="margin-top:10px">
             <button class="btn btn-ghost btn-small" data-act="log">建造过程</button>
+            <button class="btn btn-ghost btn-small" data-act="save-recipe">存成方案</button>
             <button class="btn btn-ghost btn-small" data-act="flip">回执背面</button>
-          </div>
-        </div>`}
+          </div>        </div>`}
         <span class="flip-hint">▤ 回执可以翻面</span>
       </div>
     </div>`;
@@ -473,6 +504,9 @@
       case 'log': openLog(); break;
       case 'flip': if (t) { t.flipped = !t.flipped; render({ top: true }); } break;
       case 'retry': retryOrder(); break;
+      case 'action-go': if (t && t.status === 'action-ask') runAction(t); break;
+      case 'action-cancel': if (t && t.status === 'action-ask') { t.status = 'stopped'; t.endedAt = Date.now(); Ops.record(t, { note: '动作被取消' }); render(); } break;
+      case 'save-recipe': if (t && t.plan) { const r = Ops.addRecipe(t, t.plan.title); toast(r ? `已存成方案「${r.name}」` : '这份计划存不下来'); } break;
       case 'fix-key': openSettings(); break;
       case 'use-local': useLocalInstead(); break;
       case 'draft': {
@@ -559,8 +593,11 @@
       $('composer').value = '';
       autoGrow();
       render();
+      Ops.record(turn, { note: '没过本地检查' });
       return;
     }
+    const intent = window.Intent ? Intent.route(order, world) : null;
+    if (intent) return handleIntent(order, intent);
     const turn = {
       id: 't' + Date.now(),
       order,
@@ -600,6 +637,125 @@
     return !l.real || (PROVIDERS[l.provider] || {}).local || !l.key;
   }
 
+  /* ---------- 意图：动作 / 帮助 / 方案库（ASST-31/32/33） ---------- */
+
+  function baseTurn(order, status) {
+    return {
+      id: 't' + Date.now() + Math.floor(Math.random() * 100),
+      order,
+      status,
+      plan: null,
+      results: [],
+      notes: [],
+      startedAt: Date.now(),
+      endedAt: 0,
+      stageIdx: 0,
+      changeCount: 0,
+      flipped: false,
+      undone: false,
+      undoneList: [],
+      stepBase: [],
+      userBase: world.userEdits || 0,
+      baseline: World.snapshot(world, '开工前', 'agent'),
+    };
+  }
+
+  function pushTurn(turn) {
+    session.turns.push(turn);
+    session.active = turn;
+    $('composer').value = '';
+    autoGrow();
+    render();
+  }
+
+  function runAction(turn) {
+    const a = window.Intent && Intent.ACTIONS[turn.actionKey];
+    try {
+      if (a) a.run();
+    } catch (e) { /* 动作失败不拦任务 */ }
+    turn.status = 'action';
+    turn.endedAt = Date.now();
+    Ops.record(turn, { note: turn.actionLabel });
+    render();
+    toast('办好了：' + (turn.actionLabel || ''));
+  }
+
+  function applyRecipe(rec, order) {
+    const t = baseTurn(order || ('照「' + rec.name + '」再做一次'), 'await');
+    t.plan = {
+      title: rec.name,
+      summary: rec.summary || '',
+      zones: rec.zones || [],
+      stages: JSON.parse(JSON.stringify(rec.stages || [])),
+    };
+    t.annotOff = annotOff();
+    pushTurn(t);
+    drawZones(t.plan.zones);
+    render();
+    toast('方案载入，等你确认');
+  }
+
+  function handleIntent(order, intent) {
+    const mode = session.settings.supervision;
+
+    if (intent.kind === 'help') {
+      const turn = baseTurn(order, 'help');
+      turn.helpText = intent.text;
+      turn.endedAt = Date.now();
+      pushTurn(turn);
+      Ops.record(turn, { note: '帮助问答' });
+      return;
+    }
+
+    if (intent.kind === 'action') {
+      const need = intent.hard ? mode !== 'auto' : mode === 'strict';
+      const turn = baseTurn(order, need ? 'action-ask' : 'action');
+      turn.actionKey = intent.action;
+      turn.actionLabel = intent.label;
+      turn.actionHard = !!intent.hard;
+      pushTurn(turn);
+      if (!need) runAction(turn);
+      return;
+    }
+
+    if (intent.kind === 'recipe-save') {
+      const cur = session.active;
+      if (!cur || !cur.plan) {
+        toast('还没有能存下来的计划');
+        return;
+      }
+      const rec = Ops.addRecipe(cur, cur.plan.title);
+      const turn = baseTurn(order, 'action');
+      turn.actionLabel = `把「${rec.name}」存进方案库`;
+      turn.endedAt = Date.now();
+      pushTurn(turn);
+      Ops.record(turn, { note: '方案库' });
+      toast('存进方案库了，在运营台里能复用');
+      return;
+    }
+
+    if (intent.kind === 'recipe-apply') {
+      const list = Ops.recipes();
+      const name = intent.name || '';
+      const hit = list.find((r) => r.name.indexOf(name) >= 0 || (name && name.indexOf(r.name) >= 0)) || list[0];
+      if (!hit) {
+        toast('方案库还是空的，先把一份计划存进去');
+        return;
+      }
+      applyRecipe(hit, order);
+      return;
+    }
+
+    if (intent.kind === 'plan') {
+      const turn = baseTurn(order, 'await');
+      turn.plan = intent.plan;
+      turn.annotOff = annotOff();
+      pushTurn(turn);
+      drawZones(turn.plan.zones || []);
+      render();
+    }
+  }
+
   async function requestPlan(order, t) {
     if (isLocalFor(t)) return { plan: Planner.plan(order, world, session.variant++) };
     const r = await askModel(order, t);
@@ -619,6 +775,7 @@
         turn.error = r.err;
         session.state = 'error';
         render();
+        Ops.record(turn, { note: '失败：' + (r.err.kind || '') });
         return;
       }
       if (r.fellBack) toast('模型没有给出可用的方案，已用本地规划器兜底');
@@ -884,7 +1041,7 @@
     t.receipt = {
       tiles,
       objects,
-      summary: t.plan.summary,
+      summary: tiles + objects === 0 ? '照这份计划走完，岛上没有新增改动（该在的都已经在了）。' : t.plan.summary,
     };
     t.thumb = renderer.snapshotThumb(420, 220);
     if (job.timer) clearTimeout(job.timer);
@@ -892,6 +1049,7 @@
     session.state = 'done';
     stopClock();
     clearPersistedJob();
+    Ops.record(t, { note: '完工' });
     render();
   }
 
@@ -954,6 +1112,7 @@
     job = null;
     stopClock();
     clearPersistedJob();
+    Ops.record(t, { note: '停下' });
     render();
     toast('停了，建好的部分都留着');
   }
@@ -976,6 +1135,7 @@
     drawZones(t.plan.zones || []);
     session.state = 'idle';
     clearPersistedJob();
+    Ops.record(t, { note: '中途停止' });
     render({ top: true });
     toast('撤回完成，岛回到开工前');
   }
@@ -1479,6 +1639,7 @@
     render,
     sendOrder,
     togglePanel,
+    applyRecipe,
     isOpen: () => session.panelOpen,
     state: session,
     toast,

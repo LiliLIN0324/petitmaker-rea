@@ -342,6 +342,7 @@
     renderer.fit(0.9);
     renderer.draw();
     Panel.init({ world, renderer });
+    Ops.init({ onApplyRecipe: (rec) => Panel.applyRecipe(rec) });
     setTool('browse');
     applyView();
     $('viewBtn').classList.add('is-on');

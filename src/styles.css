@@ -1085,3 +1085,24 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
   body.panel-left .panel { margin: 0 10px 10px; }
   .shelf { overflow-x: auto; max-width: calc(100vw - 140px); }
 }
+
+/* ---------- 运营台 ---------- */
+
+.ops-modal { width: min(880px, 92vw); max-height: 86vh; overflow: auto; }
+.ops-head { display: flex; align-items: center; justify-content: space-between; }
+.ops-metrics { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin: 12px 0 16px; }
+.ops-metric { background: #fffdf0; border: 1px solid #ece3bf; border-radius: 14px; padding: 10px 6px; text-align: center; }
+.ops-metric b { display: block; font-size: 18px; }
+.ops-metric span { font-size: 11px; color: var(--ink-soft); }
+.ops-cols { display: grid; grid-template-columns: 1.15fr 1fr; gap: 16px; }
+.ops-cols h4 { margin: 0 0 8px; font-size: 13px; color: var(--ink-soft); }
+.ops-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; max-height: 44vh; overflow: auto; }
+.ops-row { background: #fffdf0; border: 1px solid #ece3bf; border-radius: 14px; padding: 10px 12px; }
+.ops-row-main { display: flex; gap: 8px; align-items: center; font-size: 13px; flex-wrap: wrap; }
+.ops-tag { font-size: 10px; border: 1px solid #e2d9bd; border-radius: 999px; padding: 1px 7px; color: var(--ink-soft); }
+.ops-tag.ok { color: #3f7a52; border-color: #bcd8c2; }
+.ops-tag.err { color: #a5452f; border-color: #e3b7a8; }
+.ops-tag.warn { color: #8a6a2f; border-color: #e2cf9f; }
+.ops-row-meta { font-size: 11px; color: var(--ink-soft); margin-top: 4px; }
+.ops-row-order { font-size: 11px; color: var(--ink-faint); margin-top: 2px; }
+.ops-empty { font-size: 12px; color: var(--ink-soft); }
