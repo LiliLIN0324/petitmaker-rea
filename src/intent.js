@@ -288,8 +288,10 @@
     return s;
   }
 
-  function blockPlan(w, text, prevZones) {
-    const span = /一整片|整片|全岛|整座|铺满/.test(text) ? 13 : 9;
+  function blockPlan(w, text, prevZones, spanTry) {
+    const span = spanTry || (/一整片|整片|全岛|整座|铺满/.test(text) ? 13 : 9);
+    /* 这块地排不出街：往小一档退（13→11→9、9→7），再不行就把理由交给上层的帮手说明 */
+    const smaller = () => (span > 9 ? blockPlan(w, text, prevZones, span - 2) : span > 7 ? blockPlan(w, text, prevZones, 7) : null);
     const x0 = 1, y0 = 1;
     let best = null;
     for (let y = y0; y <= H - span - 1; y++) {
@@ -314,7 +316,7 @@
         if (!best || score > best.score) best = { x, y, free, z: z === null ? 0 : z, even, score };
       }
     }
-    if (!best || best.free < span * span * 0.28) return null;
+    if (!best || best.free < span * span * 0.28) return smaller();
 
     const bx = best.x;
     const by = best.y;
@@ -333,6 +335,7 @@
     const houses = [];
     const trees = [];
     const lamps = [];
+    const flowers = [];
     const taken = new Set();
     const take = (x, y) => {
       const k = `${x},${y}`;
@@ -509,7 +512,43 @@
       }
     });
 
-    if (road.length < 8 || houses.length < 3) return null;
+    if (road.length < 8 || houses.length < 3) return smaller();
+
+    /* 密度配额（ASST-48）：整岛按「千格 25~30 件」核算，低于下限就在街区周围和岛上空地里补点缀 */
+    const totalCells = W * H;
+    const wantLow = Math.round((totalCells / 1000) * 25);
+    const wantHigh = Math.round((totalCells / 1000) * 30);
+    let islandObjects = w.objects.filter((o) => !o.dead).length + houses.length + trees.length + lamps.length + benches.length;
+    let topped = 0;
+    const beforeTop = islandObjects;
+    if (islandObjects > wantHigh) {
+      /* 已经很密了：不再加，免得糊成一片 */
+    } else if (islandObjects < wantLow) {
+      const need = wantLow - islandObjects;
+      /* 候选格子：先街区外圈两格，再铺满整座岛，够数就停 */
+      const spots = [];
+      for (let y = by - 2; y < by + span + 3; y++) for (let x = bx - 2; x < bx + span + 3; x++) spots.push([x, y]);
+      for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) spots.push([x, y]);
+      const seen = new Set();
+      for (const [x, y] of spots) {
+        if (topped >= need) break;
+        const key = `${x},${y}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        if (!usable(x, y) || !take(x, y)) continue;
+        if (topped % 3 === 2) lamps.push([x, y]);
+        else if (topped % 3 === 1) trees.push([x, y]);
+        else flowers.push([x, y]);
+        topped++;
+      }
+      islandObjects += topped;
+    }
+    const perK = Math.round((islandObjects / totalCells) * 1000);
+    const quotaNote = islandObjects > wantHigh
+      ? `岛上已经有 ${islandObjects} 件 ≈ ${perK} 件/千格，超过 ${wantHigh} 的上限，这次不再往里塞点缀`
+      : topped
+        ? `原本 ${beforeTop} 件，不到 ${wantLow} 的下限，补了 ${topped} 件点缀`
+        : `刚好落在 25~30 之间，不用额外补`;
 
     /* 入口定在南边那条主街上，广场落在街区中心（ASST-21：入口 / 路线 / 焦点三类标注） */
     const gateX = Math.min(W - 2, Math.max(1, gateX0));
@@ -554,6 +593,7 @@
       { label: '种树点灯摆坐处', kind: 'decor', ops: [
         { t: 'objects', kind: 'pine', cells: trees },
         { t: 'objects', kind: 'lamp', cells: lamps },
+        { t: 'objects', kind: 'flower', cells: flowers },
         { t: 'objects', kind: 'rock', cells: benches },
       ] },
     ];
@@ -565,11 +605,11 @@
       ops: [{ t: 'objects', kind: 'house', cells: [h] }],
     }));
 
-    const items = houses.length + trees.length + lamps.length + benches.length;
+    const items = houses.length + trees.length + lamps.length + flowers.length + benches.length;
     return {
       exact: true,
       title: span >= 13 ? '把一整片街区铺满' : '铺一条小街',
-      summary: `从 (${bx}, ${by}) 起铺 ${span}×${span} 的街区：${road.length} 格路（含一块 3×3 广场）、${houses.length} 间房（${doors} 间已朝街开口）、${trees.length} 棵树、${lamps.length} 盏灯、${benches.length} 处坐处，共 ${items} 件。`,
+      summary: `从 (${bx}, ${by}) 起铺 ${span}×${span} 的街区：${road.length} 格路（含一块 3×3 广场）、${houses.length} 间房（${doors} 间已朝街开口）、${trees.length} 棵树、${lamps.length} 盏灯、${flowers.length} 朵花、${benches.length} 处坐处，共 ${items} 件；岛上物件 ${islandObjects} 件 ≈ ${perK} 件/千格，${quotaNote}。`,
       read: best.even
         ? `找到一块高 ${best.z} 的完整平地；先把主街和广场拉通，再从南边入口往每块地补连路，房子排在支路之间、门口朝街。`
         : `这块地高差有点碎，主路先顺着能走的地方拉，连不上的地块就从边上一格格开路补过去。`,
@@ -588,6 +628,10 @@
     { re: /田|菜地|耕地|农地/, kind: 'field' },
     { re: /花|花园|花坛/, kind: 'flower' },
     { re: /灯|路灯/, kind: 'lamp' },
+    { re: /床/, kind: 'bed' },
+    { re: /桌/, kind: 'table' },
+    { re: /椅|凳/, kind: 'chair' },
+    { re: /柜|橱/, kind: 'cabinet' },
     { re: /林|树|松|绿化|公园/, kind: 'pine' },
     { re: /房|屋|宅|院|家|住处|人家/, kind: 'house' },
   ];
@@ -631,7 +675,7 @@
       const area = cellsOfZone(z);
       const x0 = Number(z.x) || 0;
       const y0 = Number(z.y) || 0;
-      const gap = kind === 'house' ? 3 : kind === 'lamp' ? 3 : kind === 'pine' || kind === 'flower' ? 2 : 1;
+      const gap = kind === 'house' ? 3 : kind === 'lamp' ? 3 : kind === 'pine' || kind === 'flower' ? 2 : OBJ_KINDS.indexOf(kind) >= 0 ? 2 : 1;
       const cells = area.filter(([x, y]) => {
         if (x < 1 || y < 1 || x >= W - 1 || y >= H - 1) return false;
         if (World.heightAt(w, x, y) < 0) return false;
@@ -639,13 +683,11 @@
         return true;
       });
       if (!cells.length) return;
-      const op = kind === 'house' || kind === 'pine' || kind === 'flower' || kind === 'lamp'
-        ? { t: 'objects', kind, cells }
-        : { t: kind, cells };
+      const op = OBJ_KINDS.indexOf(kind) >= 0 ? { t: 'objects', kind, cells } : { t: kind, cells };
       const idx = named.indexOf(z) + 1;
       stages.push({
         label: `按标注铺「${z.label || kind}」`,
-        kind: ['house', 'pine', 'flower', 'lamp'].indexOf(kind) >= 0 ? 'decor' : 'terrain',
+        kind: OBJ_KINDS.indexOf(kind) >= 0 ? 'decor' : 'terrain',
         detail: `第 ${idx} 个标注 · ${cells.length} 格，按标签当${ZONE_CN[kind] || kind}铺`,
         checkpoint: false,
         ops: [op],
@@ -671,7 +713,183 @@
     };
   }
 
-  const ZONE_CN = { road: '路面', water: '水面', field: '田地', house: '房屋', pine: '林子', flower: '花丛', lamp: '路灯' };
+  const ZONE_CN = {
+    road: '路面', water: '水面', field: '田地', house: '房屋', pine: '林子', flower: '花丛', lamp: '路灯',
+    table: '桌子', chair: '椅子', bed: '床', cabinet: '柜子',
+  };
+
+  /* 这些类目落成「放一个物件」，其余是按格改地形 */
+  const OBJ_KINDS = ['house', 'pine', 'flower', 'lamp', 'table', 'chair', 'bed', 'cabinet'];
+
+  /* ---------- 家具套件（ASST-42~46）：焦点件居中，其余按焦点镜像，摆不下就降一档 ---------- */
+
+  const KITS = {
+    living: {
+      cn: '客厅',
+      focus: 'table',
+      pieces: (L) => [
+        { k: 'chair', dx: -L, dy: 0 }, { k: 'chair', dx: L, dy: 0 },
+        { k: 'chair', dx: 0, dy: -L }, { k: 'chair', dx: 0, dy: L },
+        { k: 'cabinet', dx: -L, dy: -L }, { k: 'lamp', dx: L, dy: L },
+      ],
+    },
+    dining: {
+      cn: '餐厅',
+      focus: 'table',
+      pieces: (L) => [
+        { k: 'chair', dx: -L, dy: 0 }, { k: 'chair', dx: L, dy: 0 },
+        { k: 'chair', dx: 0, dy: -L }, { k: 'chair', dx: 0, dy: L },
+        { k: 'lamp', dx: -L, dy: L }, { k: 'lamp', dx: L, dy: -L },
+      ],
+    },
+    bedroom: {
+      cn: '卧室',
+      focus: 'bed',
+      pieces: (L) => [
+        { k: 'cabinet', dx: -L, dy: 0 }, { k: 'cabinet', dx: L, dy: 0 },
+        { k: 'chair', dx: 0, dy: L }, { k: 'flower', dx: 0, dy: -L },
+      ],
+    },
+    study: {
+      cn: '书房',
+      focus: 'table',
+      pieces: (L) => [
+        { k: 'chair', dx: 0, dy: L }, { k: 'chair', dx: 0, dy: -L },
+        { k: 'cabinet', dx: -L, dy: 0 }, { k: 'cabinet', dx: L, dy: 0 },
+        { k: 'lamp', dx: L, dy: L },
+      ],
+    },
+    garden: {
+      cn: '花园',
+      focus: 'flower',
+      pieces: (L) => [
+        { k: 'lamp', dx: -L, dy: 0 }, { k: 'lamp', dx: L, dy: 0 },
+        { k: 'chair', dx: 0, dy: -L }, { k: 'chair', dx: 0, dy: L },
+        { k: 'rock', dx: -L, dy: -L }, { k: 'rock', dx: L, dy: L },
+      ],
+    },
+  };
+
+  function kitOf(label) {
+    const s = String(label || '');
+    if (/客厅|起居|会客/.test(s)) return 'living';
+    if (/餐/.test(s)) return 'dining';
+    if (/卧|睡/.test(s)) return 'bedroom';
+    if (/书|办公|工作间/.test(s)) return 'study';
+    if (/花园|花房|园子|庭院花/.test(s)) return 'garden';
+    return '';
+  }
+
+  function kitPlan(w, text, zones) {
+    const s = String(text || '');
+    /* 有「客厅 / 卧室 / 餐厅 / 书房 / 花园」这类标注就按框来；没有就自己挑一块平地 */
+    let frames = (zones || []).filter((z) => z && z.src !== 'plan' && kitOf(z.label));
+    if (!frames.length) {
+      const taken = reservedOf(zones);
+      const want = /卧/.test(s) ? 'bedroom' : /餐/.test(s) ? 'dining' : /书|办公/.test(s) ? 'study' : /花园|花房/.test(s) ? 'garden' : 'living';
+      let best = null;
+      for (let y = 2; y < H - 4; y++) {
+        for (let x = 2; x < W - 4; x++) {
+          const h = World.heightAt(w, x, y);
+          if (h < 0 || World.typeAt(w, x, y) === T.WATER || World.objectAt(w, x, y)) continue;
+          let flat = 0;
+          for (let dy = -3; dy <= 3; dy++) {
+            for (let dx = -3; dx <= 3; dx++) {
+              if (World.heightAt(w, x + dx, y + dy) !== h) continue;
+              if (taken.has(`${x + dx},${y + dy}`)) continue;
+              if (World.objectAt(w, x + dx, y + dy)) continue;
+              flat++;
+            }
+          }
+          if (!best || flat > best.flat) best = { x, y, h, flat };
+        }
+      }
+      if (!best) return null;
+      frames = [{ label: KITS[want].cn, color: '#B99A6A', x: best.x - 3, y: best.y - 3, w: 7, h: 7, kit: want }];
+    }
+
+    /* 别的标注占的格子要绕开；这几块套件自己的框不算占位，否则自己把自己挡住 */
+    const reserved = reservedOf((zones || []).filter((z) => frames.indexOf(z) < 0));
+    const stages = [];
+    const skippedAll = [];
+    const usedZones = [];
+    frames.forEach((f, fi) => {
+      const kind = kitOf(f.label) || 'living';
+      const kit = KITS[kind];
+      const area = cellsOfZone(f);
+      const boxW = Number(f.w) || 7;
+      const boxH = Number(f.h) || 7;
+      const cx0 = (Number(f.x) || 0) + Math.floor(boxW / 2);
+      const cy0 = (Number(f.y) || 0) + Math.floor(boxH / 2);
+      const inside = new Set(area.map(([x, y]) => `${x},${y}`));
+      const fitsAt = (cx, cy, L) => {
+        const base = World.heightAt(w, cx, cy);
+        if (base < 0 || World.typeAt(w, cx, cy) === T.WATER) return null;
+        if (World.objectAt(w, cx, cy)) return null;
+        if (inside.size && !inside.has(`${cx},${cy}`)) return null;
+        const list = [{ k: kit.focus, dx: 0, dy: 0 }].concat(kit.pieces(L));
+        const ok = [];
+        const out = [];
+        for (const p of list) {
+          const x = cx + p.dx;
+          const y = cy + p.dy;
+          const bad = (inside.size && !inside.has(`${x},${y}`))
+            || x < 1 || y < 1 || x >= W - 1 || y >= H - 1
+            || World.heightAt(w, x, y) !== base
+            || World.typeAt(w, x, y) === T.WATER
+            || World.objectAt(w, x, y)
+            || reserved.has(`${x},${y}`);
+          if (bad) out.push(p); else ok.push({ ...p, x, y });
+        }
+        return { ok, out };
+      };
+      /* 从大形态往小试：先用 3 格外的排布，摆不下缩到 2、1（ASST-45 取最大形态） */
+      let chosen = null;
+      let tier = 0;
+      for (const L of [3, 2, 1]) {
+        for (const [ox, oy] of [[0, 0], [-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [1, 1], [-1, 1], [1, -1]]) {
+          const got = fitsAt(cx0 + ox, cy0 + oy, L);
+          if (!got) continue;
+          if (!got.ok.length) continue;
+          const win = !chosen || got.ok.length > chosen.ok.length;
+          if (win) { chosen = got; tier = L; }
+          if (win && got.out.length === 0) break;
+        }
+        if (chosen && chosen.out.length === 0) break;
+      }
+      if (!chosen) { skippedAll.push(`${f.label || '这块'}整块摆不下`); return; }
+      const groups = {};
+      chosen.ok.forEach((p) => {
+        (groups[p.k] = groups[p.k] || []).push([p.x, p.y]);
+      });
+      const ops = Object.keys(groups).map((k) => ({ t: 'objects', kind: k, cells: groups[k] }));
+      const spare = Math.max(0, (boxW * boxH) - chosen.ok.length);
+      stages.push({
+        label: `给「${f.label || kit.cn}」配一套家具`,
+        kind: 'decor',
+        detail: `${kit.cn} · 焦点外 ${tier} 格的形态（焦点 ${World.labelOf(kit.focus)} 居中，其余按它镜像）· ${chosen.ok.length} 件${chosen.out.length ? `，${chosen.out.length} 件让位` : ''}${spare ? `，框里还剩 ${spare} 格空着` : ''}`,
+        checkpoint: false,
+        ops,
+        children: ops.map((op, i) => ({ label: `${World.labelOf(op.kind)} ${i + 1}`, ops: [op] })),
+      });
+      usedZones.push(f);
+      if (chosen.out.length) skippedAll.push(`${f.label || kit.cn} 让位 ${chosen.out.length} 件`);
+    });
+    if (!stages.length) return null;
+    const total = stages.reduce((n, st) => n + st.ops.reduce((m, op) => m + op.cells.length, 0), 0);
+    const foot = [];
+    if (skippedAll.length) foot.push(`被占 / 高差挡住的部分没硬塞：${skippedAll.join('、')}`);
+    foot.push('每件都由一个 helper 放，清单对齐后一起落');
+    return {
+      title: '按服务类型配一套家具',
+      summary: `按焦点件居中镜像摆 ${stages.length} 套（共 ${total} 件）：${stages.map((st) => st.label.replace('给「', '').replace('」配一套家具', '')).join('、')}。`,
+      read: '先看框里最完整的那一档形态：焦点件居中，椅子 / 柜子 / 灯按它左右上下镜像；挡住或高差不对的件不硬塞，报出来。',
+      zones: usedZones,
+      stages,
+      footNote: foot.join('；'),
+      order: s,
+    };
+  }
 
   function route(text, w, zones) {
     const order = String(text || '').trim();
@@ -684,10 +902,16 @@
     if (apply) return { kind: 'recipe-apply', name: (apply[1] || apply[2] || '').trim() };
 
     /* 照着地图上的标注建（ASST-25）：先于动作识别，免得「建」被判成开窗口一类的动作 */
-    if (/按.{0,6}(标注|框图|框|区域)建|照.{0,8}(标注|框图|框)建|照标注|按标注|(?:建|铺)\s*第\s*[一二三四五六七八九十\d]+\s*(?:个|块|处|号)?\s*(?:标注|区域|框)/.test(order)) {
+    if (/按.{0,6}(标注|框图|框|区域)(建|铺|做|盖)|照.{0,8}(标注|框图|框)(建|铺|做|盖)|照标注建|按标注建|(?:建|铺)\s*第\s*[一二三四五六七八九十\d]+\s*(?:个|块|处|号)?\s*(?:标注|区域|框)/.test(order)) {
       const plan = zonePlan(w, zones, order);
       if (plan) return { kind: 'plan', plan };
       return { kind: 'help', text: '地图上还没有标注。先用计划画几个框（或者让我先出计划），再说「按标注建」。' };
+    }
+
+    /* 家具套件（ASST-42~46）：先于动作识别与街区识别，「配一套客厅」别被当成开窗口或铺街 */
+    if (/家具|客厅|卧室|餐厅|书房|起居|摆一套|配一套|配家具/.test(order)) {
+      const plan = kitPlan(w, order, zones);
+      if (plan) return { kind: 'plan', plan };
     }
 
     const a = actionOf(order);
@@ -696,9 +920,10 @@
     const h = helpOf(order);
     if (h) return { kind: 'help', text: h };
 
-    if (/铺满|铺一条街|整个街区|一片街区|街区|街道|路网/.test(order)) {
+    if (/铺满|铺一条街|铺一条小街|一条街|整个街区|一片街区|街区|街道|路网/.test(order)) {
       const plan = blockPlan(w, order, zones);
       if (plan) return { kind: 'plan', plan };
+      return { kind: 'help', text: '这座岛挤不出一条能连通的街（连 3 间房的地都排不满）。换座岛，或先把中间挡路的树和石头清掉再试。' };
     }
     if (/套件|院落|院子/.test(order)) {
       const plan = courtyardPlan(w, order, zones);
@@ -713,3 +938,5 @@
 
   window.Intent = { route, editSpec, isEditAsk, ACTIONS, HELP };
 })();
+
+

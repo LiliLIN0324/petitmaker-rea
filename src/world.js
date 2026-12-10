@@ -312,7 +312,7 @@
 
   /* ---------- 分享链接：把整座岛压成一段 base64，塞进网址的 # ---------- */
 
-  const OBJ_CODES = ['pine', 'house', 'lamp', 'flower', 'rock', 'windmill', 'tree'];
+  const OBJ_CODES = ['pine', 'house', 'lamp', 'flower', 'rock', 'windmill', 'tree', 'table', 'chair', 'bed', 'cabinet'];
 
   function toB64Url(bytes) {
     let s = '';
@@ -565,7 +565,10 @@
   }
 
   function labelOf(kind) {
-    return { pine: '松树', tree: '树', house: '房屋', lamp: '路灯', windmill: '风车', flower: '花丛', rock: '石头' }[kind] || '物件';
+    return {
+      pine: '松树', tree: '树', house: '房屋', lamp: '路灯', windmill: '风车', flower: '花丛', rock: '石头',
+      table: '桌子', chair: '椅子', bed: '床', cabinet: '柜子',
+    }[kind] || '物件';
   }
 
   window.World = {
