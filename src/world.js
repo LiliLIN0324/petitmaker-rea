@@ -236,8 +236,13 @@
     w.version++;
   }
 
+  /* 命中按占地算：2×2 的房子，四格都算被它站着（否则灯会被种进屋里） */
   function objectAt(w, x, y) {
-    return w.objects.find((o) => !o.dead && o.x === x && o.y === y);
+    return w.objects.find((o) => {
+      if (o.dead) return false;
+      const s = o.type === 'house' ? 2 : 1;
+      return x >= o.x && x < o.x + s && y >= o.y && y < o.y + s;
+    });
   }
 
   function footprintFree(w, o) {
@@ -253,6 +258,61 @@
       }
     }
     return true;
+  }
+
+  /* 占地矩形（ASST-35）：物件、地貌都用同一个矩形——格子整数起步、中心在矩形正中。
+     画的时候（render.drawObject）只读这里的 cx / cy，别再另外算一遍偏移。 */
+  function footprintOf(o) {
+    const two = o.type === 'house';
+    const w = two ? 2 : 1;
+    const h = two ? 2 : 1;
+    return { x: o.x, y: o.y, w, h, cx: o.x + w / 2, cy: o.y + h / 2 };
+  }
+
+  /* 几何自检：占地是不是整数格、中心是不是矩形正中、有没有压到别的格子、水面是不是都在 0 层 */
+  /* 占地自检时忽略自己（已落地的物件当然压着自己那几格） */
+  function freeOfOthers(w, o) {
+    const f = footprintOf(o);
+    for (let dy = 0; dy < f.h; dy++) {
+      for (let dx = 0; dx < f.w; dx++) {
+        const x = f.x + dx;
+        const y = f.y + dy;
+        if (!isLand(w, x, y)) return false;
+        if (typeAt(w, x, y) === T.WATER) return false;
+        if (heightAt(w, x, y) !== heightAt(w, o.x, o.y)) return false;
+        const taken = w.objects.some((q) => {
+          if (q === o || q.dead) return false;
+          const s = q.type === 'house' ? 2 : 1;
+          return x >= q.x && x < q.x + s && y >= q.y && y < q.y + s;
+        });
+        if (taken) return false;
+      }
+    }
+    return true;
+  }
+
+  function geomAudit(w) {
+    const bad = [];
+    for (const o of w.objects.filter((q) => !q.dead)) {
+      const f = footprintOf(o);
+      if (f.x !== o.x || f.y !== o.y || (f.w !== 1 && f.w !== 2) || f.w !== f.h) {
+        bad.push({ kind: 'footprint', id: o.id, msg: '占地不是从整数格起的方阵' });
+      }
+      if (f.cx !== o.x + f.w / 2 || f.cy !== o.y + f.h / 2) {
+        bad.push({ kind: 'center', id: o.id, msg: '中心不在矩形正中' });
+      }
+      if (!freeOfOthers(w, o)) bad.push({ kind: 'illegal', id: o.id, msg: '占地被占或不在同一层' });
+    }
+    let raised = 0;
+    for (let y = 0; y < H; y++) {
+      for (let x = 0; x < W; x++) {
+        const i = at(w, x, y);
+        /* 水面正常在 -1 层（湖底）；码头那几格抬到 0 层。抬得比地面还高就是没对齐 */
+        if (i >= 0 && w.type[i] === T.WATER && w.height[i] > 0) raised++;
+      }
+    }
+    if (raised) bad.push({ kind: 'water', msg: `${raised} 格水面抬得比地面高（平台没和格子对齐）` });
+    return bad;
   }
 
   function addObject(w, o) {
@@ -305,9 +365,45 @@
       w.type.set(data.type);
       w.pier.set(data.pier || new Array(W * H).fill(0));
       w.objects = Array.isArray(data.objects) ? data.objects : [];
+      dropOverlaps(w);
       w.version++;
     } catch (e) { /* 存档坏了就回到默认岛 */ }
     return w;
+  }
+
+  /* 老岛整理：①房子 2×2 底下压平到同一层（早先的生成器会把房子摆到半坡上）
+     ②叠在别人占地里的装饰件收进待删。只动装饰件和房子脚下的高度，别的一律不碰。 */
+  function dropOverlaps(w) {
+    const kept = [];
+    const DECOR = { lamp: 1, pine: 1, flower: 1, rock: 1, tree: 1 };
+    for (const o of w.objects) {
+      if (o.dead) continue;
+      const s = o.type === 'house' ? 2 : 1;
+      if (o.type === 'house') {
+        let top = -9;
+        for (let dy = 0; dy < s; dy++) {
+          for (let dx = 0; dx < s; dx++) {
+            const i = at(w, o.x + dx, o.y + dy);
+            if (i < 0 || w.type[i] === T.WATER) continue;
+            top = Math.max(top, w.height[i]);
+          }
+        }
+        if (top > -9) {
+          for (let dy = 0; dy < s; dy++) {
+            for (let dx = 0; dx < s; dx++) {
+              const i = at(w, o.x + dx, o.y + dy);
+              if (i >= 0 && w.type[i] !== T.WATER) w.height[i] = top;
+            }
+          }
+        }
+      }
+      const hit = kept.some((k) => {
+        const ks = k.type === 'house' ? 2 : 1;
+        return o.x < k.x + ks && o.x + s > k.x && o.y < k.y + ks && o.y + s > k.y;
+      });
+      if (hit && DECOR[o.type]) { o.dead = true; o.overlapDropped = true; continue; }
+      kept.push(o);
+    }
   }
 
   /* ---------- 分享链接：把整座岛压成一段 base64，塞进网址的 # ---------- */
@@ -583,6 +679,7 @@
     W, H, T, idx, inside, at, heightAt, typeAt, isLand,
     makeWorld, addObject, objectAt, setType, setHeight,
     snapshot, restore, shoreCells, flatAreas, hillPeak, findPond, stats, regionName,
-    applyOps, labelOf, footprintFree, saveState, loadState, packWorld, unpackWorld,
+    applyOps, labelOf, footprintFree, footprintOf, geomAudit, saveState, loadState, packWorld, unpackWorld,
   };
 })();
+

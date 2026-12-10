@@ -415,8 +415,8 @@
       <h3 class="sheet-title" style="margin-top:10px">${esc(t.plan.title)}</h3>
       <img class="thumb" src="${thumb}" alt="这次建成的样子">
       <div class="stats">
-        <div class="stat"><b>${r.tiles || 0}</b><span>格子</span></div>
-        <div class="stat"><b>${r.objects || 0}</b><span>物品</span></div>
+        <div class="stat"><b>${r.tiles || 0}</b><span>实落格子</span></div>
+        <div class="stat"><b>${r.objects || 0}</b><span>新增物品</span></div>
       </div>
       <p style="margin:10px 0 0;font-size:12.5px;color:var(--ink-soft)">${esc(r.summary || t.plan.summary)}</p>
       <div class="receipt ${t.flipped ? 'is-flipped' : ''}" style="margin-top:10px">

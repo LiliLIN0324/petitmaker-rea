@@ -1568,7 +1568,7 @@ body.is-immersive .tip-card {
 /* ---------- 家具工具的小面板（手动摆件） ---------- */
 .fur-bar {
   position: absolute; top: 72px; left: 226px; z-index: 30;
-  display: flex; align-items: center; gap: 6px;
+  display: flex; align-items: center; gap: 6px; white-space: nowrap;
   background: #FDFBE0; border: 1px solid #E7DFBC; border-radius: 16px;
   padding: 6px 10px; box-shadow: 0 10px 24px rgba(67,65,63,.10);
 }
@@ -1578,7 +1578,7 @@ body.is-immersive .tip-card {
   border-radius: 10px; padding: 4px 10px; font-size: 12px; cursor: pointer;
 }
 .fur-opt.is-on { background: #8BC6C5; border-color: #7FBAB9; color: #1F3A38; font-weight: 600; }
-.fur-tip { font-size: 11px; color: #9C937C; margin-left: 2px; }
+.fur-tip { font-size: 11px; color: #9C937C; margin-left: 2px; white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -2216,8 +2216,13 @@ body.is-immersive .tip-card {
     w.version++;
   }
 
+  /* 命中按占地算：2×2 的房子，四格都算被它站着（否则灯会被种进屋里） */
   function objectAt(w, x, y) {
-    return w.objects.find((o) => !o.dead && o.x === x && o.y === y);
+    return w.objects.find((o) => {
+      if (o.dead) return false;
+      const s = o.type === 'house' ? 2 : 1;
+      return x >= o.x && x < o.x + s && y >= o.y && y < o.y + s;
+    });
   }
 
   function footprintFree(w, o) {
@@ -2233,6 +2238,61 @@ body.is-immersive .tip-card {
       }
     }
     return true;
+  }
+
+  /* 占地矩形（ASST-35）：物件、地貌都用同一个矩形——格子整数起步、中心在矩形正中。
+     画的时候（render.drawObject）只读这里的 cx / cy，别再另外算一遍偏移。 */
+  function footprintOf(o) {
+    const two = o.type === 'house';
+    const w = two ? 2 : 1;
+    const h = two ? 2 : 1;
+    return { x: o.x, y: o.y, w, h, cx: o.x + w / 2, cy: o.y + h / 2 };
+  }
+
+  /* 几何自检：占地是不是整数格、中心是不是矩形正中、有没有压到别的格子、水面是不是都在 0 层 */
+  /* 占地自检时忽略自己（已落地的物件当然压着自己那几格） */
+  function freeOfOthers(w, o) {
+    const f = footprintOf(o);
+    for (let dy = 0; dy < f.h; dy++) {
+      for (let dx = 0; dx < f.w; dx++) {
+        const x = f.x + dx;
+        const y = f.y + dy;
+        if (!isLand(w, x, y)) return false;
+        if (typeAt(w, x, y) === T.WATER) return false;
+        if (heightAt(w, x, y) !== heightAt(w, o.x, o.y)) return false;
+        const taken = w.objects.some((q) => {
+          if (q === o || q.dead) return false;
+          const s = q.type === 'house' ? 2 : 1;
+          return x >= q.x && x < q.x + s && y >= q.y && y < q.y + s;
+        });
+        if (taken) return false;
+      }
+    }
+    return true;
+  }
+
+  function geomAudit(w) {
+    const bad = [];
+    for (const o of w.objects.filter((q) => !q.dead)) {
+      const f = footprintOf(o);
+      if (f.x !== o.x || f.y !== o.y || (f.w !== 1 && f.w !== 2) || f.w !== f.h) {
+        bad.push({ kind: 'footprint', id: o.id, msg: '占地不是从整数格起的方阵' });
+      }
+      if (f.cx !== o.x + f.w / 2 || f.cy !== o.y + f.h / 2) {
+        bad.push({ kind: 'center', id: o.id, msg: '中心不在矩形正中' });
+      }
+      if (!freeOfOthers(w, o)) bad.push({ kind: 'illegal', id: o.id, msg: '占地被占或不在同一层' });
+    }
+    let raised = 0;
+    for (let y = 0; y < H; y++) {
+      for (let x = 0; x < W; x++) {
+        const i = at(w, x, y);
+        /* 水面正常在 -1 层（湖底）；码头那几格抬到 0 层。抬得比地面还高就是没对齐 */
+        if (i >= 0 && w.type[i] === T.WATER && w.height[i] > 0) raised++;
+      }
+    }
+    if (raised) bad.push({ kind: 'water', msg: `${raised} 格水面抬得比地面高（平台没和格子对齐）` });
+    return bad;
   }
 
   function addObject(w, o) {
@@ -2285,9 +2345,45 @@ body.is-immersive .tip-card {
       w.type.set(data.type);
       w.pier.set(data.pier || new Array(W * H).fill(0));
       w.objects = Array.isArray(data.objects) ? data.objects : [];
+      dropOverlaps(w);
       w.version++;
     } catch (e) { /* 存档坏了就回到默认岛 */ }
     return w;
+  }
+
+  /* 老岛整理：①房子 2×2 底下压平到同一层（早先的生成器会把房子摆到半坡上）
+     ②叠在别人占地里的装饰件收进待删。只动装饰件和房子脚下的高度，别的一律不碰。 */
+  function dropOverlaps(w) {
+    const kept = [];
+    const DECOR = { lamp: 1, pine: 1, flower: 1, rock: 1, tree: 1 };
+    for (const o of w.objects) {
+      if (o.dead) continue;
+      const s = o.type === 'house' ? 2 : 1;
+      if (o.type === 'house') {
+        let top = -9;
+        for (let dy = 0; dy < s; dy++) {
+          for (let dx = 0; dx < s; dx++) {
+            const i = at(w, o.x + dx, o.y + dy);
+            if (i < 0 || w.type[i] === T.WATER) continue;
+            top = Math.max(top, w.height[i]);
+          }
+        }
+        if (top > -9) {
+          for (let dy = 0; dy < s; dy++) {
+            for (let dx = 0; dx < s; dx++) {
+              const i = at(w, o.x + dx, o.y + dy);
+              if (i >= 0 && w.type[i] !== T.WATER) w.height[i] = top;
+            }
+          }
+        }
+      }
+      const hit = kept.some((k) => {
+        const ks = k.type === 'house' ? 2 : 1;
+        return o.x < k.x + ks && o.x + s > k.x && o.y < k.y + ks && o.y + s > k.y;
+      });
+      if (hit && DECOR[o.type]) { o.dead = true; o.overlapDropped = true; continue; }
+      kept.push(o);
+    }
   }
 
   /* ---------- 分享链接：把整座岛压成一段 base64，塞进网址的 # ---------- */
@@ -2563,9 +2659,10 @@ body.is-immersive .tip-card {
     W, H, T, idx, inside, at, heightAt, typeAt, isLand,
     makeWorld, addObject, objectAt, setType, setHeight,
     snapshot, restore, shoreCells, flatAreas, hillPeak, findPond, stats, regionName,
-    applyOps, labelOf, footprintFree, saveState, loadState, packWorld, unpackWorld,
+    applyOps, labelOf, footprintFree, footprintOf, geomAudit, saveState, loadState, packWorld, unpackWorld,
   };
 })();
+
 </script>
 <script>/* 谷地工坊 Agent 复刻 —— 等距渲染器
    自写投影 + 画家算法，不依赖任何 3D 库。 */
@@ -3062,12 +3159,13 @@ body.is-immersive .tip-card {
           box(o.x + 0.29, o.y + 0.24, z + 0.8 + wob, 0.42, 0.5, 0.26, [124, 199, 104]);
         }
       } else if (o.type === 'house') {
+        /* 2×2 占地：墙体和屋顶都按 2×2 的矩形居中（ASST-35） */
         shadow(o.x + 1, o.y + 1, z, 0.62);
         const c = o.rot % 2 === 1 ? [242, 226, 190] : [245, 235, 206];
-        box(o.x + 0.22, o.y + 0.22, z, 1.56, 1.3, 0.56, c);
-        box(o.x + 0.2, o.y + 0.2, z + 0.56, 1.6, 1.34, 0.06, [214, 196, 158]);
-        pyramid(o.x + 0.14, o.y + 0.14, z + 0.6, 1.72, 1.46, 0.62, o.rot % 2 === 1 ? [188, 108, 84] : [201, 123, 90]);
-        box(o.x + 0.78, o.y + 1.42, z + 0.02, 0.4, 0.12, 0.4, [124, 92, 58]);
+        box(o.x + 0.22, o.y + 0.22, z, 1.56, 1.56, 0.56, c);
+        box(o.x + 0.2, o.y + 0.2, z + 0.56, 1.6, 1.6, 0.06, [214, 196, 158]);
+        pyramid(o.x + 0.14, o.y + 0.14, z + 0.6, 1.72, 1.72, 0.62, o.rot % 2 === 1 ? [188, 108, 84] : [201, 123, 90]);
+        box(o.x + 0.78, o.y + 1.44, z + 0.02, 0.44, 0.12, 0.4, [124, 92, 58]);
         box(o.x + 1.34, o.y + 0.7, z + 0.2, 0.12, 0.34, 0.26, [122, 160, 172]);
         box(o.x + 0.36, o.y + 0.7, z + 0.2, 0.12, 0.34, 0.26, [122, 160, 172]);
       } else if (o.type === 'lamp') {
@@ -5735,8 +5833,8 @@ body.is-immersive .tip-card {
       <h3 class="sheet-title" style="margin-top:10px">${esc(t.plan.title)}</h3>
       <img class="thumb" src="${thumb}" alt="这次建成的样子">
       <div class="stats">
-        <div class="stat"><b>${r.tiles || 0}</b><span>格子</span></div>
-        <div class="stat"><b>${r.objects || 0}</b><span>物品</span></div>
+        <div class="stat"><b>${r.tiles || 0}</b><span>实落格子</span></div>
+        <div class="stat"><b>${r.objects || 0}</b><span>新增物品</span></div>
       </div>
       <p style="margin:10px 0 0;font-size:12.5px;color:var(--ink-soft)">${esc(r.summary || t.plan.summary)}</p>
       <div class="receipt ${t.flipped ? 'is-flipped' : ''}" style="margin-top:10px">
@@ -8409,7 +8507,7 @@ body.is-immersive .tip-card {
     tree: '<b>点一下</b>种一棵树',
     house: '<b>点一下</b>放一间房 · 需要平地',
     erase: '<b>点一下</b>收走物件或削低地面',
-    furniture: '<b>点一下</b>放一件家具 · <b>R</b> 换朝向 · 上面小条里选桌 / 椅 / 床 / 柜',
+    furniture: '<b>点一下地图</b>放一件 · 小条里换家具 · <b>R</b> 换朝向',
     region: '<b>按住拖</b>框出助手能动的范围 · 整笔越界会被拒',
   };
 
@@ -8434,8 +8532,24 @@ body.is-immersive .tip-card {
     canvas.classList.toggle('is-painting', next !== 'browse');
     $('hint').innerHTML = TOOL_HINT[next] || TOOL_HINT.browse;
     const bar = $('furBar');
-    if (bar) bar.hidden = next !== 'furniture';
+    if (bar) {
+      bar.hidden = next !== 'furniture';
+      if (!bar.hidden) placeFurBar();
+    }
   }
+
+  /* 家具小条钉在「家具」按钮正下方，换窗口宽度时跟着走 */
+  function placeFurBar() {
+    const bar = $('furBar');
+    const btn = document.querySelector('[data-tool="furniture"]');
+    if (!bar || !btn) return;
+    const wrap = btn.closest('.shelf-wrap') || btn.parentElement;
+    const rb = btn.getBoundingClientRect();
+    const rw = wrap.getBoundingClientRect();
+    bar.style.left = Math.max(12, Math.round(rb.left - rw.left)) + 'px';
+    bar.style.top = Math.round(rb.bottom - rw.top + 8) + 'px';
+  }
+  window.addEventListener('resize', () => { if (!$('furBar').hidden) placeFurBar(); });
 
   /* 手动摆家具：小条里选一件，点地图落件，R 换朝向 */
   let furKind = 'table';
@@ -9388,8 +9502,10 @@ body.is-immersive .tip-card {
     openUi,
   };
 
-  window.__app = { world, renderer, get tool() { return tool; }, setTool, undoStack, redoStack, getRegion: () => region, setRegion, clearRegion, drawIllu, shootPicture, ui: () => ui };
+  window.__app = { world, renderer, get tool() { return tool; }, setTool, undoStack, redoStack, getRegion: () => region, setRegion, clearRegion, drawIllu, shootPicture, ui: () => ui, geomAudit: (w0) => World.geomAudit(w0 || world) };
 })();
+
+
 
 </script>
 </body>

@@ -39,7 +39,7 @@
     tree: '<b>点一下</b>种一棵树',
     house: '<b>点一下</b>放一间房 · 需要平地',
     erase: '<b>点一下</b>收走物件或削低地面',
-    furniture: '<b>点一下</b>放一件家具 · <b>R</b> 换朝向 · 上面小条里选桌 / 椅 / 床 / 柜',
+    furniture: '<b>点一下地图</b>放一件 · 小条里换家具 · <b>R</b> 换朝向',
     region: '<b>按住拖</b>框出助手能动的范围 · 整笔越界会被拒',
   };
 
@@ -64,8 +64,24 @@
     canvas.classList.toggle('is-painting', next !== 'browse');
     $('hint').innerHTML = TOOL_HINT[next] || TOOL_HINT.browse;
     const bar = $('furBar');
-    if (bar) bar.hidden = next !== 'furniture';
+    if (bar) {
+      bar.hidden = next !== 'furniture';
+      if (!bar.hidden) placeFurBar();
+    }
   }
+
+  /* 家具小条钉在「家具」按钮正下方，换窗口宽度时跟着走 */
+  function placeFurBar() {
+    const bar = $('furBar');
+    const btn = document.querySelector('[data-tool="furniture"]');
+    if (!bar || !btn) return;
+    const wrap = btn.closest('.shelf-wrap') || btn.parentElement;
+    const rb = btn.getBoundingClientRect();
+    const rw = wrap.getBoundingClientRect();
+    bar.style.left = Math.max(12, Math.round(rb.left - rw.left)) + 'px';
+    bar.style.top = Math.round(rb.bottom - rw.top + 8) + 'px';
+  }
+  window.addEventListener('resize', () => { if (!$('furBar').hidden) placeFurBar(); });
 
   /* 手动摆家具：小条里选一件，点地图落件，R 换朝向 */
   let furKind = 'table';
@@ -1018,6 +1034,8 @@
     openUi,
   };
 
-  window.__app = { world, renderer, get tool() { return tool; }, setTool, undoStack, redoStack, getRegion: () => region, setRegion, clearRegion, drawIllu, shootPicture, ui: () => ui };
+  window.__app = { world, renderer, get tool() { return tool; }, setTool, undoStack, redoStack, getRegion: () => region, setRegion, clearRegion, drawIllu, shootPicture, ui: () => ui, geomAudit: (w0) => World.geomAudit(w0 || world) };
 })();
+
+
 
