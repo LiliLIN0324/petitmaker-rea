@@ -9,6 +9,7 @@
 
   let tool = 'browse';
   let undoStack = [];
+  let redoStack = [];
   let strokeSnapshot = null;
   let drag = null;
   let lastCellKey = '';
@@ -65,7 +66,7 @@
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
   canvas.addEventListener('pointerdown', (e) => {
-    canvas.setPointerCapture(e.pointerId);
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* 合成事件没有真实指针，忽略 */ }
     const p = localPoint(e);
     const cell = cellAt(e);
     if (e.button === 2 || e.button === 1 || (tool === 'browse' && e.altKey)) {
@@ -125,6 +126,7 @@
   function endDrag() {
     if (drag && drag.mode === 'paint' && strokeSnapshot) {
       undoStack.push(strokeSnapshot);
+      redoStack.length = 0;
       strokeSnapshot = null;
       if (Panel.state.state === 'idle' || !Panel.state.active) Panel.render();
     }
@@ -148,6 +150,7 @@
   function pushUndo() {
     undoStack.push(World.snapshot(world, '手动编辑', 'user'));
     if (undoStack.length > 24) undoStack.shift();
+    redoStack.length = 0;
   }
 
   function paint(cell) {
@@ -189,7 +192,47 @@
     renderer.addPuff(x, y, tool === 'water' ? 'water' : tool === 'tree' || tool === 'house' ? 'green' : 'dust');
   }
 
-  /* ---------- 快捷键（ASST-31 的一部分） ---------- */
+  /* ---------- 界面偏好：字号 / 动效 / 光标 / 键位（ASST-31 的一部分） ---------- */
+
+  const UI_KEY = 'petit-clone-ui';
+  const KEY_ACTIONS = [
+    { id: 'grid', name: '网格开关', def: 'g' },
+    { id: 'view', name: '2D / 3D', def: 'v' },
+    { id: 'fit', name: '取景', def: 'f' },
+    { id: 'immersive', name: '沉浸模式', def: 'h' },
+    { id: 'tips', name: '欢迎提示', def: '?' },
+  ];
+  const UI_DEFAULTS = {
+    scale: 'md',
+    motion: true,
+    cursor: 'default',
+    keys: {},
+    tipsSeen: false,
+    shotFooter: '',
+    shotStats: true,
+    shotThumb: true,
+  };
+  let ui = loadUi();
+
+  function loadUi() {
+    let raw = {};
+    try { raw = JSON.parse(localStorage.getItem(UI_KEY) || '{}') || {}; } catch (e) { raw = {}; }
+    const out = { ...UI_DEFAULTS, ...raw };
+    out.keys = Object.assign({}, raw.keys || {});
+    return out;
+  }
+  function saveUi() {
+    try { localStorage.setItem(UI_KEY, JSON.stringify(ui)); } catch (e) { /* 存不下就算了 */ }
+  }
+  function keyOf(action) {
+    return ui.keys[action] !== undefined ? ui.keys[action] : (KEY_ACTIONS.find((a) => a.id === action) || {}).def || '';
+  }
+  function applyUi() {
+    document.body.dataset.uiscale = ui.scale || 'md';
+    document.body.classList.toggle('no-motion', !ui.motion);
+    document.body.classList.toggle('cursor-cross', ui.cursor === 'cross');
+    if (renderer.setMotion) renderer.setMotion(!!ui.motion);
+  }
 
   let immersive = false;
   function setImmersive(on) {
@@ -200,21 +243,44 @@
       renderer.resize();
       renderer.fit(0.92);
     }, 380);
-    if (on) Panel.toast('沉浸模式 · 按 H 或 Esc 回来');
+    if (on) Panel.toast('沉浸模式 · 按 ' + (keyOf('immersive') || 'H').toUpperCase() + ' 或 Esc 回来');
+  }
+
+  function stepBack() {
+    const s = undoStack.pop();
+    if (!s) { Panel.toast('没有可以撤回的编辑'); return; }
+    redoStack.push(World.snapshot(world, '重做前', 'user'));
+    World.restore(world, s);
+    renderer.invalidate();
+    Panel.render();
+    Panel.toast('撤回一步');
+  }
+
+  function stepForward() {
+    const s = redoStack.pop();
+    if (!s) { Panel.toast('没有可以重做的编辑'); return; }
+    undoStack.push(World.snapshot(world, '再撤回', 'user'));
+    World.restore(world, s);
+    renderer.invalidate();
+    Panel.render();
+    Panel.toast('又做回来了');
+  }
+
+  function runKey(id) {
+    if (id === 'grid') $('gridBtn').click();
+    else if (id === 'view') $('viewBtn').click();
+    else if (id === 'fit') { renderer.fit(0.92); Panel.toast('取景回来了'); }
+    else if (id === 'immersive') setImmersive(!immersive);
+    else if (id === 'tips') showTips(true);
   }
 
   window.addEventListener('keydown', (e) => {
+    if (listening) return;
     const inField = /input|textarea|select/i.test(document.activeElement && document.activeElement.tagName);
     const key = (e.key || '').toLowerCase();
     if ((e.ctrlKey || e.metaKey) && key === 'z' && !inField) {
       e.preventDefault();
-      const s = undoStack.pop();
-      if (s) {
-        World.restore(world, s);
-        renderer.invalidate();
-        Panel.render();
-        Panel.toast('撤回一步');
-      }
+      if (e.shiftKey) stepForward(); else stepBack();
       return;
     }
     if (e.key === 'Escape') {
@@ -224,12 +290,172 @@
       return;
     }
     if (inField || e.ctrlKey || e.metaKey || e.altKey) return;
-
-    if (key === 'g') { $('gridBtn').click(); }
-    else if (key === 'v') { $('viewBtn').click(); }
-    else if (key === 'f') { renderer.fit(0.92); Panel.toast('取景回来了'); }
-    else if (key === 'h') { setImmersive(!immersive); }
+    if (!key) return;
+    const hit = KEY_ACTIONS.find((a) => String(keyOf(a.id)).toLowerCase() === key);
+    if (hit) runKey(hit.id);
   });
+
+  /* ---------- 「外观与操作」弹窗 ---------- */
+
+  let listening = '';
+  function renderKeymap() {
+    const row = $('keymapRow');
+    if (!row) return;
+    row.innerHTML = KEY_ACTIONS.map((a) => {
+      const k = keyOf(a.id);
+      const label = k ? (k.length === 1 ? k.toUpperCase() : k) : '空';
+      return `<div class="keymap-item${listening === a.id ? ' is-listening' : ''}" data-key-item="${a.id}">
+        <span>${a.name}</span>
+        <button type="button" data-key-edit="${a.id}">${listening === a.id ? '按键…' : label}</button>
+      </div>`;
+    }).join('');
+  }
+  function openUi() {
+    $('uiScaleSeg').querySelectorAll('button').forEach((b) => b.classList.toggle('is-on', b.dataset.scale === ui.scale));
+    $('cursorSeg').querySelectorAll('button').forEach((b) => b.classList.toggle('is-on', b.dataset.cursor === ui.cursor));
+    $('cbMotion').checked = !!ui.motion;
+    renderKeymap();
+    $('uiModal').classList.add('is-open');
+  }
+
+  $('openUi').addEventListener('click', openUi);
+
+  $('uiScaleSeg').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-scale]');
+    if (!b) return;
+    ui.scale = b.dataset.scale;
+    saveUi();
+    applyUi();
+    $('uiScaleSeg').querySelectorAll('button').forEach((x) => x.classList.toggle('is-on', x === b));
+    Panel.toast(ui.scale === 'sm' ? '界面小一点' : ui.scale === 'lg' ? '界面大一点' : '界面回到标准大小');
+  });
+
+  $('cursorSeg').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-cursor]');
+    if (!b) return;
+    ui.cursor = b.dataset.cursor;
+    saveUi();
+    applyUi();
+    $('cursorSeg').querySelectorAll('button').forEach((x) => x.classList.toggle('is-on', x === b));
+  });
+
+  $('cbMotion').addEventListener('change', () => {
+    ui.motion = $('cbMotion').checked;
+    saveUi();
+    applyUi();
+    Panel.toast(ui.motion ? '动效打开了' : '动效关掉了，施工不再有粒子');
+  });
+
+  $('keymapRow').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-key-edit]');
+    if (!b) return;
+    listening = listening === b.dataset.keyEdit ? '' : b.dataset.keyEdit;
+    renderKeymap();
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (!listening) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const which = listening;
+    if (e.key === 'Escape') { listening = ''; renderKeymap(); return; }
+    if (e.key === 'Backspace' || e.key === 'Delete') {
+      ui.keys[which] = '';
+      listening = '';
+      saveUi();
+      renderKeymap();
+      Panel.toast('这一项先空着');
+      return;
+    }
+    const k = String(e.key || '').toLowerCase();
+    if (!k || k.length > 8) return;
+    const clash = KEY_ACTIONS.find((a) => a.id !== which && String(keyOf(a.id)).toLowerCase() === k);
+    ui.keys[which] = k;
+    if (clash) ui.keys[clash.id] = '';
+    listening = '';
+    saveUi();
+    renderKeymap();
+    Panel.toast(clash ? `「${k.toUpperCase()}」从「${clash.name}」挪过来了` : `改成「${k.toUpperCase()}」`);
+  }, true);
+
+  $('keymapReset').addEventListener('click', () => {
+    ui.keys = {};
+    saveUi();
+    renderKeymap();
+    Panel.toast('键位恢复出厂');
+  });
+
+  $('keymapExport').addEventListener('click', () => {
+    const map = {};
+    KEY_ACTIONS.forEach((a) => { map[a.id] = keyOf(a.id); });
+    const blob = new Blob([JSON.stringify({ app: 'petit-clone', keys: map }, null, 2)], { type: 'application/json' });
+    download('谷地工坊-键位-' + Date.now() + '.json', URL.createObjectURL(blob), true);
+    Panel.toast('键位文件存到下载文件夹了');
+  });
+
+  $('keymapImport').addEventListener('click', () => $('keymapFile').click());
+  $('keymapFile').addEventListener('change', () => {
+    const f = $('keymapFile').files && $('keymapFile').files[0];
+    if (!f) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const text = String(reader.result || '');
+      const got = parseKeymap(text);
+      if (!got) { Panel.toast('这份文件里没读出键位'); return; }
+      ui.keys = Object.assign({}, ui.keys, got);
+      saveUi();
+      renderKeymap();
+      Panel.toast(`读了 ${Object.keys(got).length} 个键位`);
+    };
+    reader.readAsText(f);
+    $('keymapFile').value = '';
+  });
+
+  /* 支持两种：本页导出的 JSON，或一行一条的「action = key」文本 */
+  function parseKeymap(text) {
+    const out = {};
+    try {
+      const j = JSON.parse(text);
+      const src = j && j.keys ? j.keys : j;
+      if (src && typeof src === 'object') {
+        Object.keys(src).forEach((k) => {
+          if (KEY_ACTIONS.some((a) => a.id === k)) out[k] = String(src[k] || '').toLowerCase();
+        });
+        return Object.keys(out).length ? out : null;
+      }
+    } catch (e) { /* 不是 JSON，按文本读 */ }
+    String(text || '').split(/\r?\n/).forEach((line) => {
+      const m = line.match(/^\s*([a-z-]+)\s*[=:]\s*(\S+)\s*$/i);
+      if (!m) return;
+      const id = m[1].toLowerCase();
+      if (KEY_ACTIONS.some((a) => a.id === id)) out[id] = m[2].toLowerCase();
+    });
+    return Object.keys(out).length ? out : null;
+  }
+
+  /* ---------- 欢迎提示 ---------- */
+
+  function showTips(force) {
+    if (!force && ui.tipsSeen) return;
+    $('tipCard').hidden = false;
+  }
+  function hideTips() {
+    $('tipCard').hidden = true;
+  }
+  $('tipClose').addEventListener('click', () => {
+    ui.tipsSeen = true;
+    saveUi();
+    hideTips();
+  });
+  $('tipMore').addEventListener('click', () => {
+    ui.tipsSeen = true;
+    saveUi();
+    hideTips();
+    openUi();
+  });
+
+  applyUi();
+  setTimeout(() => showTips(false), 700);
 
   /* ---------- 视图 ---------- */
 
@@ -292,7 +518,25 @@
 
   /* ---------- 分享 ---------- */
 
-  $('shareBtn').addEventListener('click', () => $('shareModal').classList.add('is-open'));
+  $('shareBtn').addEventListener('click', () => {
+    $('shotFooter').value = ui.shotFooter || '';
+    $('cbShotStats').checked = !!ui.shotStats;
+    $('cbShotThumb').checked = !!ui.shotThumb;
+    $('shareModal').classList.add('is-open');
+  });
+
+  $('shotFooter').addEventListener('input', () => {
+    ui.shotFooter = $('shotFooter').value.slice(0, 60);
+    saveUi();
+  });
+  $('cbShotStats').addEventListener('change', () => {
+    ui.shotStats = $('cbShotStats').checked;
+    saveUi();
+  });
+  $('cbShotThumb').addEventListener('change', () => {
+    ui.shotThumb = $('cbShotThumb').checked;
+    saveUi();
+  });
 
   function download(name, url, revoke) {
     const a = document.createElement('a');
@@ -304,13 +548,85 @@
     if (revoke) setTimeout(() => URL.revokeObjectURL(url), 4000);
   }
 
-  $('exportPng').addEventListener('click', () => {
+  /* 分享图：把脚注与 3D 小样画在导出的那张图上（ASST-31 里示范图选项的简化版） */
+  function shootPicture() {
     renderer.draw();
-    const url = canvas.toDataURL('image/png');
-    download('谷地工坊-复刻-' + Date.now() + '.png', url);
-    $('shareModal').classList.remove('is-open');
-    Panel.toast('图片已存到下载文件夹');
-  });
+    const w = canvas.width;
+    const h = canvas.height;
+    const out = document.createElement('canvas');
+    out.width = w;
+    out.height = h;
+    const g = out.getContext('2d');
+    g.drawImage(canvas, 0, 0);
+
+    const scale = Math.min(2, window.devicePixelRatio || 1);
+    const footer = String(ui.shotFooter || '').trim();
+    const stats = ui.shotStats
+      ? `${World.W}×${World.H} 格 · ${world.objects.filter((o) => !o.dead).length} 件物件 · ${new Date().toLocaleDateString('zh-CN')}`
+      : '';
+    const line = [footer, stats].filter(Boolean).join('  ·  ');
+
+    const pad = Math.round(18 * scale);
+    const barH = line ? Math.round(34 * scale) : 0;
+    if (barH) {
+      const grad = g.createLinearGradient(0, h - barH - 30 * scale, 0, h);
+      grad.addColorStop(0, 'rgba(253,251,224,0)');
+      grad.addColorStop(1, 'rgba(253,251,224,0.94)');
+      g.fillStyle = grad;
+      g.fillRect(0, h - barH - 30 * scale, w, barH + 30 * scale);
+      g.fillStyle = '#43413F';
+      g.font = `500 ${Math.round(13 * scale)}px "PingFang SC","Microsoft YaHei",system-ui,sans-serif`;
+      g.textBaseline = 'middle';
+      g.fillText(line.length > 68 ? line.slice(0, 67) + '…' : line, pad, h - barH / 2);
+    }
+
+    if (ui.shotThumb) {
+      const tw = Math.round(196 * scale);
+      const th = Math.round(110 * scale);
+      const x = w - tw - pad;
+      const y = pad;
+      g.save();
+      g.shadowColor = 'rgba(60,48,26,0.18)';
+      g.shadowBlur = 14 * scale;
+      g.fillStyle = 'rgba(255,253,242,0.94)';
+      roundRectPath(g, x, y, tw, th, 12 * scale);
+      g.fill();
+      g.restore();
+      const thumb = renderer.snapshotThumb(tw, th);
+      if (thumb) {
+        g.save();
+        roundRectPath(g, x + 4 * scale, y + 4 * scale, tw - 8 * scale, th - 8 * scale, 9 * scale);
+        g.clip();
+        const img = new Image();
+        img.onload = () => {
+          g.drawImage(img, x + 4 * scale, y + 4 * scale, tw - 8 * scale, th - 8 * scale);
+          finish();
+        };
+        img.onerror = () => finish();
+        img.src = thumb;
+        return;
+      }
+    }
+    finish();
+
+    function finish() {
+      download('谷地工坊-复刻-' + Date.now() + '.png', out.toDataURL('image/png'));
+      $('shareModal').classList.remove('is-open');
+      Panel.toast('图片已存到下载文件夹');
+    }
+  }
+
+  function roundRectPath(g, x, y, w, h, r) {
+    g.beginPath();
+    g.moveTo(x + r, y);
+    g.arcTo(x + w, y, x + w, y + h, r);
+    g.arcTo(x + w, y + h, x, y + h, r);
+    g.arcTo(x, y + h, x, y, r);
+    g.arcTo(x, y, x + w, y, r);
+    g.closePath();
+  }
+
+  $('exportPng').addEventListener('click', shootPicture);
 
   $('exportJson').addEventListener('click', () => {
     renderer.draw();
@@ -450,6 +766,31 @@
   renderer.attach(canvas);
   boot();
 
-  window.__app = { world, renderer, get tool() { return tool; }, setTool, undoStack };
+  /* 给意图路由用的一层薄壳：助手改界面偏好都走这里（ASST-31/33） */
+  window.Prefs = {
+    get: () => ({ ...ui, keys: { ...ui.keys } }),
+    set(patch) {
+      Object.assign(ui, patch || {});
+      saveUi();
+      applyUi();
+      if ($('uiModal').classList.contains('is-open')) {
+        $('uiScaleSeg').querySelectorAll('button').forEach((b) => b.classList.toggle('is-on', b.dataset.scale === ui.scale));
+        $('cursorSeg').querySelectorAll('button').forEach((b) => b.classList.toggle('is-on', b.dataset.cursor === ui.cursor));
+        $('cbMotion').checked = !!ui.motion;
+        renderKeymap();
+      }
+    },
+    setImmersive: (on) => setImmersive(!!on),
+    resetKeys() {
+      ui.keys = {};
+      saveUi();
+      renderKeymap();
+      Panel.toast('键位恢复出厂');
+    },
+    showTips: (force) => showTips(!!force),
+    openUi,
+  };
+
+  window.__app = { world, renderer, get tool() { return tool; }, setTool, undoStack, redoStack };
 })();
 

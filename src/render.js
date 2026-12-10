@@ -141,7 +141,11 @@
       needs = true;
     }
 
+    let motion = true;
+    function setMotion(on) { motion = !!on; if (!motion) puffs = []; }
+
     function addPuff(x, y, kind) {
+      if (!motion) return;
       const z = topZ(x, y) + 0.05;
       puffs.push({ x, y, z, t: 0, life: 0.75, kind: kind || 'dust' });
     }
@@ -914,6 +918,7 @@
       setLayers,
       setZones,
       addPuff,
+      setMotion,
       burst,
       hitTest,
       zoomAt,

@@ -17,7 +17,34 @@
     'export-json': { label: '存一份存档', hard: true, run: () => shareThen('exportJson') },
     'zones-off': { label: '隐藏计划标注图层', hard: false, run: () => setCheck('cbZones', false) },
     'zones-on': { label: '显示计划标注图层', hard: false, run: () => setCheck('cbZones', true) },
+    'motion-off': { label: '把动效关掉', hard: false, run: () => prefs({ motion: false }) },
+    'motion-on': { label: '把动效打开', hard: false, run: () => prefs({ motion: true }) },
+    'ui-sm': { label: '界面改小一点', hard: false, run: () => prefs({ scale: 'sm' }) },
+    'ui-md': { label: '界面回到标准大小', hard: false, run: () => prefs({ scale: 'md' }) },
+    'ui-lg': { label: '界面改大一点', hard: false, run: () => prefs({ scale: 'lg' }) },
+    'cursor-cross': { label: '光标换成准星', hard: false, run: () => prefs({ cursor: 'cross' }) },
+    'cursor-default': { label: '光标换回默认', hard: false, run: () => prefs({ cursor: 'default' }) },
+    immersive: { label: '进沉浸模式', hard: false, run: () => prefs({ immersive: true }) },
+    'immersive-off': { label: '退出沉浸模式', hard: false, run: () => prefs({ immersive: false }) },
+    'keys-reset': { label: '把快捷键恢复出厂', hard: false, run: () => prefs({ resetKeys: true }) },
+    'tips-again': { label: '再看一次欢迎提示', hard: false, run: () => prefs({ tips: true }) },
+    'ui-open': { label: '打开外观与操作', hard: false, run: () => click('openUi') },
+    'keys-open': { label: '打开快捷键设置', hard: false, run: () => click('openUi') },
   };
+
+  /* 界面偏好由 main.js 的 Prefs 负责落地；没接上就当没听见 */
+  function prefs(spec) {
+    const p = window.Prefs;
+    if (!p) return;
+    if (spec.immersive !== undefined) p.setImmersive(spec.immersive);
+    if (spec.resetKeys) p.resetKeys();
+    if (spec.tips) p.showTips(true);
+    const merge = { ...spec };
+    delete merge.immersive;
+    delete merge.resetKeys;
+    delete merge.tips;
+    if (Object.keys(merge).length) p.set(merge);
+  }
 
   function click(id) {
     const el = document.getElementById(id);
@@ -46,6 +73,7 @@
     { keys: ['导出', '保存', '分享', '图片', '存档'], a: '右侧上传按钮打开「保存与分享」：一张图片（PNG）、一份存档（JSON），也能打开之前的存档接着改。' },
     { keys: ['监督', '审批', '批准', '放手', '严格'], a: '设置里三档：每次都问、只在大范围改动前问、放手让它做。改档从下一次改动起生效。' },
     { keys: ['方案', '复用', '刚才那版'], a: '回执背面点「存成方案」，之后在运营台（右侧量杯按钮）里点「照这个再做一次」就能复用整份计划。' },
+    { keys: ['动效', '动画', '字号', '光标', '外观', '界面'], a: '设置面板最下面「外观与操作…」能改界面字号、动效、光标和键位，只动界面不动岛；也可以直接跟我说「把动效关掉」。' },
   ];
 
   function actionOf(text) {
@@ -56,6 +84,22 @@
     if (/标注|计划框/.test(t)) return /关|隐藏|收/.test(t) ? 'zones-off' : 'zones-on';
     if (/面板/.test(t) && /左|右/.test(t)) return /左/.test(t) ? 'dock-left' : 'dock-right';
     if (/取景|对准|整座岛|适应/.test(t)) return 'fit';
+    /* 外观与操作：只动界面，不动岛（ASST-31/33） */
+    if (/快捷键|键位/.test(t)) {
+      if (/恢复|默认|出厂/.test(t)) return 'keys-reset';
+      if (/设置|改|换|导/.test(t)) return 'keys-open';
+    }
+    if (/动效|动画|粒子/.test(t) && /关|停|不要|别/.test(t)) return 'motion-off';
+    if (/动效|动画|粒子/.test(t) && /开|打开|恢复/.test(t)) return 'motion-on';
+    if (/字号|字大|字小|界面.*(大|小)|缩放界面/.test(t)) {
+      if (/小/.test(t)) return 'ui-sm';
+      if (/大/.test(t)) return 'ui-lg';
+      if (/标准|正常|默认/.test(t)) return 'ui-md';
+    }
+    if (/光标|鼠标指针/.test(t)) return /准星|十字/.test(t) ? 'cursor-cross' : 'cursor-default';
+    if (/沉浸/.test(t)) return /退出|出来|离开/.test(t) ? 'immersive-off' : 'immersive';
+    if (/欢迎|新手|提示/.test(t) && /再|看|显示/.test(t)) return 'tips-again';
+    if (/外观|设置面板|界面设置/.test(t)) return 'ui-open';
     if (/导出|存成图片|截图|发我一张/.test(t)) return /存档|json|备份/i.test(t) ? 'export-json' : 'export-png';
     if (/存一份|备份|存档/.test(t)) return 'export-json';
     return null;

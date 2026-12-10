@@ -813,6 +813,128 @@ body.is-immersive .immersive-tip {
   color: var(--ink-soft);
 }
 
+/* 界面字号：只缩工具条、面板和弹窗，地图不动 */
+body[data-uiscale="sm"] .shelf-wrap,
+body[data-uiscale="sm"] .view-rail,
+body[data-uiscale="sm"] .hud-left,
+body[data-uiscale="sm"] .hud-right,
+body[data-uiscale="sm"] .panel,
+body[data-uiscale="sm"] .modal-mask,
+body[data-uiscale="sm"] .toast,
+body[data-uiscale="sm"] .tip-card {
+  zoom: 0.92;
+}
+
+body[data-uiscale="lg"] .shelf-wrap,
+body[data-uiscale="lg"] .view-rail,
+body[data-uiscale="lg"] .hud-left,
+body[data-uiscale="lg"] .hud-right,
+body[data-uiscale="lg"] .panel,
+body[data-uiscale="lg"] .modal-mask,
+body[data-uiscale="lg"] .toast,
+body[data-uiscale="lg"] .tip-card {
+  zoom: 1.1;
+}
+
+/* 关掉动效 */
+body.no-motion *,
+body.no-motion *::before,
+body.no-motion *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+}
+
+/* 准星光标 */
+body.cursor-cross #map {
+  cursor: crosshair !important;
+}
+
+/* 键位表 */
+.keymap-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 6px 10px;
+  margin: 4px 0 6px;
+}
+
+.keymap-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 9px;
+  border-radius: 10px;
+  border: 1px solid rgba(67, 65, 63, 0.12);
+  background: #fffdf2;
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+
+.keymap-item span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.keymap-item button {
+  flex: none;
+  min-width: 34px;
+  padding: 2px 7px;
+  border-radius: 7px;
+  border: 1px solid rgba(67, 65, 63, 0.18);
+  background: #fbf8e6;
+  font-family: inherit;
+  font-size: 11px;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.keymap-item.is-listening button {
+  border-color: #b48d46;
+  box-shadow: 0 0 0 2px rgba(180, 141, 70, 0.18);
+}
+
+/* 欢迎提示 */
+.tip-card {
+  position: fixed;
+  left: 22px;
+  bottom: 64px;
+  width: 288px;
+  padding: 16px 18px;
+  border-radius: 20px;
+  background: rgba(255, 253, 242, 0.97);
+  border: 1px solid rgba(180, 141, 70, 0.28);
+  box-shadow: 0 16px 34px rgba(92, 76, 42, 0.16);
+  font-size: 12.5px;
+  color: var(--ink-soft);
+  z-index: 45;
+}
+
+.tip-card b {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 13.5px;
+  color: var(--ink);
+}
+
+.tip-card p {
+  margin: 0 0 10px;
+  line-height: 1.65;
+}
+
+.tip-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+body.is-immersive .tip-card {
+  opacity: 0;
+  pointer-events: none;
+}
+
 .stage-item {
   display: flex;
   gap: 10px;

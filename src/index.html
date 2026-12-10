@@ -124,6 +124,15 @@
 
   <div class="immersive-tip" id="immersiveTip">沉浸模式 · 按 H 或 Esc 回来</div>
 
+  <div class="tip-card" id="tipCard" hidden>
+    <b>头一回用？</b>
+    <p>下面输入一句话就能让它动工，比如「在湾边建一座带木栈道的小渔村」。<br>计划出来会先等你看，批准后一格格长出来。</p>
+    <div class="tip-actions">
+      <button class="text-link" id="tipMore">看看快捷键</button>
+      <button class="btn btn-ghost btn-small" id="tipClose">知道了</button>
+    </div>
+  </div>
+
   <div class="modal-mask" id="settingsModal">
     <div class="modal" role="dialog" aria-label="助手设置">
       <h3>连接一个模型</h3>
@@ -183,6 +192,7 @@
         <span><kbd>Ctrl</kbd>+<kbd>Z</kbd>撤回一步</span>
         <span><kbd>Esc</kbd>关掉弹窗</span>
       </p>
+      <button class="text-link" id="openUi" type="button" style="margin-top:6px">外观与操作…</button>
       <div class="modal-actions">
         <button class="btn btn-ghost" data-close>取消</button>
         <button class="btn btn-primary" id="saveSettings" style="flex:none">保存并连接</button>
@@ -204,12 +214,63 @@
         <input id="linkField" readonly />
         <button class="btn btn-ghost" id="linkCopy" style="flex:none">复制</button>
       </div>
+      <div class="field" style="margin-top:14px">
+        <label for="shotFooter">图片脚注（一行，可留空）</label>
+        <input id="shotFooter" type="text" maxlength="60" placeholder="例如：给丽丽的岛 · 谷地工坊复刻">
+        <label class="check-row" style="padding:4px 0 0"><input type="checkbox" id="cbShotStats" checked> 脚注右边带上统计（格子 / 物件 / 日期）</label>
+        <label class="check-row" style="padding:2px 0 0"><input type="checkbox" id="cbShotThumb" checked> 右上角贴一张 3D 小样</label>
+      </div>
       <input type="file" id="importFile" accept="application/json,.json" hidden>
       <div class="legal">图片会连同当前视角、天气和计划标注一起导出；存档只认这个页面导出的 JSON；链接里只带地形和物件，不带密钥。</div>
       <div class="modal-actions">
         <button class="text-link" id="newIsland">换一座岛</button>
         <button class="text-link" id="resetWorld">把这座岛恢复成刚打开时的样子</button>
         <button class="btn btn-ghost" data-close>关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-mask" id="uiModal">
+    <div class="modal" role="dialog" aria-label="外观与操作">
+      <h3>外观与操作</h3>
+      <p class="lead">这些只动界面，不动岛；改完立刻生效，下次打开还记得。</p>
+      <div class="field">
+        <label>界面字号</label>
+        <div class="seg" id="uiScaleSeg">
+          <button data-scale="sm">小一点</button>
+          <button data-scale="md" class="is-on">标准</button>
+          <button data-scale="lg">大一点</button>
+        </div>
+        <div class="hint-line">地图本身不跟着缩，只有工具条、面板和弹窗会变。</div>
+      </div>
+      <div class="field">
+        <label>动效</label>
+        <label class="check-row" style="padding:0"><input type="checkbox" id="cbMotion" checked> 打开施工粒子、面板滑动这些动效</label>
+      </div>
+      <div class="field">
+        <label>光标</label>
+        <div class="seg" id="cursorSeg">
+          <button data-cursor="default" class="is-on">默认</button>
+          <button data-cursor="cross">准星</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>快捷键</label>
+        <div class="keymap-row" id="keymapRow"></div>
+        <div class="hint-line">点一个键位再按新键就改掉；按 Backspace 清空这一项，按 Esc 取消。</div>
+        <div class="btn-row wrap" style="margin-top:8px">
+          <button class="btn btn-ghost btn-small" id="keymapReset" type="button">恢复出厂键位</button>
+          <button class="btn btn-ghost btn-small" id="keymapImport" type="button">从文件读一份键位</button>
+          <button class="btn btn-ghost btn-small" id="keymapExport" type="button">导出一份键位</button>
+        </div>
+        <input type="file" id="keymapFile" accept="application/json,.json,.txt,text/plain" hidden>
+      </div>
+      <div class="field">
+        <label>提示</label>
+        <button class="text-link" id="showTips" type="button">再看一次欢迎提示</button>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" data-close>关掉</button>
       </div>
     </div>
   </div>

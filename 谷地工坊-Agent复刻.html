@@ -819,6 +819,128 @@ body.is-immersive .immersive-tip {
   color: var(--ink-soft);
 }
 
+/* 界面字号：只缩工具条、面板和弹窗，地图不动 */
+body[data-uiscale="sm"] .shelf-wrap,
+body[data-uiscale="sm"] .view-rail,
+body[data-uiscale="sm"] .hud-left,
+body[data-uiscale="sm"] .hud-right,
+body[data-uiscale="sm"] .panel,
+body[data-uiscale="sm"] .modal-mask,
+body[data-uiscale="sm"] .toast,
+body[data-uiscale="sm"] .tip-card {
+  zoom: 0.92;
+}
+
+body[data-uiscale="lg"] .shelf-wrap,
+body[data-uiscale="lg"] .view-rail,
+body[data-uiscale="lg"] .hud-left,
+body[data-uiscale="lg"] .hud-right,
+body[data-uiscale="lg"] .panel,
+body[data-uiscale="lg"] .modal-mask,
+body[data-uiscale="lg"] .toast,
+body[data-uiscale="lg"] .tip-card {
+  zoom: 1.1;
+}
+
+/* 关掉动效 */
+body.no-motion *,
+body.no-motion *::before,
+body.no-motion *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+}
+
+/* 准星光标 */
+body.cursor-cross #map {
+  cursor: crosshair !important;
+}
+
+/* 键位表 */
+.keymap-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 6px 10px;
+  margin: 4px 0 6px;
+}
+
+.keymap-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 9px;
+  border-radius: 10px;
+  border: 1px solid rgba(67, 65, 63, 0.12);
+  background: #fffdf2;
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+
+.keymap-item span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.keymap-item button {
+  flex: none;
+  min-width: 34px;
+  padding: 2px 7px;
+  border-radius: 7px;
+  border: 1px solid rgba(67, 65, 63, 0.18);
+  background: #fbf8e6;
+  font-family: inherit;
+  font-size: 11px;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.keymap-item.is-listening button {
+  border-color: #b48d46;
+  box-shadow: 0 0 0 2px rgba(180, 141, 70, 0.18);
+}
+
+/* 欢迎提示 */
+.tip-card {
+  position: fixed;
+  left: 22px;
+  bottom: 64px;
+  width: 288px;
+  padding: 16px 18px;
+  border-radius: 20px;
+  background: rgba(255, 253, 242, 0.97);
+  border: 1px solid rgba(180, 141, 70, 0.28);
+  box-shadow: 0 16px 34px rgba(92, 76, 42, 0.16);
+  font-size: 12.5px;
+  color: var(--ink-soft);
+  z-index: 45;
+}
+
+.tip-card b {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 13.5px;
+  color: var(--ink);
+}
+
+.tip-card p {
+  margin: 0 0 10px;
+  line-height: 1.65;
+}
+
+.tip-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+body.is-immersive .tip-card {
+  opacity: 0;
+  pointer-events: none;
+}
+
 .stage-item {
   display: flex;
   gap: 10px;
@@ -1484,6 +1606,15 @@ body.is-immersive .immersive-tip {
 
   <div class="immersive-tip" id="immersiveTip">沉浸模式 · 按 H 或 Esc 回来</div>
 
+  <div class="tip-card" id="tipCard" hidden>
+    <b>头一回用？</b>
+    <p>下面输入一句话就能让它动工，比如「在湾边建一座带木栈道的小渔村」。<br>计划出来会先等你看，批准后一格格长出来。</p>
+    <div class="tip-actions">
+      <button class="text-link" id="tipMore">看看快捷键</button>
+      <button class="btn btn-ghost btn-small" id="tipClose">知道了</button>
+    </div>
+  </div>
+
   <div class="modal-mask" id="settingsModal">
     <div class="modal" role="dialog" aria-label="助手设置">
       <h3>连接一个模型</h3>
@@ -1543,6 +1674,7 @@ body.is-immersive .immersive-tip {
         <span><kbd>Ctrl</kbd>+<kbd>Z</kbd>撤回一步</span>
         <span><kbd>Esc</kbd>关掉弹窗</span>
       </p>
+      <button class="text-link" id="openUi" type="button" style="margin-top:6px">外观与操作…</button>
       <div class="modal-actions">
         <button class="btn btn-ghost" data-close>取消</button>
         <button class="btn btn-primary" id="saveSettings" style="flex:none">保存并连接</button>
@@ -1564,12 +1696,63 @@ body.is-immersive .immersive-tip {
         <input id="linkField" readonly />
         <button class="btn btn-ghost" id="linkCopy" style="flex:none">复制</button>
       </div>
+      <div class="field" style="margin-top:14px">
+        <label for="shotFooter">图片脚注（一行，可留空）</label>
+        <input id="shotFooter" type="text" maxlength="60" placeholder="例如：给丽丽的岛 · 谷地工坊复刻">
+        <label class="check-row" style="padding:4px 0 0"><input type="checkbox" id="cbShotStats" checked> 脚注右边带上统计（格子 / 物件 / 日期）</label>
+        <label class="check-row" style="padding:2px 0 0"><input type="checkbox" id="cbShotThumb" checked> 右上角贴一张 3D 小样</label>
+      </div>
       <input type="file" id="importFile" accept="application/json,.json" hidden>
       <div class="legal">图片会连同当前视角、天气和计划标注一起导出；存档只认这个页面导出的 JSON；链接里只带地形和物件，不带密钥。</div>
       <div class="modal-actions">
         <button class="text-link" id="newIsland">换一座岛</button>
         <button class="text-link" id="resetWorld">把这座岛恢复成刚打开时的样子</button>
         <button class="btn btn-ghost" data-close>关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-mask" id="uiModal">
+    <div class="modal" role="dialog" aria-label="外观与操作">
+      <h3>外观与操作</h3>
+      <p class="lead">这些只动界面，不动岛；改完立刻生效，下次打开还记得。</p>
+      <div class="field">
+        <label>界面字号</label>
+        <div class="seg" id="uiScaleSeg">
+          <button data-scale="sm">小一点</button>
+          <button data-scale="md" class="is-on">标准</button>
+          <button data-scale="lg">大一点</button>
+        </div>
+        <div class="hint-line">地图本身不跟着缩，只有工具条、面板和弹窗会变。</div>
+      </div>
+      <div class="field">
+        <label>动效</label>
+        <label class="check-row" style="padding:0"><input type="checkbox" id="cbMotion" checked> 打开施工粒子、面板滑动这些动效</label>
+      </div>
+      <div class="field">
+        <label>光标</label>
+        <div class="seg" id="cursorSeg">
+          <button data-cursor="default" class="is-on">默认</button>
+          <button data-cursor="cross">准星</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>快捷键</label>
+        <div class="keymap-row" id="keymapRow"></div>
+        <div class="hint-line">点一个键位再按新键就改掉；按 Backspace 清空这一项，按 Esc 取消。</div>
+        <div class="btn-row wrap" style="margin-top:8px">
+          <button class="btn btn-ghost btn-small" id="keymapReset" type="button">恢复出厂键位</button>
+          <button class="btn btn-ghost btn-small" id="keymapImport" type="button">从文件读一份键位</button>
+          <button class="btn btn-ghost btn-small" id="keymapExport" type="button">导出一份键位</button>
+        </div>
+        <input type="file" id="keymapFile" accept="application/json,.json,.txt,text/plain" hidden>
+      </div>
+      <div class="field">
+        <label>提示</label>
+        <button class="text-link" id="showTips" type="button">再看一次欢迎提示</button>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" data-close>关掉</button>
       </div>
     </div>
   </div>
@@ -2345,7 +2528,11 @@ body.is-immersive .immersive-tip {
       needs = true;
     }
 
+    let motion = true;
+    function setMotion(on) { motion = !!on; if (!motion) puffs = []; }
+
     function addPuff(x, y, kind) {
+      if (!motion) return;
       const z = topZ(x, y) + 0.05;
       puffs.push({ x, y, z, t: 0, life: 0.75, kind: kind || 'dust' });
     }
@@ -3118,6 +3305,7 @@ body.is-immersive .immersive-tip {
       setLayers,
       setZones,
       addPuff,
+      setMotion,
       burst,
       hitTest,
       zoomAt,
@@ -3615,7 +3803,34 @@ body.is-immersive .immersive-tip {
     'export-json': { label: '存一份存档', hard: true, run: () => shareThen('exportJson') },
     'zones-off': { label: '隐藏计划标注图层', hard: false, run: () => setCheck('cbZones', false) },
     'zones-on': { label: '显示计划标注图层', hard: false, run: () => setCheck('cbZones', true) },
+    'motion-off': { label: '把动效关掉', hard: false, run: () => prefs({ motion: false }) },
+    'motion-on': { label: '把动效打开', hard: false, run: () => prefs({ motion: true }) },
+    'ui-sm': { label: '界面改小一点', hard: false, run: () => prefs({ scale: 'sm' }) },
+    'ui-md': { label: '界面回到标准大小', hard: false, run: () => prefs({ scale: 'md' }) },
+    'ui-lg': { label: '界面改大一点', hard: false, run: () => prefs({ scale: 'lg' }) },
+    'cursor-cross': { label: '光标换成准星', hard: false, run: () => prefs({ cursor: 'cross' }) },
+    'cursor-default': { label: '光标换回默认', hard: false, run: () => prefs({ cursor: 'default' }) },
+    immersive: { label: '进沉浸模式', hard: false, run: () => prefs({ immersive: true }) },
+    'immersive-off': { label: '退出沉浸模式', hard: false, run: () => prefs({ immersive: false }) },
+    'keys-reset': { label: '把快捷键恢复出厂', hard: false, run: () => prefs({ resetKeys: true }) },
+    'tips-again': { label: '再看一次欢迎提示', hard: false, run: () => prefs({ tips: true }) },
+    'ui-open': { label: '打开外观与操作', hard: false, run: () => click('openUi') },
+    'keys-open': { label: '打开快捷键设置', hard: false, run: () => click('openUi') },
   };
+
+  /* 界面偏好由 main.js 的 Prefs 负责落地；没接上就当没听见 */
+  function prefs(spec) {
+    const p = window.Prefs;
+    if (!p) return;
+    if (spec.immersive !== undefined) p.setImmersive(spec.immersive);
+    if (spec.resetKeys) p.resetKeys();
+    if (spec.tips) p.showTips(true);
+    const merge = { ...spec };
+    delete merge.immersive;
+    delete merge.resetKeys;
+    delete merge.tips;
+    if (Object.keys(merge).length) p.set(merge);
+  }
 
   function click(id) {
     const el = document.getElementById(id);
@@ -3644,6 +3859,7 @@ body.is-immersive .immersive-tip {
     { keys: ['导出', '保存', '分享', '图片', '存档'], a: '右侧上传按钮打开「保存与分享」：一张图片（PNG）、一份存档（JSON），也能打开之前的存档接着改。' },
     { keys: ['监督', '审批', '批准', '放手', '严格'], a: '设置里三档：每次都问、只在大范围改动前问、放手让它做。改档从下一次改动起生效。' },
     { keys: ['方案', '复用', '刚才那版'], a: '回执背面点「存成方案」，之后在运营台（右侧量杯按钮）里点「照这个再做一次」就能复用整份计划。' },
+    { keys: ['动效', '动画', '字号', '光标', '外观', '界面'], a: '设置面板最下面「外观与操作…」能改界面字号、动效、光标和键位，只动界面不动岛；也可以直接跟我说「把动效关掉」。' },
   ];
 
   function actionOf(text) {
@@ -3654,6 +3870,22 @@ body.is-immersive .immersive-tip {
     if (/标注|计划框/.test(t)) return /关|隐藏|收/.test(t) ? 'zones-off' : 'zones-on';
     if (/面板/.test(t) && /左|右/.test(t)) return /左/.test(t) ? 'dock-left' : 'dock-right';
     if (/取景|对准|整座岛|适应/.test(t)) return 'fit';
+    /* 外观与操作：只动界面，不动岛（ASST-31/33） */
+    if (/快捷键|键位/.test(t)) {
+      if (/恢复|默认|出厂/.test(t)) return 'keys-reset';
+      if (/设置|改|换|导/.test(t)) return 'keys-open';
+    }
+    if (/动效|动画|粒子/.test(t) && /关|停|不要|别/.test(t)) return 'motion-off';
+    if (/动效|动画|粒子/.test(t) && /开|打开|恢复/.test(t)) return 'motion-on';
+    if (/字号|字大|字小|界面.*(大|小)|缩放界面/.test(t)) {
+      if (/小/.test(t)) return 'ui-sm';
+      if (/大/.test(t)) return 'ui-lg';
+      if (/标准|正常|默认/.test(t)) return 'ui-md';
+    }
+    if (/光标|鼠标指针/.test(t)) return /准星|十字/.test(t) ? 'cursor-cross' : 'cursor-default';
+    if (/沉浸/.test(t)) return /退出|出来|离开/.test(t) ? 'immersive-off' : 'immersive';
+    if (/欢迎|新手|提示/.test(t) && /再|看|显示/.test(t)) return 'tips-again';
+    if (/外观|设置面板|界面设置/.test(t)) return 'ui-open';
     if (/导出|存成图片|截图|发我一张/.test(t)) return /存档|json|备份/i.test(t) ? 'export-json' : 'export-png';
     if (/存一份|备份|存档/.test(t)) return 'export-json';
     return null;
@@ -4465,16 +4697,18 @@ body.is-immersive .immersive-tip {
         <div class="plan-foot">可以说得具体一点，比如「西北的山坡」「东边靠海的空地」。选一个只会填进输入框，不会替你发出去。</div></div>`;
     }
     if (t.status === 'error' && t.error) {
+      const kind = t.error.kind || '';
+      const account = kind === 'account';
       h += `<div class="sheet">
-        <span class="result-badge err">! 这一步没发出去</span>
+        <span class="result-badge err">${account ? '! 账号还没就绪' : '! 这一步没发出去'}</span>
         <p class="err-text">${esc(t.error.text || '请求失败了。')}</p>
         ${t.error.detail ? `<div class="err-detail">${esc(t.error.detail)}</div>` : ''}
         <div class="btn-row">
           <button class="btn btn-primary btn-small" data-act="retry">重试</button>
-          <button class="btn btn-ghost btn-small" data-act="fix-key">改密钥</button>
+          ${account ? '' : '<button class="btn btn-ghost btn-small" data-act="fix-key">改密钥</button>'}
           <button class="btn btn-ghost btn-small" data-act="use-local">用本地规划器</button>
         </div>
-        <div class="plan-foot">地图没有被改动。</div>
+        <div class="plan-foot">${account ? '密钥留在原处，没有清掉；地图没有被改动。' : '地图没有被改动。'}</div>
       </div>`;
     }
     if (t.plan && (t.status === 'await' || t.status === 'await-step' || t.status === 'building' || t.status === 'paused' || t.status === 'stopped')) {
@@ -5945,7 +6179,12 @@ body.is-immersive .immersive-tip {
     return s.replace(/sk-[A-Za-z0-9_\-]{6,}/g, 'sk-***');
   }
 
-  function faultOf(status) {
+  function faultOf(status, detail) {
+    const raw = String(detail || '');
+    /* 账号在服务商那边还没办完（没验证邮箱、没关联账号）——密钥本身没错，别让人重填（ASST-29） */
+    if (/verify|verify your|not.?linked|link your|activat|not activated|not ready|account.*(setup|complet)|未验证|未关联|未激活|账号未|账户未/i.test(raw)) {
+      return { kind: 'account', text: '这个账号在对方那边还没就绪（邮箱没验证，或还没关联账号）。密钥先留着，办完再点「重试」。' };
+    }
     if (status === 401 || status === 403) return { kind: 'key', text: '对方不认这把密钥。检查有没有复制少字符，或换一把。' };
     if (status === 404 || status === 405) return { kind: 'base', text: '这个地址没有可用的对话接口。OpenAI 兼容的网关通常以 /v1 结尾。' };
     if (status === 429) return { kind: 'rate', text: '请求太密，被对方限流了。等半分钟再试。' };
@@ -6097,7 +6336,7 @@ body.is-immersive .immersive-tip {
     if (!res.ok) {
       let detail = '';
       try { detail = scrub((await res.text()).slice(0, 160)); } catch (e) { /* 忽略 */ }
-      const f = faultOf(res.status);
+      const f = faultOf(res.status, detail);
       return { err: { ...f, detail } };
     }
     let data;
@@ -6604,6 +6843,7 @@ body.is-immersive .immersive-tip {
 
   let tool = 'browse';
   let undoStack = [];
+  let redoStack = [];
   let strokeSnapshot = null;
   let drag = null;
   let lastCellKey = '';
@@ -6660,7 +6900,7 @@ body.is-immersive .immersive-tip {
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
   canvas.addEventListener('pointerdown', (e) => {
-    canvas.setPointerCapture(e.pointerId);
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* 合成事件没有真实指针，忽略 */ }
     const p = localPoint(e);
     const cell = cellAt(e);
     if (e.button === 2 || e.button === 1 || (tool === 'browse' && e.altKey)) {
@@ -6720,6 +6960,7 @@ body.is-immersive .immersive-tip {
   function endDrag() {
     if (drag && drag.mode === 'paint' && strokeSnapshot) {
       undoStack.push(strokeSnapshot);
+      redoStack.length = 0;
       strokeSnapshot = null;
       if (Panel.state.state === 'idle' || !Panel.state.active) Panel.render();
     }
@@ -6743,6 +6984,7 @@ body.is-immersive .immersive-tip {
   function pushUndo() {
     undoStack.push(World.snapshot(world, '手动编辑', 'user'));
     if (undoStack.length > 24) undoStack.shift();
+    redoStack.length = 0;
   }
 
   function paint(cell) {
@@ -6784,7 +7026,47 @@ body.is-immersive .immersive-tip {
     renderer.addPuff(x, y, tool === 'water' ? 'water' : tool === 'tree' || tool === 'house' ? 'green' : 'dust');
   }
 
-  /* ---------- 快捷键（ASST-31 的一部分） ---------- */
+  /* ---------- 界面偏好：字号 / 动效 / 光标 / 键位（ASST-31 的一部分） ---------- */
+
+  const UI_KEY = 'petit-clone-ui';
+  const KEY_ACTIONS = [
+    { id: 'grid', name: '网格开关', def: 'g' },
+    { id: 'view', name: '2D / 3D', def: 'v' },
+    { id: 'fit', name: '取景', def: 'f' },
+    { id: 'immersive', name: '沉浸模式', def: 'h' },
+    { id: 'tips', name: '欢迎提示', def: '?' },
+  ];
+  const UI_DEFAULTS = {
+    scale: 'md',
+    motion: true,
+    cursor: 'default',
+    keys: {},
+    tipsSeen: false,
+    shotFooter: '',
+    shotStats: true,
+    shotThumb: true,
+  };
+  let ui = loadUi();
+
+  function loadUi() {
+    let raw = {};
+    try { raw = JSON.parse(localStorage.getItem(UI_KEY) || '{}') || {}; } catch (e) { raw = {}; }
+    const out = { ...UI_DEFAULTS, ...raw };
+    out.keys = Object.assign({}, raw.keys || {});
+    return out;
+  }
+  function saveUi() {
+    try { localStorage.setItem(UI_KEY, JSON.stringify(ui)); } catch (e) { /* 存不下就算了 */ }
+  }
+  function keyOf(action) {
+    return ui.keys[action] !== undefined ? ui.keys[action] : (KEY_ACTIONS.find((a) => a.id === action) || {}).def || '';
+  }
+  function applyUi() {
+    document.body.dataset.uiscale = ui.scale || 'md';
+    document.body.classList.toggle('no-motion', !ui.motion);
+    document.body.classList.toggle('cursor-cross', ui.cursor === 'cross');
+    if (renderer.setMotion) renderer.setMotion(!!ui.motion);
+  }
 
   let immersive = false;
   function setImmersive(on) {
@@ -6795,21 +7077,44 @@ body.is-immersive .immersive-tip {
       renderer.resize();
       renderer.fit(0.92);
     }, 380);
-    if (on) Panel.toast('沉浸模式 · 按 H 或 Esc 回来');
+    if (on) Panel.toast('沉浸模式 · 按 ' + (keyOf('immersive') || 'H').toUpperCase() + ' 或 Esc 回来');
+  }
+
+  function stepBack() {
+    const s = undoStack.pop();
+    if (!s) { Panel.toast('没有可以撤回的编辑'); return; }
+    redoStack.push(World.snapshot(world, '重做前', 'user'));
+    World.restore(world, s);
+    renderer.invalidate();
+    Panel.render();
+    Panel.toast('撤回一步');
+  }
+
+  function stepForward() {
+    const s = redoStack.pop();
+    if (!s) { Panel.toast('没有可以重做的编辑'); return; }
+    undoStack.push(World.snapshot(world, '再撤回', 'user'));
+    World.restore(world, s);
+    renderer.invalidate();
+    Panel.render();
+    Panel.toast('又做回来了');
+  }
+
+  function runKey(id) {
+    if (id === 'grid') $('gridBtn').click();
+    else if (id === 'view') $('viewBtn').click();
+    else if (id === 'fit') { renderer.fit(0.92); Panel.toast('取景回来了'); }
+    else if (id === 'immersive') setImmersive(!immersive);
+    else if (id === 'tips') showTips(true);
   }
 
   window.addEventListener('keydown', (e) => {
+    if (listening) return;
     const inField = /input|textarea|select/i.test(document.activeElement && document.activeElement.tagName);
     const key = (e.key || '').toLowerCase();
     if ((e.ctrlKey || e.metaKey) && key === 'z' && !inField) {
       e.preventDefault();
-      const s = undoStack.pop();
-      if (s) {
-        World.restore(world, s);
-        renderer.invalidate();
-        Panel.render();
-        Panel.toast('撤回一步');
-      }
+      if (e.shiftKey) stepForward(); else stepBack();
       return;
     }
     if (e.key === 'Escape') {
@@ -6819,12 +7124,172 @@ body.is-immersive .immersive-tip {
       return;
     }
     if (inField || e.ctrlKey || e.metaKey || e.altKey) return;
-
-    if (key === 'g') { $('gridBtn').click(); }
-    else if (key === 'v') { $('viewBtn').click(); }
-    else if (key === 'f') { renderer.fit(0.92); Panel.toast('取景回来了'); }
-    else if (key === 'h') { setImmersive(!immersive); }
+    if (!key) return;
+    const hit = KEY_ACTIONS.find((a) => String(keyOf(a.id)).toLowerCase() === key);
+    if (hit) runKey(hit.id);
   });
+
+  /* ---------- 「外观与操作」弹窗 ---------- */
+
+  let listening = '';
+  function renderKeymap() {
+    const row = $('keymapRow');
+    if (!row) return;
+    row.innerHTML = KEY_ACTIONS.map((a) => {
+      const k = keyOf(a.id);
+      const label = k ? (k.length === 1 ? k.toUpperCase() : k) : '空';
+      return `<div class="keymap-item${listening === a.id ? ' is-listening' : ''}" data-key-item="${a.id}">
+        <span>${a.name}</span>
+        <button type="button" data-key-edit="${a.id}">${listening === a.id ? '按键…' : label}</button>
+      </div>`;
+    }).join('');
+  }
+  function openUi() {
+    $('uiScaleSeg').querySelectorAll('button').forEach((b) => b.classList.toggle('is-on', b.dataset.scale === ui.scale));
+    $('cursorSeg').querySelectorAll('button').forEach((b) => b.classList.toggle('is-on', b.dataset.cursor === ui.cursor));
+    $('cbMotion').checked = !!ui.motion;
+    renderKeymap();
+    $('uiModal').classList.add('is-open');
+  }
+
+  $('openUi').addEventListener('click', openUi);
+
+  $('uiScaleSeg').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-scale]');
+    if (!b) return;
+    ui.scale = b.dataset.scale;
+    saveUi();
+    applyUi();
+    $('uiScaleSeg').querySelectorAll('button').forEach((x) => x.classList.toggle('is-on', x === b));
+    Panel.toast(ui.scale === 'sm' ? '界面小一点' : ui.scale === 'lg' ? '界面大一点' : '界面回到标准大小');
+  });
+
+  $('cursorSeg').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-cursor]');
+    if (!b) return;
+    ui.cursor = b.dataset.cursor;
+    saveUi();
+    applyUi();
+    $('cursorSeg').querySelectorAll('button').forEach((x) => x.classList.toggle('is-on', x === b));
+  });
+
+  $('cbMotion').addEventListener('change', () => {
+    ui.motion = $('cbMotion').checked;
+    saveUi();
+    applyUi();
+    Panel.toast(ui.motion ? '动效打开了' : '动效关掉了，施工不再有粒子');
+  });
+
+  $('keymapRow').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-key-edit]');
+    if (!b) return;
+    listening = listening === b.dataset.keyEdit ? '' : b.dataset.keyEdit;
+    renderKeymap();
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (!listening) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const which = listening;
+    if (e.key === 'Escape') { listening = ''; renderKeymap(); return; }
+    if (e.key === 'Backspace' || e.key === 'Delete') {
+      ui.keys[which] = '';
+      listening = '';
+      saveUi();
+      renderKeymap();
+      Panel.toast('这一项先空着');
+      return;
+    }
+    const k = String(e.key || '').toLowerCase();
+    if (!k || k.length > 8) return;
+    const clash = KEY_ACTIONS.find((a) => a.id !== which && String(keyOf(a.id)).toLowerCase() === k);
+    ui.keys[which] = k;
+    if (clash) ui.keys[clash.id] = '';
+    listening = '';
+    saveUi();
+    renderKeymap();
+    Panel.toast(clash ? `「${k.toUpperCase()}」从「${clash.name}」挪过来了` : `改成「${k.toUpperCase()}」`);
+  }, true);
+
+  $('keymapReset').addEventListener('click', () => {
+    ui.keys = {};
+    saveUi();
+    renderKeymap();
+    Panel.toast('键位恢复出厂');
+  });
+
+  $('keymapExport').addEventListener('click', () => {
+    const map = {};
+    KEY_ACTIONS.forEach((a) => { map[a.id] = keyOf(a.id); });
+    const blob = new Blob([JSON.stringify({ app: 'petit-clone', keys: map }, null, 2)], { type: 'application/json' });
+    download('谷地工坊-键位-' + Date.now() + '.json', URL.createObjectURL(blob), true);
+    Panel.toast('键位文件存到下载文件夹了');
+  });
+
+  $('keymapImport').addEventListener('click', () => $('keymapFile').click());
+  $('keymapFile').addEventListener('change', () => {
+    const f = $('keymapFile').files && $('keymapFile').files[0];
+    if (!f) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const text = String(reader.result || '');
+      const got = parseKeymap(text);
+      if (!got) { Panel.toast('这份文件里没读出键位'); return; }
+      ui.keys = Object.assign({}, ui.keys, got);
+      saveUi();
+      renderKeymap();
+      Panel.toast(`读了 ${Object.keys(got).length} 个键位`);
+    };
+    reader.readAsText(f);
+    $('keymapFile').value = '';
+  });
+
+  /* 支持两种：本页导出的 JSON，或一行一条的「action = key」文本 */
+  function parseKeymap(text) {
+    const out = {};
+    try {
+      const j = JSON.parse(text);
+      const src = j && j.keys ? j.keys : j;
+      if (src && typeof src === 'object') {
+        Object.keys(src).forEach((k) => {
+          if (KEY_ACTIONS.some((a) => a.id === k)) out[k] = String(src[k] || '').toLowerCase();
+        });
+        return Object.keys(out).length ? out : null;
+      }
+    } catch (e) { /* 不是 JSON，按文本读 */ }
+    String(text || '').split(/\r?\n/).forEach((line) => {
+      const m = line.match(/^\s*([a-z-]+)\s*[=:]\s*(\S+)\s*$/i);
+      if (!m) return;
+      const id = m[1].toLowerCase();
+      if (KEY_ACTIONS.some((a) => a.id === id)) out[id] = m[2].toLowerCase();
+    });
+    return Object.keys(out).length ? out : null;
+  }
+
+  /* ---------- 欢迎提示 ---------- */
+
+  function showTips(force) {
+    if (!force && ui.tipsSeen) return;
+    $('tipCard').hidden = false;
+  }
+  function hideTips() {
+    $('tipCard').hidden = true;
+  }
+  $('tipClose').addEventListener('click', () => {
+    ui.tipsSeen = true;
+    saveUi();
+    hideTips();
+  });
+  $('tipMore').addEventListener('click', () => {
+    ui.tipsSeen = true;
+    saveUi();
+    hideTips();
+    openUi();
+  });
+
+  applyUi();
+  setTimeout(() => showTips(false), 700);
 
   /* ---------- 视图 ---------- */
 
@@ -6887,7 +7352,25 @@ body.is-immersive .immersive-tip {
 
   /* ---------- 分享 ---------- */
 
-  $('shareBtn').addEventListener('click', () => $('shareModal').classList.add('is-open'));
+  $('shareBtn').addEventListener('click', () => {
+    $('shotFooter').value = ui.shotFooter || '';
+    $('cbShotStats').checked = !!ui.shotStats;
+    $('cbShotThumb').checked = !!ui.shotThumb;
+    $('shareModal').classList.add('is-open');
+  });
+
+  $('shotFooter').addEventListener('input', () => {
+    ui.shotFooter = $('shotFooter').value.slice(0, 60);
+    saveUi();
+  });
+  $('cbShotStats').addEventListener('change', () => {
+    ui.shotStats = $('cbShotStats').checked;
+    saveUi();
+  });
+  $('cbShotThumb').addEventListener('change', () => {
+    ui.shotThumb = $('cbShotThumb').checked;
+    saveUi();
+  });
 
   function download(name, url, revoke) {
     const a = document.createElement('a');
@@ -6899,13 +7382,85 @@ body.is-immersive .immersive-tip {
     if (revoke) setTimeout(() => URL.revokeObjectURL(url), 4000);
   }
 
-  $('exportPng').addEventListener('click', () => {
+  /* 分享图：把脚注与 3D 小样画在导出的那张图上（ASST-31 里示范图选项的简化版） */
+  function shootPicture() {
     renderer.draw();
-    const url = canvas.toDataURL('image/png');
-    download('谷地工坊-复刻-' + Date.now() + '.png', url);
-    $('shareModal').classList.remove('is-open');
-    Panel.toast('图片已存到下载文件夹');
-  });
+    const w = canvas.width;
+    const h = canvas.height;
+    const out = document.createElement('canvas');
+    out.width = w;
+    out.height = h;
+    const g = out.getContext('2d');
+    g.drawImage(canvas, 0, 0);
+
+    const scale = Math.min(2, window.devicePixelRatio || 1);
+    const footer = String(ui.shotFooter || '').trim();
+    const stats = ui.shotStats
+      ? `${World.W}×${World.H} 格 · ${world.objects.filter((o) => !o.dead).length} 件物件 · ${new Date().toLocaleDateString('zh-CN')}`
+      : '';
+    const line = [footer, stats].filter(Boolean).join('  ·  ');
+
+    const pad = Math.round(18 * scale);
+    const barH = line ? Math.round(34 * scale) : 0;
+    if (barH) {
+      const grad = g.createLinearGradient(0, h - barH - 30 * scale, 0, h);
+      grad.addColorStop(0, 'rgba(253,251,224,0)');
+      grad.addColorStop(1, 'rgba(253,251,224,0.94)');
+      g.fillStyle = grad;
+      g.fillRect(0, h - barH - 30 * scale, w, barH + 30 * scale);
+      g.fillStyle = '#43413F';
+      g.font = `500 ${Math.round(13 * scale)}px "PingFang SC","Microsoft YaHei",system-ui,sans-serif`;
+      g.textBaseline = 'middle';
+      g.fillText(line.length > 68 ? line.slice(0, 67) + '…' : line, pad, h - barH / 2);
+    }
+
+    if (ui.shotThumb) {
+      const tw = Math.round(196 * scale);
+      const th = Math.round(110 * scale);
+      const x = w - tw - pad;
+      const y = pad;
+      g.save();
+      g.shadowColor = 'rgba(60,48,26,0.18)';
+      g.shadowBlur = 14 * scale;
+      g.fillStyle = 'rgba(255,253,242,0.94)';
+      roundRectPath(g, x, y, tw, th, 12 * scale);
+      g.fill();
+      g.restore();
+      const thumb = renderer.snapshotThumb(tw, th);
+      if (thumb) {
+        g.save();
+        roundRectPath(g, x + 4 * scale, y + 4 * scale, tw - 8 * scale, th - 8 * scale, 9 * scale);
+        g.clip();
+        const img = new Image();
+        img.onload = () => {
+          g.drawImage(img, x + 4 * scale, y + 4 * scale, tw - 8 * scale, th - 8 * scale);
+          finish();
+        };
+        img.onerror = () => finish();
+        img.src = thumb;
+        return;
+      }
+    }
+    finish();
+
+    function finish() {
+      download('谷地工坊-复刻-' + Date.now() + '.png', out.toDataURL('image/png'));
+      $('shareModal').classList.remove('is-open');
+      Panel.toast('图片已存到下载文件夹');
+    }
+  }
+
+  function roundRectPath(g, x, y, w, h, r) {
+    g.beginPath();
+    g.moveTo(x + r, y);
+    g.arcTo(x + w, y, x + w, y + h, r);
+    g.arcTo(x + w, y + h, x, y + h, r);
+    g.arcTo(x, y + h, x, y, r);
+    g.arcTo(x, y, x + w, y, r);
+    g.closePath();
+  }
+
+  $('exportPng').addEventListener('click', shootPicture);
 
   $('exportJson').addEventListener('click', () => {
     renderer.draw();
@@ -7045,7 +7600,32 @@ body.is-immersive .immersive-tip {
   renderer.attach(canvas);
   boot();
 
-  window.__app = { world, renderer, get tool() { return tool; }, setTool, undoStack };
+  /* 给意图路由用的一层薄壳：助手改界面偏好都走这里（ASST-31/33） */
+  window.Prefs = {
+    get: () => ({ ...ui, keys: { ...ui.keys } }),
+    set(patch) {
+      Object.assign(ui, patch || {});
+      saveUi();
+      applyUi();
+      if ($('uiModal').classList.contains('is-open')) {
+        $('uiScaleSeg').querySelectorAll('button').forEach((b) => b.classList.toggle('is-on', b.dataset.scale === ui.scale));
+        $('cursorSeg').querySelectorAll('button').forEach((b) => b.classList.toggle('is-on', b.dataset.cursor === ui.cursor));
+        $('cbMotion').checked = !!ui.motion;
+        renderKeymap();
+      }
+    },
+    setImmersive: (on) => setImmersive(!!on),
+    resetKeys() {
+      ui.keys = {};
+      saveUi();
+      renderKeymap();
+      Panel.toast('键位恢复出厂');
+    },
+    showTips: (force) => showTips(!!force),
+    openUi,
+  };
+
+  window.__app = { world, renderer, get tool() { return tool; }, setTool, undoStack, redoStack };
 })();
 
 </script>

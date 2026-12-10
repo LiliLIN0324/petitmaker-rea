@@ -288,16 +288,18 @@
         <div class="plan-foot">可以说得具体一点，比如「西北的山坡」「东边靠海的空地」。选一个只会填进输入框，不会替你发出去。</div></div>`;
     }
     if (t.status === 'error' && t.error) {
+      const kind = t.error.kind || '';
+      const account = kind === 'account';
       h += `<div class="sheet">
-        <span class="result-badge err">! 这一步没发出去</span>
+        <span class="result-badge err">${account ? '! 账号还没就绪' : '! 这一步没发出去'}</span>
         <p class="err-text">${esc(t.error.text || '请求失败了。')}</p>
         ${t.error.detail ? `<div class="err-detail">${esc(t.error.detail)}</div>` : ''}
         <div class="btn-row">
           <button class="btn btn-primary btn-small" data-act="retry">重试</button>
-          <button class="btn btn-ghost btn-small" data-act="fix-key">改密钥</button>
+          ${account ? '' : '<button class="btn btn-ghost btn-small" data-act="fix-key">改密钥</button>'}
           <button class="btn btn-ghost btn-small" data-act="use-local">用本地规划器</button>
         </div>
-        <div class="plan-foot">地图没有被改动。</div>
+        <div class="plan-foot">${account ? '密钥留在原处，没有清掉；地图没有被改动。' : '地图没有被改动。'}</div>
       </div>`;
     }
     if (t.plan && (t.status === 'await' || t.status === 'await-step' || t.status === 'building' || t.status === 'paused' || t.status === 'stopped')) {
@@ -1768,7 +1770,12 @@
     return s.replace(/sk-[A-Za-z0-9_\-]{6,}/g, 'sk-***');
   }
 
-  function faultOf(status) {
+  function faultOf(status, detail) {
+    const raw = String(detail || '');
+    /* 账号在服务商那边还没办完（没验证邮箱、没关联账号）——密钥本身没错，别让人重填（ASST-29） */
+    if (/verify|verify your|not.?linked|link your|activat|not activated|not ready|account.*(setup|complet)|未验证|未关联|未激活|账号未|账户未/i.test(raw)) {
+      return { kind: 'account', text: '这个账号在对方那边还没就绪（邮箱没验证，或还没关联账号）。密钥先留着，办完再点「重试」。' };
+    }
     if (status === 401 || status === 403) return { kind: 'key', text: '对方不认这把密钥。检查有没有复制少字符，或换一把。' };
     if (status === 404 || status === 405) return { kind: 'base', text: '这个地址没有可用的对话接口。OpenAI 兼容的网关通常以 /v1 结尾。' };
     if (status === 429) return { kind: 'rate', text: '请求太密，被对方限流了。等半分钟再试。' };
@@ -1920,7 +1927,7 @@
     if (!res.ok) {
       let detail = '';
       try { detail = scrub((await res.text()).slice(0, 160)); } catch (e) { /* 忽略 */ }
-      const f = faultOf(res.status);
+      const f = faultOf(res.status, detail);
       return { err: { ...f, detail } };
     }
     let data;
