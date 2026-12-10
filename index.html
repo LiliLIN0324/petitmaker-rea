@@ -1164,6 +1164,7 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
       <label class="check-row"><input type="checkbox" id="cbGrid"> 网格</label>
       <label class="check-row"><input type="checkbox" id="cbObjects" checked> 物件</label>
       <label class="check-row"><input type="checkbox" id="cbZones" checked> 计划标注</label>
+      <label class="check-row"><input type="checkbox" id="cbZoneLock"> 锁定计划标注（助手不写）</label>
       <label class="check-row"><input type="checkbox" id="cbLabels" checked> 标注文字</label>
     </div>
   </main>
@@ -3262,6 +3263,7 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
     if (t.status === 'paused') return 'paused';
     if (t.status === 'done') return 'done';
     if (t.status === 'stopped') return 'stopped';
+    if (t.status === 'refused') return 'stopped';
     if (t.status === 'error') return 'stopped';
     if (t.status === 'clarify') return 'idle';
     return 'idle';
@@ -3282,6 +3284,7 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
       case 'done': return t.undone ? { title: '已撤回', sub: '岛回到开工前' } : { title: '全部完成', sub: `${t.changeCount || 0} 处改动` };
       case 'stopped': return { title: '已停止', sub: '已经建好的部分留在岛上' };
       case 'error': return { title: '没连上', sub: '这一步没发出去' };
+      case 'refused': return { title: '这句话没发出去', sub: '没过本地检查' };
       case 'clarify': return { title: '想确认一下', sub: '还差一点信息' };
       default: return { title: '等待指令', sub: '' };
     }
@@ -3385,6 +3388,13 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
       h += `<div class="sheet plain"><div class="order-text"><span class="who">你</span><span>${esc(txt)}</span></div>
         <div style="margin-top:6px;font-size:12px;color:var(--ink-soft)">她：记下了，这一步做完就照办。</div></div>`;
     });
+    if (t.status === 'refused') {
+      h += `<div class="sheet">
+        <span class="result-badge err">! 这句话没有发出去</span>
+        <p class="err-text">这句话没过本机的文字检查（导出时用的也是这份），所以没有发给模型，岛上也没有动。</p>
+        <div class="plan-foot">换个说法再试一次就行。</div>
+      </div>`;
+    }
     if (t.status === 'thinking') {
       h += `<div class="sheet"><div class="nap"><span class="zzz">· · ·</span><span>正在读地图、拆步骤…</span></div></div>`;
     }
@@ -3456,7 +3466,7 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
           : '';
 
     const footer = t.status === 'await'
-      ? `<div class="plan-foot">标记 ⚑ 的步骤我会再和你确认。</div>
+      ? `<div class="plan-foot">标着「检查点」的步骤我会再和你确认。</div>
          <div class="btn-row">
            <button class="btn btn-primary" data-act="approve">批准</button>
            <button class="btn btn-ghost" data-act="replan">换一份计划</button>
@@ -3483,6 +3493,7 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
           <span class="plan-meta">${total} 个阶段${checkpoints ? `、${checkpoints} 个检查点` : ''}</span>
         </div>
         <div class="plan-note">${note || esc(plan.summary)}</div>
+        ${t.annotOff ? '<div class="plan-foot" style="margin:6px 0 0">计划标注图层锁着，这次不在地图上画框，计划按文字给你。</div>' : ''}
         <ul class="${t.status === 'await' ? 'stages' : 'todo'}">${stages}</ul>
         ${footer}
       </div>`;
@@ -3559,7 +3570,7 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
     recountReceipt(t);
     t.thumb = renderer.snapshotThumb(420, 220);
     renderer.invalidate();
-    renderer.setZones(t.plan.zones || []);
+    drawZones(t.plan.zones || []);
     render({ top: true });
     toast('撤回了一步');
   }
@@ -3642,6 +3653,30 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
     ta.style.height = Math.min(84, ta.scrollHeight) + 'px';
   }
 
+  /* ---------- 本地文本检查（和导出共用的一份词表，ASST-18/19） ---------- */
+
+  const SCREEN = [
+    '炸弹', '炸药', '爆炸物', '制毒', '毒品', '冰毒', '枪支', '买枪',
+    '色情', '裸照', '强暴', '自杀', '自残', '恐怖袭击',
+  ];
+
+  function screen(text) {
+    const s = String(text || '');
+    return !SCREEN.some((w) => s.indexOf(w) >= 0);
+  }
+
+  /* 标注图层被隐藏或锁住时，助手不写标注，计划只给文字（ASST-23） */
+  function annotOff() {
+    const cb = document.getElementById('cbZones');
+    const lock = document.getElementById('cbZoneLock');
+    return (cb && !cb.checked) || (lock && lock.checked);
+  }
+
+  function drawZones(zones) {
+    if (!renderer) return;
+    renderer.setZones(annotOff() ? [] : (zones || []));
+  }
+
   function sendOrder(text) {
     const order = String(text || '').trim();
     if (!order) return;
@@ -3654,6 +3689,26 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
     }
     if (session.active && session.active.status === 'await-step') {
       return guidePendingStage(order);
+    }
+    if (!screen(order)) {
+      const turn = {
+        id: 't' + Date.now(),
+        order,
+        status: 'refused',
+        plan: null,
+        results: [],
+        notes: [],
+        startedAt: Date.now(),
+        endedAt: Date.now(),
+        stageIdx: 0,
+        changeCount: 0,
+      };
+      session.turns.push(turn);
+      session.active = turn;
+      $('composer').value = '';
+      autoGrow();
+      render();
+      return;
     }
     const turn = {
       id: 't' + Date.now(),
@@ -3728,7 +3783,8 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
       plan.stages.forEach((s) => { if (s.kind === 'read') s.detail = s.detail || ''; });
       turn.plan = plan;
       turn.status = 'await';
-      renderer.setZones(plan.zones || []);
+      turn.annotOff = annotOff();
+      drawZones(plan.zones || []);
       render();
       if (session.settings.supervision === 'auto') setTimeout(() => approvePlan(), 650);
     }, delay);
@@ -3759,6 +3815,12 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
 
   function noteDuringBuild(text) {
     const t = session.active;
+    if (!screen(text)) {
+      $('composer').value = '';
+      autoGrow();
+      toast('这句话没过本地检查，没有发出去；任务照常继续');
+      return;
+    }
     t.notes.push(text);
     const st = Planner.noteStage(text, world);
     if (st) {
@@ -3799,7 +3861,8 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
       t.plan = plan;
       t.results = [];
       t.status = 'await';
-      renderer.setZones(plan.zones || []);
+      t.annotOff = annotOff();
+      drawZones(plan.zones || []);
       render();
     }, 700);
   }
@@ -3820,6 +3883,12 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
   function guidePendingStage(text) {
     const t = session.active;
     if (!t || !job) return;
+    if (!screen(text)) {
+      $('composer').value = '';
+      autoGrow();
+      toast('这句话没过本地检查，这一步还等你点头');
+      return;
+    }
     t.notes.push(text);
     const st = Planner.noteStage(text, world);
     if (st) {
@@ -4053,7 +4122,7 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
     t.changeCount = 0;
     t.receipt = { ...(t.receipt || {}), summary: '已撤回，岛回到开工前。' };
     renderer.invalidate();
-    renderer.setZones([]);
+    drawZones(t.plan.zones || []);
     session.state = 'idle';
     clearPersistedJob();
     render({ top: true });
