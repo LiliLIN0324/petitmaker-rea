@@ -683,7 +683,7 @@
 
   /* 换一座岛：先把正在跑的活儿停下，再换地形（ASST-26：换图即停） */
   $('newIsland').addEventListener('click', () => {
-    if (Panel.stopTask) Panel.stopTask();
+    if (Panel.stopTask) Panel.stopTask('map');
     const seed = (Date.now() % 1000000) + 1;
     const next = World.makeWorld(seed);
     World.restore(world, {

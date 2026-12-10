@@ -2916,6 +2916,7 @@ body.is-immersive .tip-card {
       if (!layers.zones || !zones.length) return;
       const boxes = [];
       for (const zn of zones) {
+        if (!zn || zn.x === undefined || zn.y === undefined || !zn.w || !zn.h) continue;
         const z = topZ(zn.x, zn.y) + 0.04;
         const pts = [
           project(zn.x, zn.y, z),
@@ -2969,7 +2970,7 @@ body.is-immersive .tip-card {
     }
 
     function hexA(hex, a) {
-      const n = parseInt(hex.slice(1), 16);
+      const n = parseInt(String(hex || '#B99A6A').slice(1), 16) || 0xb99a6a;
       return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
     }
 
@@ -3304,6 +3305,7 @@ body.is-immersive .tip-card {
       setScene,
       setLayers,
       setZones,
+      getZones: () => zones,
       addPuff,
       setMotion,
       burst,
@@ -4546,8 +4548,10 @@ body.is-immersive .tip-card {
       case 'building': return { title: '正在施工', sub: `第 ${Math.min(total, (t.stageIdx || 0) + 1)} 步，共 ${total} 步` };
       case 'paused': return { title: '已暂停', sub: t.restored ? '关掉页面前停在这里' : '停在这一步，随时继续' };
       case 'done': return t.undone ? { title: '已撤回', sub: '岛回到开工前' } : { title: '全部完成', sub: `${t.changeCount || 0} 处改动` };
-      case 'stopped': return { title: '已停止', sub: '已经建好的部分留在岛上' };
-      case 'error': return { title: '没连上', sub: '这一步没发出去' };
+      case 'stopped': return { title: '已停止', sub: t.stoppedBy === 'map' ? '打开了另一张图，这一单停下了' : '已经建好的部分留在岛上' };
+      case 'error': return t.error && t.error.kind === 'account'
+        ? { title: '账号还没就绪', sub: '密钥留着，办完再重试' }
+        : { title: '没连上', sub: '这一步没发出去' };
       case 'refused': return { title: '这句话没发出去', sub: '没过本地检查' };
       case 'help': return { title: '查到了', sub: '从帮助里读的' };
       case 'action-ask': return { title: '要不要我动手', sub: t.actionLabel || '' };
@@ -5371,6 +5375,7 @@ body.is-immersive .tip-card {
     setTimeout(async () => {
       const r = await requestPlan(order, turn);
       if (session.active !== turn) return;
+      if (turn.status === 'stopped') return;
       if (r.err) {
         turn.status = 'error';
         turn.error = r.err;
@@ -5384,7 +5389,7 @@ body.is-immersive .tip-card {
       /* 贴了图还反问「你想要什么风格」时，再催一次：别问，直接按图排 */
       if (plan.clarify && turn.ref && !isLocalFor(turn)) {
         const again = await askModel(order + '（别反问，直接按图给计划）', turn);
-        if (session.active !== turn) return;
+        if (session.active !== turn || turn.status === 'stopped') return;
         if (again && again.plan && !again.plan.clarify) plan = again.plan;
       }
       if (plan.clarify) {
@@ -5539,7 +5544,7 @@ body.is-immersive .tip-card {
 
     if (session.settings.real && !isLocalFor(t)) {
       const r = await askModel(text, t, { plan: old });
-      if (session.active !== t) return;
+      if (session.active !== t || t.status === 'stopped') return;
       if (r && r.plan) {
         stripChildren(r.plan);
         const rep = repairPlan(r.plan);
@@ -5914,14 +5919,17 @@ body.is-immersive .tip-card {
     else tick();
   }
 
-  function stopJob() {
+  function stopJob(why) {
     const t = session.active;
     if (!t) return;
     if (job) {
       clearTimeout(job.timer);
       job.stop = true;
     }
+    /* 停下就不再让它往外发请求：把这一单在飞的请求掐掉（ASST-12） */
+    abortTurn(t);
     t.status = 'stopped';
+    t.stoppedBy = why || '';
     t.endedAt = Date.now();
     const base = t.baseline;
     let tiles = 0;
@@ -5934,7 +5942,7 @@ body.is-immersive .tip-card {
     clearPersistedJob();
     Ops.record(t, { note: '停下' });
     render();
-    toast('停了，建好的部分都留着');
+    toast(why === 'map' ? '换了图，这一单先停下' : '停了，建好的部分都留着');
   }
 
   function undoJob() {
@@ -6026,7 +6034,7 @@ body.is-immersive .tip-card {
     if (key.startsWith('sk-or-')) return 'openrouter';
     if (key.startsWith('sk-ant-')) return 'anthropic';
     if (key.startsWith('sk-proj-')) return 'openai';
-    if (key.startsWith('sk-')) return 'openai';
+    /* 光一个 sk- 前缀认不出是哪一家（OpenAI、中转站、自建都可能）：交给用户选，不猜（ASST-02） */
     return null;
   }
 
@@ -6037,7 +6045,7 @@ body.is-immersive .tip-card {
     if (prov === 'auto') {
       const detected = detectProvider(key);
       if (!detected) {
-        $('keyHint').textContent = '这把密钥认不出是哪一家的，请在下面选「自定义接口」并填地址，密钥才会发出去。';
+        $('keyHint').textContent = '这把密钥认不出是哪一家的（sk- 开头的可能是 OpenAI，也可能是中转站）。请在上面手动选一家；都不是就选「自定义接口」并填地址，密钥只会发到你选的地方。';
         return;
       }
       prov = detected;
@@ -6126,8 +6134,8 @@ body.is-immersive .tip-card {
     hint.textContent = '正在问这个地址有没有模型列表…';
     const get = async (b) => {
       try {
-        const r = await fetchPlan(b + '/models', { headers: key ? { Authorization: 'Bearer ' + key } : {} });
-        if (!r) return { net: true };
+        /* 试地址只问一次：没回应就不重试（ASST-06） */
+        const r = await fetch(b + '/models', { headers: key ? { Authorization: 'Bearer ' + key } : {} });
         if (!r.ok) return { status: r.status };
         const j = await r.json().catch(() => null);
         const list = j && (j.data || j.models);
@@ -6136,7 +6144,8 @@ body.is-immersive .tip-card {
     };
     let r = await get(base);
     if (r.net) {
-      hint.textContent = '连不上：可能断网，或对方没允许网页直接调用（需要服务端允许跨域）。';
+      const f = await netFault(base);
+      hint.textContent = f.text;
       return;
     }
     const hasVer = /\/v\d+[a-z0-9]*$/i.test(base);
@@ -6216,11 +6225,41 @@ body.is-immersive .tip-card {
     return { kind: 'network', text: '连不上这个地址：可能断网，或对方不允许网页直接调用（要在服务端允许跨域）。' };
   }
 
+  /* 一单的取消闸：停下或换图时把还在飞的请求掐掉（ASST-12） */
+  function ctrlOf(t) {
+    if (!t) return null;
+    if (!t._ctrl) t._ctrl = new AbortController();
+    return t._ctrl;
+  }
+  function abortTurn(t) {
+    if (!t || !t._ctrl) return;
+    try { t._ctrl.abort(); } catch (e) { /* 忽略 */ }
+    t._ctrl = null;
+  }
+  const isAbort = (e) => !!(e && (e.name === 'AbortError' || /abort/i.test(String(e.message || ''))));
+
+  /* 分不清「对方不允许网页直连」还是「根本没回应」时，补一发不带密钥、页面读不到回执的请求判一下（ASST-06） */
+  async function netFault(base) {
+    const msg = {
+      kind: 'network',
+      cors: '这个地址有回应，但没允许网页直接调用（缺跨域许可）。要么在服务端放行，要么改走本机模型。',
+      dead: '这个地址完全没回应：断网、地址写错，或者服务没起来。',
+    };
+    if (!base) return { kind: 'network', text: netError().text };
+    try {
+      await fetch(base.replace(/\/+$/, '') + '/models', { mode: 'no-cors', cache: 'no-store' });
+      return { kind: 'network', text: msg.cors };
+    } catch (e) {
+      return { kind: 'network', text: msg.dead };
+    }
+  }
+
   /* 连接半路断掉算网络故障：重发一次，任务不因此结束（ASST-38） */
   async function fetchPlan(url, opt) {
     try {
       return await fetch(url, opt);
     } catch (e) {
+      if (isAbort(e)) return null;
       await new Promise((r) => setTimeout(r, 900));
       try {
         return await fetch(url, opt);
@@ -6228,6 +6267,24 @@ body.is-immersive .tip-card {
         return null;
       }
     }
+  }
+
+  /* 读到一半断掉（Body 流被掐）也是一次网络故障，不是「地址指错了」；只有读到完整却不是 JSON 才当形状错误 */
+  async function readJson(url, opt) {
+    for (let k = 0; k < 2; k++) {
+      const r = await fetchPlan(url, opt);
+      if (!r) return { net: true };
+      if (!r.ok) return { res: r };
+      try {
+        return { res: r, data: await r.json() };
+      } catch (e) {
+        if (isAbort(e)) return { net: true };
+        if (e instanceof SyntaxError) return { res: r, shape: true };
+        if (k === 0) { await new Promise((x) => setTimeout(x, 700)); continue; }
+        return { net: true };
+      }
+    }
+    return { net: true };
   }
 
   async function askModel(order, t, opts) {
@@ -6245,6 +6302,8 @@ body.is-immersive .tip-card {
         if (world.type[i] === 0 && world.height[i] === 0) grass.push([x, y]);
       }
     }
+    /* 地图上已有的标注要跟着订单一起送到模型，当需求读（ASST-22） */
+    const liveZones = (renderer && renderer.getZones ? renderer.getZones() : []) || [];
     const brief = {
       size: [World.W, World.H],
       stats: World.stats(world),
@@ -6252,6 +6311,18 @@ body.is-immersive .tip-card {
       hills: World.hillPeak(world),
       objects: world.objects.filter((o) => !o.dead).slice(0, 24).map((o) => [o.type, o.x, o.y]),
       grass: grass,
+      zones: liveZones.slice(0, 12).map((z) => {
+        let at = null;
+        let size = null;
+        if (z.x !== undefined && z.w !== undefined) { at = [z.x, z.y]; size = [z.w, z.h]; }
+        else if (z.cells && z.cells.length) {
+          const xs = z.cells.map((c) => c[0]);
+          const ys = z.cells.map((c) => c[1]);
+          at = [Math.min(...xs), Math.min(...ys)];
+          size = [Math.max(...xs) - at[0] + 1, Math.max(...ys) - at[1] + 1];
+        }
+        return { tag: z.label || '', at, size };
+      }).filter((z) => z.at || z.tag),
     };
     const sys = `你是谷地工坊的地图助手。根据地图摘要和指令，只输出一个 JSON 对象，不要解释、不要代码块。
 格式：
@@ -6262,7 +6333,7 @@ body.is-immersive .tip-card {
 3. cells 是 [[x,y],...]，必须是整数，0 <= x <= ${World.W - 1}、0 <= y <= ${World.H - 1}。
 4. 放房子、松树、灯、花（objects）时不用写坐标，写 "n": 数量（1~6）即可，落点由系统在地图上找。
 5. 写坐标时 cells 不允许超过 6 个；一次订单 2 ~ 4 个阶段。
-6. 不要输出 markdown、注释或多余文字；宁可少写，也不要写成一大片。${ref ? '\n7. 用户附了一张参考图：先看它的构图、疏密和主次，把图里的东西映射到 pine / house / lamp / flower 与 water / road / field，只报数量和大致方位，不要照抄图像的像素细节。' : ''}${o.plan ? '\n8. 这是在改一份已有计划：保留没被要求改的部分，只动用户点名的地方，仍输出完整计划。' : ''}`;
+6. 不要输出 markdown、注释或多余文字；宁可少写，也不要写成一大片。${brief.zones.length ? `\n6b. 地图上已经有 ${brief.zones.length} 个标注（zones）：它们是已经定下的需求，尽量避开、别拆掉；除非用户明确要改它们。` : ''}${ref ? '\n7. 用户附了一张参考图：先看它的构图、疏密和主次，把图里的东西映射到 pine / house / lamp / flower 与 water / road / field，只报数量和大致方位，不要照抄图像的像素细节。' : ''}${o.plan ? '\n8. 这是在改一份已有计划：保留没被要求改的部分，只动用户点名的地方，仍输出完整计划。' : ''}`;
     const userText = o.plan
       ? '现有计划：' + JSON.stringify({
         title: o.plan.title,
@@ -6274,9 +6345,11 @@ body.is-immersive .tip-card {
 
     /* 找对地址：本机 Ollama / LM Studio 常常只认 /v1，补一次就记住 */
     let usedBase = base;
+    const sig = t ? (ctrlOf(t) || {}).signal : undefined;
     const post = (b, content, temp, maxTok, modelName) => fetchPlan(b + '/chat/completions', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + s.key },
+      signal: sig,
       body: JSON.stringify({
         model: modelName || s.model,
         messages: [{ role: 'system', content: sys }, { role: 'user', content }],
@@ -6332,7 +6405,10 @@ body.is-immersive .tip-card {
         if (t) t.refDropped = true;
       }
     }
-    if (!res) return { err: netError() };
+    if (!res) {
+      if (t && t.status === 'stopped') return { err: { kind: 'network', cancelled: true, text: '' } };
+      return { err: await netFault(base) };
+    }
     if (!res.ok) {
       let detail = '';
       try { detail = scrub((await res.text()).slice(0, 160)); } catch (e) { /* 忽略 */ }
@@ -6343,7 +6419,16 @@ body.is-immersive .tip-card {
     try {
       data = await res.json();
     } catch (e) {
-      return { err: { kind: 'shape', text: '对方回的不是对话结果，可能地址指到了网页而不是接口。' } };
+      /* 半路断掉（流被掐）当网络故障再发一次；只有读到完整却不是 JSON，才算地址错了（ASST-38） */
+      if (!(e instanceof SyntaxError) && !isAbort(e)) {
+        const again = await call(planText);
+        if (again && again.ok) {
+          try {
+            data = await again.json();
+          } catch (e2) { data = null; }
+        }
+      }
+      if (!data) return { err: { kind: 'shape', text: '对方回的不是对话结果，可能地址指到了网页而不是接口。' } };
     }
     const text = data.choices && data.choices[0] && data.choices[0].message.content;
     try { window.__lastModelText = String(text || ''); } catch (e) { /* 调试用 */ }
@@ -7517,7 +7602,7 @@ body.is-immersive .tip-card {
 
   /* 换一座岛：先把正在跑的活儿停下，再换地形（ASST-26：换图即停） */
   $('newIsland').addEventListener('click', () => {
-    if (Panel.stopTask) Panel.stopTask();
+    if (Panel.stopTask) Panel.stopTask('map');
     const seed = (Date.now() % 1000000) + 1;
     const next = World.makeWorld(seed);
     World.restore(world, {

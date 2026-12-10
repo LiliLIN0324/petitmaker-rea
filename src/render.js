@@ -529,6 +529,7 @@
       if (!layers.zones || !zones.length) return;
       const boxes = [];
       for (const zn of zones) {
+        if (!zn || zn.x === undefined || zn.y === undefined || !zn.w || !zn.h) continue;
         const z = topZ(zn.x, zn.y) + 0.04;
         const pts = [
           project(zn.x, zn.y, z),
@@ -582,7 +583,7 @@
     }
 
     function hexA(hex, a) {
-      const n = parseInt(hex.slice(1), 16);
+      const n = parseInt(String(hex || '#B99A6A').slice(1), 16) || 0xb99a6a;
       return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
     }
 
@@ -917,6 +918,7 @@
       setScene,
       setLayers,
       setZones,
+      getZones: () => zones,
       addPuff,
       setMotion,
       burst,
