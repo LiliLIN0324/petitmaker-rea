@@ -39,10 +39,11 @@
     tree: '<b>点一下</b>种一棵树',
     house: '<b>点一下</b>放一间房 · 需要平地',
     erase: '<b>点一下</b>收走物件或削低地面',
+    furniture: '<b>点一下</b>放一件家具 · <b>R</b> 换朝向 · 上面小条里选桌 / 椅 / 床 / 柜',
     region: '<b>按住拖</b>框出助手能动的范围 · 整笔越界会被拒',
   };
 
-  const TOOL_NAMES = { browse: '浏览', raise: '山体', water: '水体', road: '路面', tree: '种树', house: '房屋', erase: '橡皮', region: '助手区域' };
+  const TOOL_NAMES = { browse: '浏览', raise: '山体', water: '水体', road: '路面', tree: '种树', house: '房屋', erase: '橡皮', furniture: '家具', region: '助手区域' };
 
   const SAVE_KEY = 'petit-clone-world';
   function readSave() {
@@ -62,7 +63,24 @@
     document.querySelectorAll('#tools .tool').forEach((b) => b.classList.toggle('is-active', b.dataset.tool === next));
     canvas.classList.toggle('is-painting', next !== 'browse');
     $('hint').innerHTML = TOOL_HINT[next] || TOOL_HINT.browse;
+    const bar = $('furBar');
+    if (bar) bar.hidden = next !== 'furniture';
   }
+
+  /* 手动摆家具：小条里选一件，点地图落件，R 换朝向 */
+  let furKind = 'table';
+  let furRot = 0;
+  (function bindFurBar() {
+    const bar = $('furBar');
+    if (!bar) return;
+    bar.querySelectorAll('[data-fur]').forEach((b) => {
+      b.addEventListener('click', () => {
+        furKind = b.dataset.fur;
+        bar.querySelectorAll('[data-fur]').forEach((q) => q.classList.toggle('is-on', q === b));
+        setTool('furniture');
+      });
+    });
+  })();
 
   document.querySelectorAll('#tools .tool').forEach((b) => {
     b.addEventListener('click', (e) => {
@@ -223,6 +241,8 @@
       if (!World.addObject(world, { type: 'pine', x, y, rot: 0 })) { Panel.toast('这里放不下'); return; }
     } else if (tool === 'house') {
       if (!World.addObject(world, { type: 'house', x, y, rot: 0 })) { Panel.toast('房屋要放在 2×2 的平地上'); return; }
+    } else if (tool === 'furniture') {
+      if (!World.addObject(world, { type: furKind, x, y, rot: furRot })) { Panel.toast('这里放不下这件家具'); return; }
     } else if (tool === 'erase') {
       const o = World.objectAt(world, x, y);
       if (o) {
@@ -253,6 +273,10 @@
     scale: 'md',
     motion: true,
     cursor: 'default',
+    quality: 'high',
+    cellNums: false,
+    lang: 'zh',
+    illu: 'none',
     keys: {},
     tipsSeen: false,
     shotFooter: '',
@@ -274,11 +298,40 @@
   function keyOf(action) {
     return ui.keys[action] !== undefined ? ui.keys[action] : (KEY_ACTIONS.find((a) => a.id === action) || {}).def || '';
   }
+  const EN_TOOLS = { browse: 'Pan', raise: 'Hill', water: 'Water', road: 'Road', tree: 'Tree', house: 'House', erase: 'Eraser', furniture: 'Furniture', region: 'Region' };
+  const EN_HINT = {
+    browse: '<b>Drag</b> to pan · <b>Wheel</b> to zoom · <b>Right-drag</b> to orbit',
+    raise: '<b>Hold & drag</b> to raise the ground · up to 3 levels',
+    water: '<b>Hold & drag</b> to paint ponds and streams',
+    road: '<b>Hold & drag</b> to lay paths and plazas',
+    tree: '<b>Click</b> to plant a tree',
+    house: '<b>Click</b> to place a house · needs flat ground',
+    erase: '<b>Click</b> to remove an object or lower the ground',
+    furniture: '<b>Click</b> to place furniture · <b>R</b> to turn · pick table / chair / bed / cabinet above',
+    region: '<b>Drag</b> to box the area the assistant may touch · a whole order outside it gets refused',
+  };
+
   function applyUi() {
     document.body.dataset.uiscale = ui.scale || 'md';
     document.body.classList.toggle('no-motion', !ui.motion);
     document.body.classList.toggle('cursor-cross', ui.cursor === 'cross');
     if (renderer.setMotion) renderer.setMotion(!!ui.motion);
+    if (renderer.setQuality) renderer.setQuality(ui.quality || 'high');
+    if (renderer.setCellNums) renderer.setCellNums(!!ui.cellNums);
+    applyLang();
+    if (tool) $('hint').innerHTML = (ui.lang === 'en' ? EN_HINT[tool] : TOOL_HINT[tool]) || TOOL_HINT.browse;
+  }
+
+  /* 语言：只换界面骨架的文案（工具条 + 底部提示），地图与助手的话照旧 */
+  function applyLang() {
+    const en = ui.lang === 'en';
+    document.querySelectorAll('#tools .tool').forEach((b) => {
+      const span = b.querySelector('span');
+      if (!span) return;
+      if (!b.dataset.zh) b.dataset.zh = span.textContent;
+      span.textContent = en ? EN_TOOLS[b.dataset.tool] || b.dataset.zh : b.dataset.zh;
+    });
+    document.documentElement.lang = en ? 'en' : 'zh-CN';
   }
 
   let immersive = false;
@@ -359,6 +412,12 @@
     }
     if (inField || e.ctrlKey || e.metaKey || e.altKey) return;
     if (!key) return;
+    /* 家具工具下 R 换朝向，免得和键位自定义抢 */
+    if (key === 'r' && tool === 'furniture') {
+      furRot = (furRot + 1) % 4;
+      Panel.toast('换朝向 · 朝' + ['南', '东', '北', '西'][furRot]);
+      return;
+    }
     const hit = KEY_ACTIONS.find((a) => String(keyOf(a.id)).toLowerCase() === key);
     if (hit) runKey(hit.id);
   });
@@ -381,6 +440,10 @@
   function openUi() {
     $('uiScaleSeg').querySelectorAll('button').forEach((b) => b.classList.toggle('is-on', b.dataset.scale === ui.scale));
     $('cursorSeg').querySelectorAll('button').forEach((b) => b.classList.toggle('is-on', b.dataset.cursor === ui.cursor));
+    $('qualitySeg').querySelectorAll('button').forEach((b) => b.classList.toggle('is-on', b.dataset.quality === ui.quality));
+    $('langSeg').querySelectorAll('button').forEach((b) => b.classList.toggle('is-on', b.dataset.lang === ui.lang));
+    $('illuSeg').querySelectorAll('button').forEach((b) => b.classList.toggle('is-on', b.dataset.illu === ui.illu));
+    $('cbCellNums').checked = !!ui.cellNums;
     $('cbMotion').checked = !!ui.motion;
     renderKeymap();
     $('uiModal').classList.add('is-open');
@@ -412,6 +475,42 @@
     saveUi();
     applyUi();
     Panel.toast(ui.motion ? '动效打开了' : '动效关掉了，施工不再有粒子');
+  });
+
+  $('qualitySeg').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-quality]');
+    if (!b) return;
+    ui.quality = b.dataset.quality;
+    saveUi();
+    applyUi();
+    $('qualitySeg').querySelectorAll('button').forEach((x) => x.classList.toggle('is-on', x === b));
+    Panel.toast(ui.quality === 'low' ? '画质低：影子与飘动都关了' : ui.quality === 'mid' ? '画质中：影子留个大概' : '画质高：全画');
+  });
+
+  $('cbCellNums').addEventListener('change', () => {
+    ui.cellNums = $('cbCellNums').checked;
+    saveUi();
+    applyUi();
+    Panel.toast(ui.cellNums ? '每 5 格标了坐标' : '坐标收起来了');
+  });
+
+  $('langSeg').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-lang]');
+    if (!b) return;
+    ui.lang = b.dataset.lang;
+    saveUi();
+    applyUi();
+    $('langSeg').querySelectorAll('button').forEach((x) => x.classList.toggle('is-on', x === b));
+    Panel.toast(ui.lang === 'en' ? 'Toolbar labels switched to English' : '工具条换回中文');
+  });
+
+  $('illuSeg').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-illu]');
+    if (!b) return;
+    ui.illu = b.dataset.illu;
+    saveUi();
+    $('illuSeg').querySelectorAll('button').forEach((x) => x.classList.toggle('is-on', x === b));
+    Panel.toast(ui.illu === 'none' ? '导图不放插画了' : '导图右下角会画一枚小插画');
   });
 
   $('keymapRow').addEventListener('click', (e) => {
@@ -648,6 +747,8 @@
       g.fillText(line.length > 68 ? line.slice(0, 67) + '…' : line, pad, h - barH / 2);
     }
 
+    if (ui.illu && ui.illu !== 'none') drawIllu(g, w, h, scale, barH);
+
     if (ui.shotThumb) {
       const tw = Math.round(196 * scale);
       const th = Math.round(110 * scale);
@@ -682,6 +783,64 @@
       $('shareModal').classList.remove('is-open');
       Panel.toast('图片已存到下载文件夹');
     }
+  }
+
+  /* 导图插画（ASST-31 的「挑一张插画放进导出图」）：三枚矢量小图，画在右下角 */
+  function drawIllu(g, w, h, scale, barH) {
+    const s = 74 * scale;
+    const pad = Math.round(18 * scale);
+    const x = w - s - pad;
+    const y = h - s - pad - (barH || 0);
+    g.save();
+    g.translate(x, y);
+    g.scale(s / 100, s / 100);
+    g.fillStyle = 'rgba(253,251,224,0.92)';
+    roundRectPath(g, 0, 0, 100, 100, 22 * (100 / s));
+    g.fill();
+    g.lineWidth = 4;
+    if (ui.illu === 'cat') {
+      g.fillStyle = '#E5BD78';
+      g.beginPath(); g.arc(50, 56, 27, 0, Math.PI * 2); g.fill();
+      g.beginPath(); g.moveTo(26, 40); g.lineTo(33, 18); g.lineTo(46, 32); g.closePath(); g.fill();
+      g.beginPath(); g.moveTo(74, 40); g.lineTo(67, 18); g.lineTo(54, 32); g.closePath(); g.fill();
+      g.fillStyle = '#43413F';
+      g.beginPath(); g.arc(41, 54, 3.4, 0, Math.PI * 2); g.fill();
+      g.beginPath(); g.arc(59, 54, 3.4, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = '#967654'; g.lineWidth = 3;
+      g.beginPath(); g.moveTo(50, 62); g.lineTo(46, 66); g.moveTo(50, 62); g.lineTo(54, 66); g.stroke();
+      g.strokeStyle = '#967654'; g.lineWidth = 2.4;
+      for (const dx of [-1, 0, 1]) {
+        g.beginPath(); g.moveTo(32 + dx * 4, 66); g.lineTo(14 + dx * 4, 62 + dx * 4); g.stroke();
+        g.beginPath(); g.moveTo(68 + dx * 4, 66); g.lineTo(86 + dx * 4, 62 + dx * 4); g.stroke();
+      }
+    } else if (ui.illu === 'leaf') {
+      g.fillStyle = '#8BC6C5';
+      g.beginPath();
+      g.moveTo(50, 18);
+      g.bezierCurveTo(82, 34, 82, 70, 50, 84);
+      g.bezierCurveTo(18, 70, 18, 34, 50, 18);
+      g.fill();
+      g.strokeStyle = '#4F8B8A'; g.lineWidth = 3.4;
+      g.beginPath(); g.moveTo(50, 28); g.lineTo(50, 78); g.stroke();
+      g.lineWidth = 2.2;
+      for (let i = 0; i < 4; i++) {
+        const yy = 36 + i * 12;
+        g.beginPath(); g.moveTo(50, yy); g.lineTo(37 - i, yy + 6); g.stroke();
+        g.beginPath(); g.moveTo(50, yy); g.lineTo(63 + i, yy + 6); g.stroke();
+      }
+    } else {
+      g.fillStyle = '#DA8EAA';
+      g.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const a = -Math.PI / 2 + (i * Math.PI) / 5;
+        const r = i % 2 === 0 ? 34 : 15;
+        const px = 50 + Math.cos(a) * r;
+        const py = 52 + Math.sin(a) * r;
+        if (i === 0) g.moveTo(px, py); else g.lineTo(px, py);
+      }
+      g.closePath(); g.fill();
+    }
+    g.restore();
   }
 
   function roundRectPath(g, x, y, w, h, r) {
@@ -859,6 +1018,6 @@
     openUi,
   };
 
-  window.__app = { world, renderer, get tool() { return tool; }, setTool, undoStack, redoStack, getRegion: () => region, setRegion, clearRegion };
+  window.__app = { world, renderer, get tool() { return tool; }, setTool, undoStack, redoStack, getRegion: () => region, setRegion, clearRegion, drawIllu, shootPicture, ui: () => ui };
 })();
 

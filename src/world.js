@@ -498,6 +498,14 @@
           } else {
             if (w.height[i] < 0) { pushRefused(result, '规则 · 地基', '这里已经是水面'); continue; }
             if (objectAt(w, x, y)) { pushRefused(result, '规则 · 摆放', '水面上有物件，先挪走'); continue; }
+            /* 岸线（ASST-37）：高处的格子要挨着已有水面才挖，悬空的一格留出去 */
+            if (w.height[i] > 0) {
+              const nearWater = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => {
+                const j = at(w, x + dx, y + dy);
+                return j >= 0 && w.type[j] === T.WATER;
+              });
+              if (!nearWater) { pushRefused(result, '规则 · 岸线', '这一格悬在岸上，先挨着水面再往里挖'); continue; }
+            }
             w.height[i] = 0;
             w.type[i] = T.WATER;
             w.pier[i] = 0;

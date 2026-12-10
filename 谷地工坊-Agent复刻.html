@@ -1564,6 +1564,21 @@ body.is-immersive .tip-card {
 .ops-row-meta { font-size: 11px; color: var(--ink-soft); margin-top: 4px; }
 .ops-row-order { font-size: 11px; color: var(--ink-faint); margin-top: 2px; }
 .ops-empty { font-size: 12px; color: var(--ink-soft); }
+
+/* ---------- 家具工具的小面板（手动摆件） ---------- */
+.fur-bar {
+  position: absolute; top: 72px; left: 226px; z-index: 30;
+  display: flex; align-items: center; gap: 6px;
+  background: #FDFBE0; border: 1px solid #E7DFBC; border-radius: 16px;
+  padding: 6px 10px; box-shadow: 0 10px 24px rgba(67,65,63,.10);
+}
+.fur-bar[hidden] { display: none; }
+.fur-opt {
+  border: 1px solid #E7DFBC; background: #FFFDF0; color: #6B6455;
+  border-radius: 10px; padding: 4px 10px; font-size: 12px; cursor: pointer;
+}
+.fur-opt.is-on { background: #8BC6C5; border-color: #7FBAB9; color: #1F3A38; font-weight: 600; }
+.fur-tip { font-size: 11px; color: #9C937C; margin-left: 2px; }
 </style>
 </head>
 <body>
@@ -1601,10 +1616,21 @@ body.is-immersive .tip-card {
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 19l-3.5-3.5a2 2 0 0 1 0-2.8l7-7a2 2 0 0 1 2.8 0l3.5 3.5a2 2 0 0 1 0 2.8L13 19z"/><path d="M7 10.5l6.5 6.5"/><path d="M8 19h11"/></svg>
           <span>橡皮</span>
         </button>
+        <button class="tool" data-tool="furniture" id="furTool" title="家具：点一下放一件（R 换朝向；桌 / 椅 / 床 / 柜）">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h16"/><path d="M6 10v8"/><path d="M18 10v8"/><path d="M4 16h16"/><path d="M9 6.5h6v3.5H9z"/></svg>
+          <span>家具</span>
+        </button>
         <button class="tool" data-tool="region" title="助手区域：框住助手能动的范围（再点一下退出画笔，区域留着；Shift+点清除）">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8"/><path d="M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8"/><path d="M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16"/><path d="M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/><path d="M9 9h6v6H9z"/></svg>
           <span>区域</span>
         </button>
+      </div>
+      <div class="fur-bar" id="furBar" hidden>
+        <button class="fur-opt is-on" data-fur="table">桌</button>
+        <button class="fur-opt" data-fur="chair">椅</button>
+        <button class="fur-opt" data-fur="bed">床</button>
+        <button class="fur-opt" data-fur="cabinet">柜</button>
+        <span class="fur-tip">R 换朝向</span>
       </div>
       <button class="agent-entry is-active" id="agentEntry" title="智能体面板">
         <canvas id="entryMascot"></canvas>
@@ -1836,6 +1862,37 @@ body.is-immersive .tip-card {
           <button data-cursor="default" class="is-on">默认</button>
           <button data-cursor="cross">准星</button>
         </div>
+      </div>
+      <div class="field">
+        <label>画质</label>
+        <div class="seg" id="qualitySeg">
+          <button data-quality="high" class="is-on">高</button>
+          <button data-quality="mid">中</button>
+          <button data-quality="low">低</button>
+        </div>
+        <div class="hint-line">低档会关掉影子、飘动和粒子，老机器拖动更顺；只影响渲染，不改地图。</div>
+      </div>
+      <div class="field">
+        <label>区块编号</label>
+        <label class="check-row" style="padding:0"><input type="checkbox" id="cbCellNums"> 每 5 格标一次坐标，方便说「第 15,10 格」</label>
+      </div>
+      <div class="field">
+        <label>界面语言</label>
+        <div class="seg" id="langSeg">
+          <button data-lang="zh" class="is-on">中文</button>
+          <button data-lang="en">English</button>
+        </div>
+        <div class="hint-line">只换工具条与底部提示的文案，地图、这页设置和助手的回答还是中文。</div>
+      </div>
+      <div class="field">
+        <label>导图插画</label>
+        <div class="seg" id="illuSeg">
+          <button data-illu="none" class="is-on">不放</button>
+          <button data-illu="cat">小猫</button>
+          <button data-illu="leaf">叶子</button>
+          <button data-illu="star">星星</button>
+        </div>
+        <div class="hint-line">导出 PNG 时在右下角画一枚小插画。</div>
       </div>
       <div class="field">
         <label>快捷键</label>
@@ -2421,6 +2478,14 @@ body.is-immersive .tip-card {
           } else {
             if (w.height[i] < 0) { pushRefused(result, '规则 · 地基', '这里已经是水面'); continue; }
             if (objectAt(w, x, y)) { pushRefused(result, '规则 · 摆放', '水面上有物件，先挪走'); continue; }
+            /* 岸线（ASST-37）：高处的格子要挨着已有水面才挖，悬空的一格留出去 */
+            if (w.height[i] > 0) {
+              const nearWater = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => {
+                const j = at(w, x + dx, y + dy);
+                return j >= 0 && w.type[j] === T.WATER;
+              });
+              if (!nearWater) { pushRefused(result, '规则 · 岸线', '这一格悬在岸上，先挨着水面再往里挖'); continue; }
+            }
             w.height[i] = 0;
             w.type[i] = T.WATER;
             w.pier[i] = 0;
@@ -2559,10 +2624,13 @@ body.is-immersive .tip-card {
     let time = 0;
     let needs = true;
     let lastFrame = 0;
+    let quality = 'high';
+    let cellNums = false;
 
     function resize() {
       const rect = canvas.getBoundingClientRect();
-      dpr = Math.min(2, window.devicePixelRatio || 1);
+      const cap = quality === 'low' ? 1 : quality === 'mid' ? 1.5 : 2;
+      dpr = Math.min(cap, window.devicePixelRatio || 1);
       cw = rect.width;
       ch = rect.height;
       canvas.width = Math.max(1, Math.round(cw * dpr));
@@ -2648,6 +2716,36 @@ body.is-immersive .tip-card {
 
     let motion = true;
     function setMotion(on) { motion = !!on; if (!motion) puffs = []; }
+
+    /* 画质档（ASST-31 的画质分类）：high 全画、mid 去影子、low 连描边与飘动一起省 */
+    function setQuality(q) {
+      quality = ['high', 'mid', 'low'].indexOf(q) >= 0 ? q : 'high';
+      puffs = [];
+      resize();
+      needs = true;
+    }
+    function getQuality() { return quality; }
+
+    /* 区块编号：每 5 格标一次坐标，方便对着规格说「第 15,10 格」 */
+    function setCellNums(on) { cellNums = !!on; needs = true; }
+
+    function drawCellNums() {
+      if (!cellNums) return;
+      ctx.save();
+      ctx.font = `${Math.max(9, Math.round(cam.scale * 0.28))}px ui-sans-serif, system-ui, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      for (let y = 5; y < World.H; y += 5) {
+        for (let x = 5; x < World.W; x += 5) {
+          const z = topZ(x, y);
+          if (z < 0) continue;
+          const p = project(x + 0.5, y + 0.5, z + 0.02);
+          ctx.fillStyle = scene === 'night' ? 'rgba(255,255,255,0.5)' : 'rgba(67,65,63,0.35)';
+          ctx.fillText(`${x},${y}`, p.x, p.y);
+        }
+      }
+      ctx.restore();
+    }
 
     function addPuff(x, y, kind) {
       if (!motion) return;
@@ -2938,9 +3036,10 @@ body.is-immersive .tip-card {
     }
 
     function shadow(x, y, z, r) {
+      if (quality === 'low') return;
       const p = project(x, y, z);
       ctx.save();
-      ctx.globalAlpha = scene === 'night' ? 0.14 : 0.2;
+      ctx.globalAlpha = (scene === 'night' ? 0.14 : 0.2) * (quality === 'mid' ? 0.6 : 1);
       ctx.fillStyle = '#3d4a2a';
       ctx.beginPath();
       ctx.ellipse(p.x, p.y, r * cam.scale * 0.9, r * cam.scale * 0.45 * Math.sin(cam.pitch), 0, 0, Math.PI * 2);
@@ -2950,7 +3049,7 @@ body.is-immersive .tip-card {
 
     function drawObject(o) {
       const z = topZ(o.x, o.y);
-      const wob = Math.sin(time * 1.3 + o.x * 0.7) * 0.012;
+      const wob = quality === 'low' ? 0 : Math.sin(time * 1.3 + o.x * 0.7) * 0.012;
       if (o.type === 'pine' || o.type === 'tree') {
         shadow(o.x + 0.5, o.y + 0.5, z, 0.36);
         box(o.x + 0.43, o.y + 0.43, z, 0.14, 0.14, 0.34, [116, 82, 52]);
@@ -3351,6 +3450,7 @@ body.is-immersive .tip-card {
       drawZones();
       drawRegion();
       drawPuffs();
+      drawCellNums();
 
       if (hover) {
         const z = topZ(hover.x, hover.y) + 0.02;
@@ -3581,6 +3681,9 @@ body.is-immersive .tip-card {
       setRegion,
       addPuff,
       setMotion,
+      setQuality,
+      getQuality,
+      setCellNums,
       burst,
       hitTest,
       zoomAt,
@@ -5361,7 +5464,7 @@ body.is-immersive .tip-card {
           ? { title: '越界了', sub: '整笔没动，区域外一格没碰' }
           : { title: '没连上', sub: '这一步没发出去' };
       case 'refused': return { title: '这句话没发出去', sub: '没过本地检查' };
-      case 'help': return { title: '查到了', sub: '从帮助里读的' };
+      case 'help': return t.dispatch ? { title: '派活了', sub: '单独给分身派了一件' } : { title: '查到了', sub: '从帮助里读的' };
       case 'action-ask': return { title: '要不要我动手', sub: t.actionLabel || '' };
       case 'action': return { title: '办了', sub: t.actionLabel || '' };
       case 'clarify': return { title: '想确认一下', sub: '还差一点信息' };
@@ -5476,9 +5579,9 @@ body.is-immersive .tip-card {
     }
     if (t.status === 'help') {
       h += `<div class="sheet">
-        <span class="result-badge" style="background:#eef3e6;border-color:#cddcbf;color:#4c6b3f">? 从帮助里查到的</span>
+        <span class="result-badge" style="background:#eef3e6;border-color:#cddcbf;color:#4c6b3f">${t.dispatch ? '↘ 单独派活' : '? 从帮助里查到的'}</span>
         <p style="margin:10px 0 0;font-size:13px;line-height:1.7">${esc(t.helpText || '')}</p>
-        <div class="plan-foot">这条是查帮助答的，没有动地图。</div>
+        <div class="plan-foot">${esc(t.helpFoot || '这条是查帮助答的，没有动地图。')}</div>
       </div>`;
     }
     if (t.status === 'action-ask') {
@@ -5889,6 +5992,96 @@ body.is-immersive .tip-card {
   /* 地块 lead 和每个 helper 都有 id：用户在跑到一半时能点名问某一块（ASST-30） */
   const CN_N = { 一: 1, 二: 2, 两: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9, 十: 10 };
 
+  /* 单独给某个 helper / lead 派一件小活（ASST-47 / ASST-30 的最后一层）
+     认「让 h2-2 摆一把椅子」「给 h2-3 加一张床」「让 lead-2 再补两间房」这类说法；
+     整单还在跑就塞进这个 helper 的队列，跑完的就当场落在地上。 */
+  const SIDE_KINDS = [
+    [/(柜子|柜)/, 'cabinet'], [/(椅子|椅)/, 'chair'], [/(桌子|桌)/, 'table'], [/(床)/, 'bed'],
+    [/(房子|房屋|房|屋)/, 'house'], [/(松树|松|树)/, 'pine'], [/(灯)/, 'lamp'],
+    [/(花)/, 'flower'], [/(石头|石凳|坐处)/, 'rock'],
+  ];
+  const SIDE_LABEL = { cabinet: '柜子', chair: '椅子', table: '桌子', bed: '床', house: '房子', pine: '松树', lamp: '灯', flower: '花', rock: '石头' };
+
+  function dispatchSide(order) {
+    const s = String(order || '');
+    const m = s.match(/\b(h\d+-\d+|lead-\d+)\b/i);
+    if (!m) return '';
+    if (!/(摆|放|加|补|种|派|来|给|去|做|铺)/.test(s)) return '';
+    const id = m[1].toLowerCase();
+    const t = (session.turns || []).slice().reverse()
+      .find((x) => x && ((x.helperRoster && Object.keys(x.helperRoster).length) || (x.leadRoster && Object.keys(x.leadRoster).length)));
+    if (!t) return `这会儿还没有派出去的 ${id}，先把一单跑到派单那一步再说。`;
+    let stageIdx = -1;
+    let helperIdx = -1;
+    if (id.indexOf('h') === 0) {
+      const hm = id.match(/^h(\d+)-(\d+)$/);
+      if (!hm) return `没找到 ${id} 这个 helper。`;
+      stageIdx = Number(hm[1]) - 1;
+      helperIdx = Number(hm[2]) - 1;
+    } else {
+      stageIdx = Number(id.split('-')[1]) - 1;
+    }
+    const stage = t.plan && t.plan.stages ? t.plan.stages[stageIdx] : null;
+    if (!stage) return `没找到 ${id} 属于哪一步，可能是记错了。`;
+    const kids = (stage.children || []).filter((c) => c.ops && c.ops.length);
+    const kid = helperIdx >= 0 ? kids[helperIdx] : null;
+    if (id.indexOf('h') === 0 && !kid) return `${id} 不在这一步的派单名单里。`;
+    const baseCells = [];
+    (kid ? [kid] : kids).forEach((c) => c.ops.forEach((op) => (op.cells || []).forEach(([x, y]) => baseCells.push([x, y]))));
+    if (!baseCells.length) return `${id} 手上还没有格子，先等它派到活。`;
+
+    /* 派什么活 */
+    let kind = '';
+    for (const [re, k] of SIDE_KINDS) { if (re.test(s)) { kind = k; break; } }
+    if (!kind) return `没听懂要给 ${id} 派什么（现在会摆桌 / 椅 / 床 / 柜 / 房 / 树 / 灯 / 花 / 石头）。`;
+    const nm = s.match(/([一二两三四五六七八九十\d]+)\s*(?:把|张|个|件|间|棵|盏|朵|块|处)/);
+    let count = nm ? (CN_N[nm[1]] || Number(nm[1]) || 1) : 1;
+    count = Math.max(1, Math.min(6, count));
+
+    /* 挨着它自己那片地找空格（离得近才像它干的活） */
+    const seeds = [];
+    baseCells.forEach(([x, y]) => {
+      for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) seeds.push([x + dx, y + dy]);
+    });
+    baseCells.forEach(([x, y]) => seeds.push([x, y]));
+    const cells = [];
+    const taken = new Set();
+    for (const [x, y] of seeds) {
+      if (cells.length >= count) break;
+      if (x < 1 || y < 1 || x >= World.W - 1 || y >= World.H - 1) continue;
+      if (taken.has(`${x},${y}`)) continue;
+      taken.add(`${x},${y}`);
+      if (World.heightAt(world, x, y) < 0) continue;
+      if (World.typeAt(world, x, y) === World.T.WATER) continue;
+      if (World.objectAt(world, x, y)) continue;
+      cells.push([x, y]);
+    }
+    if (!cells.length) return `${id} 周围一圈没有空地了，换个说法让它往旁边一点（或者先收走几件）。`;
+
+    const op = { t: 'objects', kind, cells };
+    let landed = 0;
+    const live = session.active && session.active.status === 'building' && job && job.turn === t && job.idx === stageIdx && job.children;
+    if (live && helperIdx >= 0 && job.children[helperIdx]) {
+      job.children[helperIdx].queue.push(chunksOf({ ops: [op] }, 1)[0] || op);
+      job.children[helperIdx].total += cells.length;
+      if (t.helperRoster && t.helperRoster[stageIdx] && t.helperRoster[stageIdx][helperIdx]) {
+        t.helperRoster[stageIdx][helperIdx].total += cells.length;
+      }
+      landed = cells.length;
+    } else {
+      const r = World.applyOps(world, [op]);
+      landed = r.objects || 0;
+      renderer.invalidate();
+      if (t.changeCount !== undefined) t.changeCount += landed;
+    }
+    if (!t.sideJobs) t.sideJobs = [];
+    t.sideJobs.push({ id, kind, cells, landed, live: !!live });
+    trace(t, '单独派活', `${id} 接了 ${count} ${SIDE_LABEL[kind]}，落在 (${cells.map((c) => c.join(',')).join(' / ')})`);
+    const where = cells.map((c) => `(${c[0]},${c[1]})`).join('、');
+    const head = live ? `已经塞进 ${id} 的队列，` : '这一单已经跑完了，所以我自己动手，';
+    return `派给 ${id}：${count} 个${SIDE_LABEL[kind]}，落在 ${where}。${head}${live ? `它干完手上这格就接着来，整单不停。` : `落了 ${landed} 件，整单的施工记录没被打断。`}`;
+  }
+
   function agentLookup(order) {
     const s = String(order || '');
     if (!/(helper|帮手|分身|地块|块地|lead|领班|主任务)/i.test(s)) return '';
@@ -5940,6 +6133,21 @@ body.is-immersive .tip-card {
     if (!order) return;
     if (!session.connected) {
       toast('先在设置里连接一个模型，或点「先用本地规划器」');
+      return;
+    }
+    /* 单独给某个 helper / lead 派一件小活（ASST-47）：先于「问进度」判，免得「让 h2-2 摆一把椅子」被当成问话 */
+    const sideSay = dispatchSide(order);
+    if (sideSay) {
+      const keep = session.active;
+      const turn = baseTurn(order, 'help');
+      turn.dispatch = true;
+      turn.helpText = sideSay;
+      turn.helpFoot = '这条是单独派活的回执：活已经落到地上，整单没被打断。';
+      turn.endedAt = Date.now();
+      pushTurn(turn);
+      /* 整单还在施工时，别把面板抢到这个回执上：让它继续显示施工进度 */
+      if (keep && keep.status === 'building') { session.active = keep; render(); }
+      Ops.record(turn, { note: '单独派活' });
       return;
     }
     /* 正在施工时点名问某个 helper / 地块 lead，直接答进度，不打断施工（ASST-30） */
@@ -6926,6 +7134,7 @@ body.is-immersive .tip-card {
     /* 区域在施工途中被画出来或改小：越界的一笔不落（ASST-11） */
     if (op && op.cells && outsideRegion(op.cells, op.kind)) {
       const x = { rule: 'region', msg: '超出助手区域，这一笔没落' };
+      job.agg.refusedTotal = (job.agg.refusedTotal || 0) + op.cells.length;
       if (agg.refused.length < 3) agg.refused.push(x);
       return { tiles: 0, objects: 0, cleared: 0, refused: [x] };
     }
@@ -6933,6 +7142,7 @@ body.is-immersive .tip-card {
     agg.tiles += r.tiles;
     agg.objects += r.objects;
     agg.cleared += r.cleared;
+    agg.refusedTotal = (job.agg.refusedTotal || 0) + (r.refused ? r.refused.length : 0);
     r.refused.forEach((x) => { if (agg.refused.length < 3) agg.refused.push(x); });
     const kind = op.t === 'water' ? 'water' : op.t === 'objects' ? 'green' : 'dust';
     if (op.cells) renderer.burst(op.cells, kind);
@@ -6991,14 +7201,32 @@ body.is-immersive .tip-card {
     if (a.tiles) bits.push(`${a.tiles} 格`);
     if (a.objects) bits.push(`${a.objects} 个物品`);
     if (a.cleared) bits.push(`清走 ${a.cleared} 件`);
-    const short = bits.length ? bits.join(' · ') : '完成';
+    /* 整步都被规则挡住（ASST-10）：这一步整笔退回到开工前，岛不带半截改动 */
+    let rolledBack = false;
+    const landed = (a.tiles || 0) + (a.objects || 0);
+    if (a.refusedTotal && landed === 0 && t.stepBase && t.stepBase[job.idx]) {
+      World.restore(world, t.stepBase[job.idx]);
+      rolledBack = true;
+      renderer.invalidate();
+      trace(t, '整步退回', `第 ${job.idx + 1} 步「${st.label}」一处都没落成，整笔退回到开工前`);
+    }
+    const short = rolledBack ? '整步退回（0 格可用）' : bits.length ? bits.join(' · ') : '完成';
     /* 有 helper 的这一步：回执里说清每个 helper 是干完、被拦、还是没动手（ASST-30） */
     let helperLine = '';
     if (job.children && job.children.length) {
       const done = job.children.filter((c) => c.done >= c.total).length;
       helperLine = `；派了 ${job.children.length} 个 helper，${done} 个干完${a.refused.length ? `，${a.refused.length} 处被规则拦下` : ''}`;
     }
-    t.results.push({ label: st.label, short, detail: bits.join('，') + (a.refused.length ? `；有 ${a.refused.length} 处被规则拦下：${a.refused[0].rule}` : '') + helperLine, refused: a.refused });
+    t.results.push({
+      label: st.label,
+      short,
+      detail: (rolledBack ? '整步退回：' : '') + (bits.length ? bits.join('，') : '没有可落的格') +
+        (a.refusedTotal ? `；${a.refusedTotal} 处被规则挡下（${a.refused[0] ? a.refused[0].rule : '规则'}）` : '') +
+        (rolledBack ? '，岛保持开工前的样子' : '，能落的都落了、只把不合规的留出去') +
+        helperLine,
+      refused: a.refused,
+      rolledBack,
+    });
     job.idx++;
     t.stageIdx = job.idx;
     render();
@@ -8137,6 +8365,8 @@ body.is-immersive .tip-card {
 })();
 
 
+
+
 </script>
 <script>/* 谷地工坊 Agent 复刻 —— 编辑器与舞台 */
 (function () {
@@ -8179,10 +8409,11 @@ body.is-immersive .tip-card {
     tree: '<b>点一下</b>种一棵树',
     house: '<b>点一下</b>放一间房 · 需要平地',
     erase: '<b>点一下</b>收走物件或削低地面',
+    furniture: '<b>点一下</b>放一件家具 · <b>R</b> 换朝向 · 上面小条里选桌 / 椅 / 床 / 柜',
     region: '<b>按住拖</b>框出助手能动的范围 · 整笔越界会被拒',
   };
 
-  const TOOL_NAMES = { browse: '浏览', raise: '山体', water: '水体', road: '路面', tree: '种树', house: '房屋', erase: '橡皮', region: '助手区域' };
+  const TOOL_NAMES = { browse: '浏览', raise: '山体', water: '水体', road: '路面', tree: '种树', house: '房屋', erase: '橡皮', furniture: '家具', region: '助手区域' };
 
   const SAVE_KEY = 'petit-clone-world';
   function readSave() {
@@ -8202,7 +8433,24 @@ body.is-immersive .tip-card {
     document.querySelectorAll('#tools .tool').forEach((b) => b.classList.toggle('is-active', b.dataset.tool === next));
     canvas.classList.toggle('is-painting', next !== 'browse');
     $('hint').innerHTML = TOOL_HINT[next] || TOOL_HINT.browse;
+    const bar = $('furBar');
+    if (bar) bar.hidden = next !== 'furniture';
   }
+
+  /* 手动摆家具：小条里选一件，点地图落件，R 换朝向 */
+  let furKind = 'table';
+  let furRot = 0;
+  (function bindFurBar() {
+    const bar = $('furBar');
+    if (!bar) return;
+    bar.querySelectorAll('[data-fur]').forEach((b) => {
+      b.addEventListener('click', () => {
+        furKind = b.dataset.fur;
+        bar.querySelectorAll('[data-fur]').forEach((q) => q.classList.toggle('is-on', q === b));
+        setTool('furniture');
+      });
+    });
+  })();
 
   document.querySelectorAll('#tools .tool').forEach((b) => {
     b.addEventListener('click', (e) => {
@@ -8363,6 +8611,8 @@ body.is-immersive .tip-card {
       if (!World.addObject(world, { type: 'pine', x, y, rot: 0 })) { Panel.toast('这里放不下'); return; }
     } else if (tool === 'house') {
       if (!World.addObject(world, { type: 'house', x, y, rot: 0 })) { Panel.toast('房屋要放在 2×2 的平地上'); return; }
+    } else if (tool === 'furniture') {
+      if (!World.addObject(world, { type: furKind, x, y, rot: furRot })) { Panel.toast('这里放不下这件家具'); return; }
     } else if (tool === 'erase') {
       const o = World.objectAt(world, x, y);
       if (o) {
@@ -8393,6 +8643,10 @@ body.is-immersive .tip-card {
     scale: 'md',
     motion: true,
     cursor: 'default',
+    quality: 'high',
+    cellNums: false,
+    lang: 'zh',
+    illu: 'none',
     keys: {},
     tipsSeen: false,
     shotFooter: '',
@@ -8414,11 +8668,40 @@ body.is-immersive .tip-card {
   function keyOf(action) {
     return ui.keys[action] !== undefined ? ui.keys[action] : (KEY_ACTIONS.find((a) => a.id === action) || {}).def || '';
   }
+  const EN_TOOLS = { browse: 'Pan', raise: 'Hill', water: 'Water', road: 'Road', tree: 'Tree', house: 'House', erase: 'Eraser', furniture: 'Furniture', region: 'Region' };
+  const EN_HINT = {
+    browse: '<b>Drag</b> to pan · <b>Wheel</b> to zoom · <b>Right-drag</b> to orbit',
+    raise: '<b>Hold & drag</b> to raise the ground · up to 3 levels',
+    water: '<b>Hold & drag</b> to paint ponds and streams',
+    road: '<b>Hold & drag</b> to lay paths and plazas',
+    tree: '<b>Click</b> to plant a tree',
+    house: '<b>Click</b> to place a house · needs flat ground',
+    erase: '<b>Click</b> to remove an object or lower the ground',
+    furniture: '<b>Click</b> to place furniture · <b>R</b> to turn · pick table / chair / bed / cabinet above',
+    region: '<b>Drag</b> to box the area the assistant may touch · a whole order outside it gets refused',
+  };
+
   function applyUi() {
     document.body.dataset.uiscale = ui.scale || 'md';
     document.body.classList.toggle('no-motion', !ui.motion);
     document.body.classList.toggle('cursor-cross', ui.cursor === 'cross');
     if (renderer.setMotion) renderer.setMotion(!!ui.motion);
+    if (renderer.setQuality) renderer.setQuality(ui.quality || 'high');
+    if (renderer.setCellNums) renderer.setCellNums(!!ui.cellNums);
+    applyLang();
+    if (tool) $('hint').innerHTML = (ui.lang === 'en' ? EN_HINT[tool] : TOOL_HINT[tool]) || TOOL_HINT.browse;
+  }
+
+  /* 语言：只换界面骨架的文案（工具条 + 底部提示），地图与助手的话照旧 */
+  function applyLang() {
+    const en = ui.lang === 'en';
+    document.querySelectorAll('#tools .tool').forEach((b) => {
+      const span = b.querySelector('span');
+      if (!span) return;
+      if (!b.dataset.zh) b.dataset.zh = span.textContent;
+      span.textContent = en ? EN_TOOLS[b.dataset.tool] || b.dataset.zh : b.dataset.zh;
+    });
+    document.documentElement.lang = en ? 'en' : 'zh-CN';
   }
 
   let immersive = false;
@@ -8499,6 +8782,12 @@ body.is-immersive .tip-card {
     }
     if (inField || e.ctrlKey || e.metaKey || e.altKey) return;
     if (!key) return;
+    /* 家具工具下 R 换朝向，免得和键位自定义抢 */
+    if (key === 'r' && tool === 'furniture') {
+      furRot = (furRot + 1) % 4;
+      Panel.toast('换朝向 · 朝' + ['南', '东', '北', '西'][furRot]);
+      return;
+    }
     const hit = KEY_ACTIONS.find((a) => String(keyOf(a.id)).toLowerCase() === key);
     if (hit) runKey(hit.id);
   });
@@ -8521,6 +8810,10 @@ body.is-immersive .tip-card {
   function openUi() {
     $('uiScaleSeg').querySelectorAll('button').forEach((b) => b.classList.toggle('is-on', b.dataset.scale === ui.scale));
     $('cursorSeg').querySelectorAll('button').forEach((b) => b.classList.toggle('is-on', b.dataset.cursor === ui.cursor));
+    $('qualitySeg').querySelectorAll('button').forEach((b) => b.classList.toggle('is-on', b.dataset.quality === ui.quality));
+    $('langSeg').querySelectorAll('button').forEach((b) => b.classList.toggle('is-on', b.dataset.lang === ui.lang));
+    $('illuSeg').querySelectorAll('button').forEach((b) => b.classList.toggle('is-on', b.dataset.illu === ui.illu));
+    $('cbCellNums').checked = !!ui.cellNums;
     $('cbMotion').checked = !!ui.motion;
     renderKeymap();
     $('uiModal').classList.add('is-open');
@@ -8552,6 +8845,42 @@ body.is-immersive .tip-card {
     saveUi();
     applyUi();
     Panel.toast(ui.motion ? '动效打开了' : '动效关掉了，施工不再有粒子');
+  });
+
+  $('qualitySeg').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-quality]');
+    if (!b) return;
+    ui.quality = b.dataset.quality;
+    saveUi();
+    applyUi();
+    $('qualitySeg').querySelectorAll('button').forEach((x) => x.classList.toggle('is-on', x === b));
+    Panel.toast(ui.quality === 'low' ? '画质低：影子与飘动都关了' : ui.quality === 'mid' ? '画质中：影子留个大概' : '画质高：全画');
+  });
+
+  $('cbCellNums').addEventListener('change', () => {
+    ui.cellNums = $('cbCellNums').checked;
+    saveUi();
+    applyUi();
+    Panel.toast(ui.cellNums ? '每 5 格标了坐标' : '坐标收起来了');
+  });
+
+  $('langSeg').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-lang]');
+    if (!b) return;
+    ui.lang = b.dataset.lang;
+    saveUi();
+    applyUi();
+    $('langSeg').querySelectorAll('button').forEach((x) => x.classList.toggle('is-on', x === b));
+    Panel.toast(ui.lang === 'en' ? 'Toolbar labels switched to English' : '工具条换回中文');
+  });
+
+  $('illuSeg').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-illu]');
+    if (!b) return;
+    ui.illu = b.dataset.illu;
+    saveUi();
+    $('illuSeg').querySelectorAll('button').forEach((x) => x.classList.toggle('is-on', x === b));
+    Panel.toast(ui.illu === 'none' ? '导图不放插画了' : '导图右下角会画一枚小插画');
   });
 
   $('keymapRow').addEventListener('click', (e) => {
@@ -8788,6 +9117,8 @@ body.is-immersive .tip-card {
       g.fillText(line.length > 68 ? line.slice(0, 67) + '…' : line, pad, h - barH / 2);
     }
 
+    if (ui.illu && ui.illu !== 'none') drawIllu(g, w, h, scale, barH);
+
     if (ui.shotThumb) {
       const tw = Math.round(196 * scale);
       const th = Math.round(110 * scale);
@@ -8822,6 +9153,64 @@ body.is-immersive .tip-card {
       $('shareModal').classList.remove('is-open');
       Panel.toast('图片已存到下载文件夹');
     }
+  }
+
+  /* 导图插画（ASST-31 的「挑一张插画放进导出图」）：三枚矢量小图，画在右下角 */
+  function drawIllu(g, w, h, scale, barH) {
+    const s = 74 * scale;
+    const pad = Math.round(18 * scale);
+    const x = w - s - pad;
+    const y = h - s - pad - (barH || 0);
+    g.save();
+    g.translate(x, y);
+    g.scale(s / 100, s / 100);
+    g.fillStyle = 'rgba(253,251,224,0.92)';
+    roundRectPath(g, 0, 0, 100, 100, 22 * (100 / s));
+    g.fill();
+    g.lineWidth = 4;
+    if (ui.illu === 'cat') {
+      g.fillStyle = '#E5BD78';
+      g.beginPath(); g.arc(50, 56, 27, 0, Math.PI * 2); g.fill();
+      g.beginPath(); g.moveTo(26, 40); g.lineTo(33, 18); g.lineTo(46, 32); g.closePath(); g.fill();
+      g.beginPath(); g.moveTo(74, 40); g.lineTo(67, 18); g.lineTo(54, 32); g.closePath(); g.fill();
+      g.fillStyle = '#43413F';
+      g.beginPath(); g.arc(41, 54, 3.4, 0, Math.PI * 2); g.fill();
+      g.beginPath(); g.arc(59, 54, 3.4, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = '#967654'; g.lineWidth = 3;
+      g.beginPath(); g.moveTo(50, 62); g.lineTo(46, 66); g.moveTo(50, 62); g.lineTo(54, 66); g.stroke();
+      g.strokeStyle = '#967654'; g.lineWidth = 2.4;
+      for (const dx of [-1, 0, 1]) {
+        g.beginPath(); g.moveTo(32 + dx * 4, 66); g.lineTo(14 + dx * 4, 62 + dx * 4); g.stroke();
+        g.beginPath(); g.moveTo(68 + dx * 4, 66); g.lineTo(86 + dx * 4, 62 + dx * 4); g.stroke();
+      }
+    } else if (ui.illu === 'leaf') {
+      g.fillStyle = '#8BC6C5';
+      g.beginPath();
+      g.moveTo(50, 18);
+      g.bezierCurveTo(82, 34, 82, 70, 50, 84);
+      g.bezierCurveTo(18, 70, 18, 34, 50, 18);
+      g.fill();
+      g.strokeStyle = '#4F8B8A'; g.lineWidth = 3.4;
+      g.beginPath(); g.moveTo(50, 28); g.lineTo(50, 78); g.stroke();
+      g.lineWidth = 2.2;
+      for (let i = 0; i < 4; i++) {
+        const yy = 36 + i * 12;
+        g.beginPath(); g.moveTo(50, yy); g.lineTo(37 - i, yy + 6); g.stroke();
+        g.beginPath(); g.moveTo(50, yy); g.lineTo(63 + i, yy + 6); g.stroke();
+      }
+    } else {
+      g.fillStyle = '#DA8EAA';
+      g.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const a = -Math.PI / 2 + (i * Math.PI) / 5;
+        const r = i % 2 === 0 ? 34 : 15;
+        const px = 50 + Math.cos(a) * r;
+        const py = 52 + Math.sin(a) * r;
+        if (i === 0) g.moveTo(px, py); else g.lineTo(px, py);
+      }
+      g.closePath(); g.fill();
+    }
+    g.restore();
   }
 
   function roundRectPath(g, x, y, w, h, r) {
@@ -8999,7 +9388,7 @@ body.is-immersive .tip-card {
     openUi,
   };
 
-  window.__app = { world, renderer, get tool() { return tool; }, setTool, undoStack, redoStack, getRegion: () => region, setRegion, clearRegion };
+  window.__app = { world, renderer, get tool() { return tool; }, setTool, undoStack, redoStack, getRegion: () => region, setRegion, clearRegion, drawIllu, shootPicture, ui: () => ui };
 })();
 
 </script>

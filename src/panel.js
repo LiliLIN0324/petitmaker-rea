@@ -144,7 +144,7 @@
           ? { title: '越界了', sub: '整笔没动，区域外一格没碰' }
           : { title: '没连上', sub: '这一步没发出去' };
       case 'refused': return { title: '这句话没发出去', sub: '没过本地检查' };
-      case 'help': return { title: '查到了', sub: '从帮助里读的' };
+      case 'help': return t.dispatch ? { title: '派活了', sub: '单独给分身派了一件' } : { title: '查到了', sub: '从帮助里读的' };
       case 'action-ask': return { title: '要不要我动手', sub: t.actionLabel || '' };
       case 'action': return { title: '办了', sub: t.actionLabel || '' };
       case 'clarify': return { title: '想确认一下', sub: '还差一点信息' };
@@ -259,9 +259,9 @@
     }
     if (t.status === 'help') {
       h += `<div class="sheet">
-        <span class="result-badge" style="background:#eef3e6;border-color:#cddcbf;color:#4c6b3f">? 从帮助里查到的</span>
+        <span class="result-badge" style="background:#eef3e6;border-color:#cddcbf;color:#4c6b3f">${t.dispatch ? '↘ 单独派活' : '? 从帮助里查到的'}</span>
         <p style="margin:10px 0 0;font-size:13px;line-height:1.7">${esc(t.helpText || '')}</p>
-        <div class="plan-foot">这条是查帮助答的，没有动地图。</div>
+        <div class="plan-foot">${esc(t.helpFoot || '这条是查帮助答的，没有动地图。')}</div>
       </div>`;
     }
     if (t.status === 'action-ask') {
@@ -672,6 +672,96 @@
   /* 地块 lead 和每个 helper 都有 id：用户在跑到一半时能点名问某一块（ASST-30） */
   const CN_N = { 一: 1, 二: 2, 两: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9, 十: 10 };
 
+  /* 单独给某个 helper / lead 派一件小活（ASST-47 / ASST-30 的最后一层）
+     认「让 h2-2 摆一把椅子」「给 h2-3 加一张床」「让 lead-2 再补两间房」这类说法；
+     整单还在跑就塞进这个 helper 的队列，跑完的就当场落在地上。 */
+  const SIDE_KINDS = [
+    [/(柜子|柜)/, 'cabinet'], [/(椅子|椅)/, 'chair'], [/(桌子|桌)/, 'table'], [/(床)/, 'bed'],
+    [/(房子|房屋|房|屋)/, 'house'], [/(松树|松|树)/, 'pine'], [/(灯)/, 'lamp'],
+    [/(花)/, 'flower'], [/(石头|石凳|坐处)/, 'rock'],
+  ];
+  const SIDE_LABEL = { cabinet: '柜子', chair: '椅子', table: '桌子', bed: '床', house: '房子', pine: '松树', lamp: '灯', flower: '花', rock: '石头' };
+
+  function dispatchSide(order) {
+    const s = String(order || '');
+    const m = s.match(/\b(h\d+-\d+|lead-\d+)\b/i);
+    if (!m) return '';
+    if (!/(摆|放|加|补|种|派|来|给|去|做|铺)/.test(s)) return '';
+    const id = m[1].toLowerCase();
+    const t = (session.turns || []).slice().reverse()
+      .find((x) => x && ((x.helperRoster && Object.keys(x.helperRoster).length) || (x.leadRoster && Object.keys(x.leadRoster).length)));
+    if (!t) return `这会儿还没有派出去的 ${id}，先把一单跑到派单那一步再说。`;
+    let stageIdx = -1;
+    let helperIdx = -1;
+    if (id.indexOf('h') === 0) {
+      const hm = id.match(/^h(\d+)-(\d+)$/);
+      if (!hm) return `没找到 ${id} 这个 helper。`;
+      stageIdx = Number(hm[1]) - 1;
+      helperIdx = Number(hm[2]) - 1;
+    } else {
+      stageIdx = Number(id.split('-')[1]) - 1;
+    }
+    const stage = t.plan && t.plan.stages ? t.plan.stages[stageIdx] : null;
+    if (!stage) return `没找到 ${id} 属于哪一步，可能是记错了。`;
+    const kids = (stage.children || []).filter((c) => c.ops && c.ops.length);
+    const kid = helperIdx >= 0 ? kids[helperIdx] : null;
+    if (id.indexOf('h') === 0 && !kid) return `${id} 不在这一步的派单名单里。`;
+    const baseCells = [];
+    (kid ? [kid] : kids).forEach((c) => c.ops.forEach((op) => (op.cells || []).forEach(([x, y]) => baseCells.push([x, y]))));
+    if (!baseCells.length) return `${id} 手上还没有格子，先等它派到活。`;
+
+    /* 派什么活 */
+    let kind = '';
+    for (const [re, k] of SIDE_KINDS) { if (re.test(s)) { kind = k; break; } }
+    if (!kind) return `没听懂要给 ${id} 派什么（现在会摆桌 / 椅 / 床 / 柜 / 房 / 树 / 灯 / 花 / 石头）。`;
+    const nm = s.match(/([一二两三四五六七八九十\d]+)\s*(?:把|张|个|件|间|棵|盏|朵|块|处)/);
+    let count = nm ? (CN_N[nm[1]] || Number(nm[1]) || 1) : 1;
+    count = Math.max(1, Math.min(6, count));
+
+    /* 挨着它自己那片地找空格（离得近才像它干的活） */
+    const seeds = [];
+    baseCells.forEach(([x, y]) => {
+      for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) seeds.push([x + dx, y + dy]);
+    });
+    baseCells.forEach(([x, y]) => seeds.push([x, y]));
+    const cells = [];
+    const taken = new Set();
+    for (const [x, y] of seeds) {
+      if (cells.length >= count) break;
+      if (x < 1 || y < 1 || x >= World.W - 1 || y >= World.H - 1) continue;
+      if (taken.has(`${x},${y}`)) continue;
+      taken.add(`${x},${y}`);
+      if (World.heightAt(world, x, y) < 0) continue;
+      if (World.typeAt(world, x, y) === World.T.WATER) continue;
+      if (World.objectAt(world, x, y)) continue;
+      cells.push([x, y]);
+    }
+    if (!cells.length) return `${id} 周围一圈没有空地了，换个说法让它往旁边一点（或者先收走几件）。`;
+
+    const op = { t: 'objects', kind, cells };
+    let landed = 0;
+    const live = session.active && session.active.status === 'building' && job && job.turn === t && job.idx === stageIdx && job.children;
+    if (live && helperIdx >= 0 && job.children[helperIdx]) {
+      job.children[helperIdx].queue.push(chunksOf({ ops: [op] }, 1)[0] || op);
+      job.children[helperIdx].total += cells.length;
+      if (t.helperRoster && t.helperRoster[stageIdx] && t.helperRoster[stageIdx][helperIdx]) {
+        t.helperRoster[stageIdx][helperIdx].total += cells.length;
+      }
+      landed = cells.length;
+    } else {
+      const r = World.applyOps(world, [op]);
+      landed = r.objects || 0;
+      renderer.invalidate();
+      if (t.changeCount !== undefined) t.changeCount += landed;
+    }
+    if (!t.sideJobs) t.sideJobs = [];
+    t.sideJobs.push({ id, kind, cells, landed, live: !!live });
+    trace(t, '单独派活', `${id} 接了 ${count} ${SIDE_LABEL[kind]}，落在 (${cells.map((c) => c.join(',')).join(' / ')})`);
+    const where = cells.map((c) => `(${c[0]},${c[1]})`).join('、');
+    const head = live ? `已经塞进 ${id} 的队列，` : '这一单已经跑完了，所以我自己动手，';
+    return `派给 ${id}：${count} 个${SIDE_LABEL[kind]}，落在 ${where}。${head}${live ? `它干完手上这格就接着来，整单不停。` : `落了 ${landed} 件，整单的施工记录没被打断。`}`;
+  }
+
   function agentLookup(order) {
     const s = String(order || '');
     if (!/(helper|帮手|分身|地块|块地|lead|领班|主任务)/i.test(s)) return '';
@@ -723,6 +813,21 @@
     if (!order) return;
     if (!session.connected) {
       toast('先在设置里连接一个模型，或点「先用本地规划器」');
+      return;
+    }
+    /* 单独给某个 helper / lead 派一件小活（ASST-47）：先于「问进度」判，免得「让 h2-2 摆一把椅子」被当成问话 */
+    const sideSay = dispatchSide(order);
+    if (sideSay) {
+      const keep = session.active;
+      const turn = baseTurn(order, 'help');
+      turn.dispatch = true;
+      turn.helpText = sideSay;
+      turn.helpFoot = '这条是单独派活的回执：活已经落到地上，整单没被打断。';
+      turn.endedAt = Date.now();
+      pushTurn(turn);
+      /* 整单还在施工时，别把面板抢到这个回执上：让它继续显示施工进度 */
+      if (keep && keep.status === 'building') { session.active = keep; render(); }
+      Ops.record(turn, { note: '单独派活' });
       return;
     }
     /* 正在施工时点名问某个 helper / 地块 lead，直接答进度，不打断施工（ASST-30） */
@@ -1709,6 +1814,7 @@
     /* 区域在施工途中被画出来或改小：越界的一笔不落（ASST-11） */
     if (op && op.cells && outsideRegion(op.cells, op.kind)) {
       const x = { rule: 'region', msg: '超出助手区域，这一笔没落' };
+      job.agg.refusedTotal = (job.agg.refusedTotal || 0) + op.cells.length;
       if (agg.refused.length < 3) agg.refused.push(x);
       return { tiles: 0, objects: 0, cleared: 0, refused: [x] };
     }
@@ -1716,6 +1822,7 @@
     agg.tiles += r.tiles;
     agg.objects += r.objects;
     agg.cleared += r.cleared;
+    agg.refusedTotal = (job.agg.refusedTotal || 0) + (r.refused ? r.refused.length : 0);
     r.refused.forEach((x) => { if (agg.refused.length < 3) agg.refused.push(x); });
     const kind = op.t === 'water' ? 'water' : op.t === 'objects' ? 'green' : 'dust';
     if (op.cells) renderer.burst(op.cells, kind);
@@ -1774,14 +1881,32 @@
     if (a.tiles) bits.push(`${a.tiles} 格`);
     if (a.objects) bits.push(`${a.objects} 个物品`);
     if (a.cleared) bits.push(`清走 ${a.cleared} 件`);
-    const short = bits.length ? bits.join(' · ') : '完成';
+    /* 整步都被规则挡住（ASST-10）：这一步整笔退回到开工前，岛不带半截改动 */
+    let rolledBack = false;
+    const landed = (a.tiles || 0) + (a.objects || 0);
+    if (a.refusedTotal && landed === 0 && t.stepBase && t.stepBase[job.idx]) {
+      World.restore(world, t.stepBase[job.idx]);
+      rolledBack = true;
+      renderer.invalidate();
+      trace(t, '整步退回', `第 ${job.idx + 1} 步「${st.label}」一处都没落成，整笔退回到开工前`);
+    }
+    const short = rolledBack ? '整步退回（0 格可用）' : bits.length ? bits.join(' · ') : '完成';
     /* 有 helper 的这一步：回执里说清每个 helper 是干完、被拦、还是没动手（ASST-30） */
     let helperLine = '';
     if (job.children && job.children.length) {
       const done = job.children.filter((c) => c.done >= c.total).length;
       helperLine = `；派了 ${job.children.length} 个 helper，${done} 个干完${a.refused.length ? `，${a.refused.length} 处被规则拦下` : ''}`;
     }
-    t.results.push({ label: st.label, short, detail: bits.join('，') + (a.refused.length ? `；有 ${a.refused.length} 处被规则拦下：${a.refused[0].rule}` : '') + helperLine, refused: a.refused });
+    t.results.push({
+      label: st.label,
+      short,
+      detail: (rolledBack ? '整步退回：' : '') + (bits.length ? bits.join('，') : '没有可落的格') +
+        (a.refusedTotal ? `；${a.refusedTotal} 处被规则挡下（${a.refused[0] ? a.refused[0].rule : '规则'}）` : '') +
+        (rolledBack ? '，岛保持开工前的样子' : '，能落的都落了、只把不合规的留出去') +
+        helperLine,
+      refused: a.refused,
+      rolledBack,
+    });
     job.idx++;
     t.stageIdx = job.idx;
     render();
@@ -2918,5 +3043,7 @@
     debug: { dryRun, repairPlan, criticPass, tidyPlan, placeCells, world: () => world, applySpec, editSpec: (x) => (window.Intent ? Intent.editSpec(x) : null), setRef },
   };
 })();
+
+
 
 

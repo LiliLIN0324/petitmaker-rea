@@ -55,10 +55,13 @@
     let time = 0;
     let needs = true;
     let lastFrame = 0;
+    let quality = 'high';
+    let cellNums = false;
 
     function resize() {
       const rect = canvas.getBoundingClientRect();
-      dpr = Math.min(2, window.devicePixelRatio || 1);
+      const cap = quality === 'low' ? 1 : quality === 'mid' ? 1.5 : 2;
+      dpr = Math.min(cap, window.devicePixelRatio || 1);
       cw = rect.width;
       ch = rect.height;
       canvas.width = Math.max(1, Math.round(cw * dpr));
@@ -144,6 +147,36 @@
 
     let motion = true;
     function setMotion(on) { motion = !!on; if (!motion) puffs = []; }
+
+    /* 画质档（ASST-31 的画质分类）：high 全画、mid 去影子、low 连描边与飘动一起省 */
+    function setQuality(q) {
+      quality = ['high', 'mid', 'low'].indexOf(q) >= 0 ? q : 'high';
+      puffs = [];
+      resize();
+      needs = true;
+    }
+    function getQuality() { return quality; }
+
+    /* 区块编号：每 5 格标一次坐标，方便对着规格说「第 15,10 格」 */
+    function setCellNums(on) { cellNums = !!on; needs = true; }
+
+    function drawCellNums() {
+      if (!cellNums) return;
+      ctx.save();
+      ctx.font = `${Math.max(9, Math.round(cam.scale * 0.28))}px ui-sans-serif, system-ui, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      for (let y = 5; y < World.H; y += 5) {
+        for (let x = 5; x < World.W; x += 5) {
+          const z = topZ(x, y);
+          if (z < 0) continue;
+          const p = project(x + 0.5, y + 0.5, z + 0.02);
+          ctx.fillStyle = scene === 'night' ? 'rgba(255,255,255,0.5)' : 'rgba(67,65,63,0.35)';
+          ctx.fillText(`${x},${y}`, p.x, p.y);
+        }
+      }
+      ctx.restore();
+    }
 
     function addPuff(x, y, kind) {
       if (!motion) return;
@@ -434,9 +467,10 @@
     }
 
     function shadow(x, y, z, r) {
+      if (quality === 'low') return;
       const p = project(x, y, z);
       ctx.save();
-      ctx.globalAlpha = scene === 'night' ? 0.14 : 0.2;
+      ctx.globalAlpha = (scene === 'night' ? 0.14 : 0.2) * (quality === 'mid' ? 0.6 : 1);
       ctx.fillStyle = '#3d4a2a';
       ctx.beginPath();
       ctx.ellipse(p.x, p.y, r * cam.scale * 0.9, r * cam.scale * 0.45 * Math.sin(cam.pitch), 0, 0, Math.PI * 2);
@@ -446,7 +480,7 @@
 
     function drawObject(o) {
       const z = topZ(o.x, o.y);
-      const wob = Math.sin(time * 1.3 + o.x * 0.7) * 0.012;
+      const wob = quality === 'low' ? 0 : Math.sin(time * 1.3 + o.x * 0.7) * 0.012;
       if (o.type === 'pine' || o.type === 'tree') {
         shadow(o.x + 0.5, o.y + 0.5, z, 0.36);
         box(o.x + 0.43, o.y + 0.43, z, 0.14, 0.14, 0.34, [116, 82, 52]);
@@ -847,6 +881,7 @@
       drawZones();
       drawRegion();
       drawPuffs();
+      drawCellNums();
 
       if (hover) {
         const z = topZ(hover.x, hover.y) + 0.02;
@@ -1077,6 +1112,9 @@
       setRegion,
       addPuff,
       setMotion,
+      setQuality,
+      getQuality,
+      setCellNums,
       burst,
       hitTest,
       zoomAt,

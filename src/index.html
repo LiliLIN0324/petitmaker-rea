@@ -41,10 +41,21 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 19l-3.5-3.5a2 2 0 0 1 0-2.8l7-7a2 2 0 0 1 2.8 0l3.5 3.5a2 2 0 0 1 0 2.8L13 19z"/><path d="M7 10.5l6.5 6.5"/><path d="M8 19h11"/></svg>
           <span>橡皮</span>
         </button>
+        <button class="tool" data-tool="furniture" id="furTool" title="家具：点一下放一件（R 换朝向；桌 / 椅 / 床 / 柜）">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h16"/><path d="M6 10v8"/><path d="M18 10v8"/><path d="M4 16h16"/><path d="M9 6.5h6v3.5H9z"/></svg>
+          <span>家具</span>
+        </button>
         <button class="tool" data-tool="region" title="助手区域：框住助手能动的范围（再点一下退出画笔，区域留着；Shift+点清除）">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8"/><path d="M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8"/><path d="M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16"/><path d="M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/><path d="M9 9h6v6H9z"/></svg>
           <span>区域</span>
         </button>
+      </div>
+      <div class="fur-bar" id="furBar" hidden>
+        <button class="fur-opt is-on" data-fur="table">桌</button>
+        <button class="fur-opt" data-fur="chair">椅</button>
+        <button class="fur-opt" data-fur="bed">床</button>
+        <button class="fur-opt" data-fur="cabinet">柜</button>
+        <span class="fur-tip">R 换朝向</span>
       </div>
       <button class="agent-entry is-active" id="agentEntry" title="智能体面板">
         <canvas id="entryMascot"></canvas>
@@ -276,6 +287,37 @@
           <button data-cursor="default" class="is-on">默认</button>
           <button data-cursor="cross">准星</button>
         </div>
+      </div>
+      <div class="field">
+        <label>画质</label>
+        <div class="seg" id="qualitySeg">
+          <button data-quality="high" class="is-on">高</button>
+          <button data-quality="mid">中</button>
+          <button data-quality="low">低</button>
+        </div>
+        <div class="hint-line">低档会关掉影子、飘动和粒子，老机器拖动更顺；只影响渲染，不改地图。</div>
+      </div>
+      <div class="field">
+        <label>区块编号</label>
+        <label class="check-row" style="padding:0"><input type="checkbox" id="cbCellNums"> 每 5 格标一次坐标，方便说「第 15,10 格」</label>
+      </div>
+      <div class="field">
+        <label>界面语言</label>
+        <div class="seg" id="langSeg">
+          <button data-lang="zh" class="is-on">中文</button>
+          <button data-lang="en">English</button>
+        </div>
+        <div class="hint-line">只换工具条与底部提示的文案，地图、这页设置和助手的回答还是中文。</div>
+      </div>
+      <div class="field">
+        <label>导图插画</label>
+        <div class="seg" id="illuSeg">
+          <button data-illu="none" class="is-on">不放</button>
+          <button data-illu="cat">小猫</button>
+          <button data-illu="leaf">叶子</button>
+          <button data-illu="star">星星</button>
+        </div>
+        <div class="hint-line">导出 PNG 时在右下角画一枚小插画。</div>
       </div>
       <div class="field">
         <label>快捷键</label>
