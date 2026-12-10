@@ -567,6 +567,34 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
 
 .stages { list-style: none; margin: 0; padding: 0; }
 
+.dry-line {
+  margin: 0 0 8px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: #eef4ef;
+  color: var(--ink-soft);
+  font-size: 12.5px;
+  border-left: 3px solid var(--teal);
+}
+
+.trace {
+  list-style: none;
+  margin: 0 0 10px;
+  padding: 0 0 0 2px;
+  font-size: 11.5px;
+  color: var(--ink-faint);
+}
+
+.trace li {
+  display: flex;
+  gap: 8px;
+  padding: 2px 0;
+}
+
+.trace li span::before { content: '· '; }
+
+.trace li em { font-style: normal; opacity: 0.75; }
+
 .stage-item {
   display: flex;
   gap: 10px;
@@ -3986,6 +4014,8 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
           <span class="plan-meta">${total} 个阶段${checkpoints ? `、${checkpoints} 个检查点` : ''}</span>
         </div>
         <div class="plan-note">${note || esc(plan.summary)}</div>
+        ${t.status === 'await' && t.dry ? `<div class="dry-line">试算：会改 ${t.dry.changes} 处${t.dry.refused.length ? `，其中 ${t.dry.refused.length} 处放不下（${esc(t.dry.refused[0].msg)}）` : '，没有冲突'}</div>` : ''}
+        ${t.status === 'await' && t.trace && t.trace.length ? `<ul class="trace">${t.trace.map((x) => `<li><span>${esc(x.label)}</span><em>${esc(x.meta)}</em></li>`).join('')}</ul>` : ''}
         ${t.annotOff ? '<div class="plan-foot" style="margin:6px 0 0">计划标注图层锁着，这次不在地图上画框，计划按文字给你。</div>' : ''}
         <ul class="${t.status === 'await' ? 'stages' : 'todo'}">${stages}</ul>
         ${footer}
@@ -4390,7 +4420,7 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
         return;
       }
       if (r.fellBack) toast('模型没有给出可用的方案，已用本地规划器兜底');
-      const plan = r.plan;
+      let plan = r.plan;
       if (plan.clarify) {
         turn.status = 'clarify';
         turn.clarify = plan.clarify;
@@ -4400,6 +4430,37 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
         return;
       }
       plan.stages.forEach((s) => { if (s.kind === 'read') s.detail = s.detail || ''; });
+
+      /* 1. 先按地图把放不下的点换个位置 2. 在副本上试算 3. 真模型再自检一轮 */
+      turn.trace = [];
+      trace(turn, r.fellBack ? '本地规划' : isLocalFor(turn) ? '本地规划' : '模型出计划', r.fellBack ? '模型没给出可用方案' : '');
+      const rep = repairPlan(plan);
+      if (rep.moved) trace(turn, '重排', `${rep.moved} 处换点`);
+      let dry = dryRun(plan);
+      trace(turn, '试算', `改 ${dry.changes} 处${dry.refused.length ? `，${dry.refused.length} 处放不下` : '，没有冲突'}`);
+      /* 真模型：计划太薄（少于 2 阶段 / 改动太少）或有冲突，就让它自己复核一轮 */
+      const thin = plan.stages.length < 2 || dry.changes < 3;
+      if ((dry.refused.length || thin) && session.settings.real && !isLocalFor(turn)) {
+        const fixed = await criticPass(turn, plan, dry, thin);
+        if (session.active !== turn) return;
+        if (fixed) {
+          const rep2 = repairPlan(fixed);
+          const dry2 = dryRun(fixed);
+          const better = dry2.refused.length <= dry.refused.length && dry2.changes >= dry.changes;
+          if (better) {
+            if (!fixed.title || fixed.title === '一单计划') fixed.title = plan.title;
+            plan = fixed;
+            dry = dry2;
+            trace(turn, '自检', `${thin ? '计划补厚' : '修正冲突'}：${dry.changes} 处改动、冲突 ${dry.refused.length} 处${rep2.moved ? `，换点 ${rep2.moved}` : ''}`);
+          } else {
+            trace(turn, '自检', '模型改完更差，沿用原计划');
+          }
+        } else {
+          trace(turn, '自检', '模型没给出修正，沿用原计划');
+        }
+      }
+      turn.dry = dry;
+
       turn.plan = plan;
       turn.status = 'await';
       turn.annotOff = annotOff();
@@ -4700,6 +4761,7 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
     stopClock();
     clearPersistedJob();
     Ops.record(t, { note: '完工' });
+    notePrefs(t);
     render();
   }
 
@@ -5167,9 +5229,9 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
     return { title: String(plan.title || '一单计划').slice(0, 24), summary: String(plan.summary || ''), stages, zones: plan.zones || [] };
   }
 
-  function usableCell(t, kind, c) {
+  function usableCell(t, kind, c, map) {
     const [x, y] = c;
-    const w = world;
+    const w = map || world;
     const i = y * World.W + x;
     const bad = (j) => w.height[j] < 0 || w.type[j] === 1 || w.type[j] === 2;
     if (t === 'road') return w.height[i] >= 0;
@@ -5188,13 +5250,23 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
     return true;
   }
 
-  /* 模型只说「放 3 间房」时，落点由地图自己找：先挑 2×2 平地，再退到单格空地 */  function placeCells(t, kind, n) {    const w = world;
+  /* 模型只说「放 3 间房」时，落点由地图自己找：先挑 2×2 平地，再退到单格空地 */
+  function placeCells(t, kind, n, avoid, map) {
+    const w = map || world;
+    const busy = avoid || new Set();
+    const side = preferredSide();
+    const score = (x) => (side === 'east' ? x : side === 'west' ? -x : -Math.abs(x - World.W / 2));
     const pick = (list, key) => {
+      const sorted = list.slice().sort((a, b) => score(b.x) - score(a.x));
       const out = [];
-      for (let k = 0; k < list.length && out.length < n; k++) {
-        const c = list[(k + session.variant * 3) % list.length];
+      for (let k = 0; k < sorted.length && out.length < n; k++) {
+        const c = sorted[(k + session.variant * 3) % Math.max(sorted.length, 1)];
         if (!c) continue;
-        out.push(key(c));
+        const p = key(c);
+        const fp = takenFootprint(w, kind, p[0], p[1]);
+        if (fp.some(([x, y]) => busy.has(y * World.W + x))) continue;
+        if (!usableCell(t, kind, p, w)) continue;
+        out.push(p);
       }
       return out;
     };
@@ -5217,6 +5289,146 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
       return pick(areas, (a) => [a.x, a.y]);
     }
     return pick(World.flatAreas(w, 1, 1).filter((a) => a.z === 0), (a) => [a.x, a.y]);
+  }
+
+  /* ---------- 试算 / 重排 / 自检 / 偏好记忆 ---------- */
+
+  function cloneWorld(w) {
+    return {
+      w: w.w,
+      h: w.h,
+      height: new Int8Array(w.height),
+      type: new Uint8Array(w.type),
+      pier: new Uint8Array(w.pier),
+      objects: w.objects.map((o) => ({ ...o })),
+      version: w.version,
+      userEdits: w.userEdits,
+    };
+  }
+
+  /* 在副本上把整份计划跑一遍：不动地图，只算「会改几处、哪几处放不下」 */
+  function dryRun(plan) {
+    const sim = cloneWorld(world);
+    let tiles = 0;
+    let objects = 0;
+    let cleared = 0;
+    const refused = [];
+    (plan.stages || []).forEach((s, si) => {
+      const r = World.applyOps(sim, s.ops || []);
+      tiles += r.tiles;
+      objects += r.objects;
+      cleared += r.cleared;
+      (r.refused || []).forEach((x) => refused.push({ stage: s.label, i: si, rule: x.rule, msg: x.msg }));
+    });
+    return { tiles, objects, cleared, changes: tiles + objects + cleared, refused };
+  }
+
+  function takenFootprint(w, kind, x, y) {
+    if (kind === 'house') return [[x, y], [x + 1, y], [x, y + 1], [x + 1, y + 1]];
+    return [[x, y]];
+  }
+
+  /* 放不下就换点：房子按 2×2 占位算，别的按单格算，避开已经排进去的位置 */
+  function repairPlan(plan) {
+    const w = cloneWorld(world);
+    const taken = new Set();
+    let moved = 0;
+    for (const s of plan.stages || []) {
+      for (const op of s.ops || []) {
+        if (op.t !== 'objects' && op.t !== 'road' && op.t !== 'field') continue;
+        const want = (op.cells || []).length || 2;
+        const kind = op.kind || 'pine';
+        const keep = [];
+        for (const c of op.cells || []) {
+          const fp = takenFootprint(w, kind, c[0], c[1]);
+          if (fp.every(([x, y]) => !taken.has(y * World.W + x))) {
+            keep.push(c);
+            fp.forEach(([x, y]) => taken.add(y * World.W + x));
+          }
+        }
+        if (keep.length < want) {
+          const extra = placeCells(op.t, kind, want - keep.length, taken, w);
+          extra.forEach((c) => {
+            takenFootprint(w, kind, c[0], c[1]).forEach(([x, y]) => taken.add(y * World.W + x));
+          });
+          moved += extra.length;
+          keep.push(...extra);
+        }
+        if (keep.length) op.cells = keep.slice(0, 8);
+      }
+    }
+    return { plan, moved };
+  }
+
+  /* 让模型只看「计划 + 地图 + 试算结果」再修一遍，最多一次；改得更好才采用 */
+  async function criticPass(turn, plan, dry, thin) {
+    if (!session.settings.real || isLocalFor(turn)) return null;
+    const s = (turn.lock || session.settings);
+    const base = (s.base || '').replace(/\/+$/, '');
+    if (!base || !s.key) return null;
+    const brief = { size: [World.W, World.H], shore: World.shoreCells(world).length, stats: World.stats(world) };
+    const sys = '你是地图助手，现在只做复核。下面有一份计划和试算结果，把会失败的操作改掉，输出修正后的同一格式 JSON；不要解释。格式与原来一致：{"title":"","summary":"","stages":[{"label":"","detail":"","checkpoint":false,"ops":[{"t":"objects","kind":"house","n":2}]}]}。坐标不要写，用 n 表示数量（1~6）。';
+    const user = '地图：' + JSON.stringify(brief) + '\n试算：改 ' + dry.changes + ' 处，被拦下 ' + dry.refused.length + ' 处（' + dry.refused.slice(0, 3).map((r) => r.msg).join('；') + '）'
+      + (thin ? '\n这份计划太薄了：请补成 2~4 个阶段、总共 6~20 处改动，阶段名用「铺木栈道 / 盖起房屋 / 栽松树 / 点灯」这样的短句。' : '\n只改掉会失败的地方，其他阶段名和顺序保持不变。')
+      + '\n计划：' + JSON.stringify(plan.stages.map((st) => ({ label: st.label, ops: st.ops.map((o) => ({ t: o.t, kind: o.kind, n: (o.cells || []).length })) })));
+    try {
+      const res = await fetchPlan(base + '/chat/completions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + s.key },
+        body: JSON.stringify({ model: s.model, messages: [{ role: 'system', content: sys }, { role: 'user', content: user }], temperature: 0.1, max_tokens: 900 }),
+      });
+      if (!res || !res.ok) return null;
+      const data = await res.json().catch(() => null);
+      const text = data && data.choices && data.choices[0] && data.choices[0].message.content;
+      const m = String(text || '').match(/\{[\s\S]*\}/);
+      if (!m) return null;
+      const fixed = tidyPlan(JSON.parse(m[0]));
+      return fixed;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  /* 偏好：记住房子、树、灯常落在岛哪一侧，下次优先往那边放 */
+  const PREF_KEY = 'petit-clone-prefs';
+  function loadPrefs() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(PREF_KEY) || 'null');
+      if (raw && raw.side) return raw;
+    } catch (e) { /* 忽略 */ }
+    return { side: { east: 0, west: 0, center: 0 }, kinds: {}, updatedAt: 0 };
+  }
+  function notePrefs(turn) {
+    if (!turn || !turn.plan) return;
+    const p = loadPrefs();
+    let n = 0;
+    for (const s of turn.plan.stages) {
+      for (const op of s.ops || []) {
+        if (op.t !== 'objects') continue;
+        for (const c of op.cells || []) {
+          const side = c[0] < World.W / 3 ? 'west' : c[0] > (World.W * 2) / 3 ? 'east' : 'center';
+          p.side[side] = (p.side[side] || 0) + 1;
+          p.kinds[op.kind] = (p.kinds[op.kind] || 0) + 1;
+          n++;
+        }
+      }
+    }
+    if (!n) return;
+    p.updatedAt = Date.now();
+    try { localStorage.setItem(PREF_KEY, JSON.stringify(p)); } catch (e) { /* 忽略 */ }
+  }
+  function preferredSide() {
+    const p = loadPrefs();
+    const keys = Object.keys(p.side || {});
+    keys.sort((a, b) => (p.side[b] || 0) - (p.side[a] || 0));
+    return (p.side[keys[0]] || 0) >= 6 ? keys[0] : '';
+  }
+
+  function trace(turn, label, meta) {
+    if (!turn) return;
+    turn.trace = turn.trace || [];
+    turn.trace.push({ label, meta: meta || '' });
+    if (turn.trace.length > 8) turn.trace.shift();
   }
 
   /* ---------- 吉祥物 ---------- */
@@ -5411,6 +5623,7 @@ body.panel-left .panel { order: -1; margin: 14px 0 14px 16px; }
     isOpen: () => session.panelOpen,
     state: session,
     toast,
+    debug: { dryRun, repairPlan, criticPass, tidyPlan, placeCells },
   };
 })();
 
