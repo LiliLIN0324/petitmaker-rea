@@ -135,6 +135,13 @@
   .kv b{display:block;font-family:var(--mono);font-size:19px;color:var(--primary);line-height:1.3}
   .kv span{font-size:12px;color:var(--muted);line-height:1.5}
   @media(max-width:760px){.shots{grid-template-columns:1fr}.kv{grid-template-columns:1fr 1fr}}
+
+.launch{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;margin:16px 0}
+.launch-info b{display:block;font-size:15px;margin-bottom:5px}
+.launch-info span{font-size:12.5px;color:var(--muted);font-family:var(--mono)}
+.launch-btn{display:inline-block;background:var(--primary);color:#fff;text-decoration:none;font-size:14px;font-weight:600;padding:11px 18px;border-radius:10px;white-space:nowrap}
+.launch-btn:hover{opacity:.88}
+@media(max-width:760px){.launch-btn{width:100%;text-align:center}}
 </style>
 </head>
 <body>
@@ -184,9 +191,10 @@
     <a href="#s14"><b>14</b>方法与局限</a>
     <a href="#upstream"><b>15</b>上游 v2.5.882 实跑对账</a>
     <a href="#live"><b>16</b>真项目真机实跑（真模型）</a>
+    <a href="#try"><b>17</b>自己上手试玩（本机真项目）</a>
   </nav>
 
-  <div class="chips" style="margin:4px 0 0"><span class="chip" style="border:none;background:none;padding-left:0"><b style="color:var(--muted)">图解</b></span><a class="chip" href="#fig2" style="text-decoration:none"><b>图 2</b> 系统拓扑</a><a class="chip" href="#fig3" style="text-decoration:none"><b>图 3</b> 日志即状态</a><a class="chip" href="#fig4" style="text-decoration:none"><b>图 4</b> runJob 七步循环</a><a class="chip" href="#fig5" style="text-decoration:none"><b>图 5</b> 审批的一生</a><a class="chip" href="#fig6" style="text-decoration:none"><b>图 6</b> 上下文管线</a><a class="chip" href="#fig7" style="text-decoration:none"><b>图 7</b> 子代理泳道</a><a class="chip" href="#fig8" style="text-decoration:none"><b>图 8</b> S1 事件时间线</a><a class="chip" href="#fig9" style="text-decoration:none"><b>图 9</b> S2–S4 三幕</a><a class="chip" href="#upstream" style="text-decoration:none"><b>15</b> 上游 v2.5 变了什么</a><a class="chip" href="#live" style="text-decoration:none"><b>16</b> 真项目真机实跑截图</a></div>
+  <div class="chips" style="margin:4px 0 0"><span class="chip" style="border:none;background:none;padding-left:0"><b style="color:var(--muted)">图解</b></span><a class="chip" href="#fig2" style="text-decoration:none"><b>图 2</b> 系统拓扑</a><a class="chip" href="#fig3" style="text-decoration:none"><b>图 3</b> 日志即状态</a><a class="chip" href="#fig4" style="text-decoration:none"><b>图 4</b> runJob 七步循环</a><a class="chip" href="#fig5" style="text-decoration:none"><b>图 5</b> 审批的一生</a><a class="chip" href="#fig6" style="text-decoration:none"><b>图 6</b> 上下文管线</a><a class="chip" href="#fig7" style="text-decoration:none"><b>图 7</b> 子代理泳道</a><a class="chip" href="#fig8" style="text-decoration:none"><b>图 8</b> S1 事件时间线</a><a class="chip" href="#fig9" style="text-decoration:none"><b>图 9</b> S2–S4 三幕</a><a class="chip" href="#upstream" style="text-decoration:none"><b>15</b> 上游 v2.5 变了什么</a><a class="chip" href="#live" style="text-decoration:none"><b>16</b> 真项目真机实跑截图</a><a class="chip" href="#try" style="text-decoration:none"><b>17</b> 进来自己玩一单</a></div>
   </header>
 
 <!-- ===================== 00 ===================== -->
@@ -1361,6 +1369,34 @@ needsCompaction: 用 UNBOUNDED 预算算一遍 deriveMessages，估算 > context
   </ul>
 
   <div class="note"><p><strong>复现信息：</strong>上游 <code>C:\幕景\upstream-references\PetitMaker</code>（main @ b334d02，tag v2.5.882，Node v26.2.0），<code>npm run dev -- --port 5199</code>；驱动脚本、原始 run log 与 5 张 1440×900 截图存在 <code>docs/run/live-2026-12-17/</code>，报告中截图为压过的 JPEG（原 PNG 也在该目录）。另外此前用 Z.ai GLM 5.3 (free) 试过同一单：第 1 轮思考到 2:34 仍在校对地图图例，页面随后无响应没跑完，换 DeepSeek V4.1 Flash 后两分钟跑通。模型 key 走本机环境变量，不进仓库。</p></div>
+</section>
+
+
+<!-- ===================== 17 TRY ===================== -->
+<section class="sec" id="try">
+  <div class="sec-head">
+    <div class="no">17</div>
+    <h2>自己上手：本机真项目，发一单试试</h2>
+    <div class="kicker">Stry233/PetitMaker v2.5.882（b334d02）· 本机 dev server 127.0.0.1:5199 · 不是复刻、没有预设结果</div>
+  </div>
+  <p>下面这张卡片指向这台电脑上跑着的上游真项目（就是上面第 16 节截图里那个页面）。报告本身是 https 页面，浏览器不允许 https 页面里嵌 http 的本机页面，所以做成按钮在新标签页打开；点开就是活的，自己下订单看它怎么干。</p>
+  <div class="launch">
+    <div class="launch-info">
+      <b>谷地工坊 · PetitMaker v2.5.882（本机）</b>
+      <span>http://127.0.0.1:5199/ · dev server 正在跑 · 只在这台电脑上打得开</span>
+    </div>
+    <a class="launch-btn" href="http://127.0.0.1:5199/" target="_blank" rel="noopener">↗ 在新标签页打开，自己玩</a>
+  </div>
+  <h3>进去之后怎么走到能下订单</h3>
+  <ol class="steps">
+    <li>跳过欢迎页 →「开始建造」→ 选「智能体」。</li>
+    <li>「使用 API 密钥」：服务商选 OpenRouter，把本机环境变量里的 key 粘进去（页面不明文落盘）；模型在列表里搜 <code>1214</code>，点带 deepseek 的那项（<code>deepseek/deepseek-v4.1-flash-1214</code>）。Claude / GPT 在这边被 OpenRouter 403，别选。</li>
+    <li>监督方式选「关键节点」→「完成」。</li>
+    <li>输入框发一单，比如第 16 节那句「在地图中间建一个小广场，中间放一座喷泉，四角种几棵树」，等 1–2 分钟看它读图、写脚本、失败回滚、重发完工。</li>
+  </ol>
+  <div class="note amber">
+    <p><strong>打不开怎么办：</strong>说明本机 dev server 停了。在这台电脑上执行 <code>cd C:\幕景\upstream-references\PetitMaker</code> 后跑 <code>npm run dev -- --port 5199</code>，再回来刷新重开。手机或别的设备打不开这个本机地址，直接开官网 <a href="https://petitmaker.com.cn/" target="_blank" rel="noopener">petitmaker.com.cn</a>（官网设了禁止被嵌入，也只能新标签打开）。</p>
+  </div>
 </section>
 
 <footer>
