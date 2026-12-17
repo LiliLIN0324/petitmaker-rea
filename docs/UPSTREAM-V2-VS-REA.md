@@ -112,3 +112,13 @@
 - `src/rules/terrain/waterfall-uniformity.ts`、`water-containment.ts`
 - `src/i18n/locales/*.ts`（9 语）
 - 本机实跑输出：`%TEMP%\upstream-agent-tests.txt`、`%TEMP%\upstream-dev.log`、`%TEMP%\upstream-build.log`
+---
+
+## 附：v2.5.882 本机真机实跑（2026-12-17，OpenRouter 真模型）
+
+- 环境：本机上游 `C:\幕景\upstream-references\PetitMaker`（main @ b334d02，tag v2.5.882，Node v26.2.0），`npm run dev -- --port 5199`；无头 Chrome 1440×900（CDP）走真 UI：跳过欢迎 → 开始建造 → 智能体 → 使用 API 密钥（自动识别 OpenRouter）→ 选择模型 → 监督方式「关键节点」→ 完成 → 发订单。
+- 模型：`deepseek/deepseek-v4.1-flash-1214`（OpenRouter，$0.03/$0.46 per M）。为什么不是 Claude/GPT/Qwen：本机所在地调 anthropic/openai/google 返回 403「This model is not available in your region」（页面显示「密钥被拒绝」）；Qwen3.8 Max Prime 因账号余额约 $0.03 撑不起 65536 max_tokens 预授权返回 402（页面显示「余额不足」）。此前用 `z-ai/glm-5.3:free` 试同一单，第 1 轮思考到 2:34 仍在校对地图图例、页面随后无响应未跑完（`docs/run/live-2026-12-17/glm-free-thinking.png`）。
+- 订单：「在地图中间建一个小广场，中间放一座喷泉，四角种几棵树」。
+- 结果：页面「已完成」；任务记录「5 轮、4 步」；1:58（18:01:15 下单 → 18:03:18 完成）；374 处改动、374 个物品、1 步失败（第一段 run_script 的 centred() 抛错，已落地的 7 个写入被整段回滚，改脚本重发成功）；全程 0 次审批闸（模型没调 update_plan、没碰 wide 工具）。
+- 结论：真机坐实了 v2.5 的三个核心机制——模型写 run_script 编排语义积木（court/centred）、同一 undo step 的整段回滚、checkpoint 只拦声明触点（plan/wide/outward）；代价是第 1 轮推理 53 秒。
+- 证据：`docs/run/live-2026-12-17/`（1-connected.png、4b-record.png、4-done.png、5-3d.png、7-clean.png、glm-free-thinking.png、run-log-clean.txt）。
