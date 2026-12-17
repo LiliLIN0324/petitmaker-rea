@@ -391,7 +391,7 @@ node build.mjs
 - 仓库：`https://github.com/LiliLIN0324/petitmaker-rea`（public，`main` 为默认分支）。
 - 线上：`https://lililin0324.github.io/petitmaker-rea/`，直接点开就能玩。
 - 评审：`PR.md` 是 PR 正文草稿；`docs/VERIFY.md` 是逐条走查表（含截图）。
-- 报告：`docs/petitmaker-agent-rea-2026-12-17.html` 是谷地工坊（PetitMaker）Agent 机制的 REA 报告 v3（源码精读 12,718 行 + 无头实跑：原环 vitest 1,303 用例、4 个真事件场景、rea 真机两轮 9 个操作段；架构图 `docs/figures/arch.svg`，另配 8 张内联 SVG 图解 fig2–fig9，矢量源在 `docs/figures/`；第 15 节「现场试用」把 rea 复刻线上版 iframe 嵌进报告里，可直接玩；本轮复测：构建可复现、整单 2/2 全部完成、刷新恢复暂停态、console 0 error，脚本 `docs/evidence/tools/rea-e2e.mjs`，摘要 `docs/evidence/rea-e2e-summary.json`；证据在 `docs/run/`、`docs/evidence/`）。
+- 报告：`docs/petitmaker-agent-rea-2026-12-17.html` 是谷地工坊（PetitMaker）Agent 机制的 REA 报告 v4（源码精读 12,718 行 + 无头实跑：原环 vitest 1,303 用例、4 个真事件场景、rea 真机两轮 9 个操作段；架构图 `docs/figures/arch.svg`，另配 8 张内联 SVG 图解 fig2–fig9，矢量源在 `docs/figures/`；第 15 节「现场试用」把 rea 复刻线上版 iframe 嵌进报告里，可直接玩；本轮复测：构建可复现、整单 2/2 全部完成、刷新恢复暂停态、console 0 error，脚本 `docs/evidence/tools/rea-e2e.mjs`，摘要 `docs/evidence/rea-e2e-summary.json`；证据在 `docs/run/`、`docs/evidence/`）；v4 新增第 16 节「上游 v2.5.882 实跑对账」，完整版在 `docs/UPSTREAM-V2-VS-REA.md`（上游已从 v1.5.557 升到 v2.5.882：agent 187 文件 27,270 行、45 工具但 wire 只见 11 个、run_script JS 沙箱 + 语义积木 kit、allow-rest 取代会话级 allow-always、helper + district 两级子代理、12 provider、9 语 i18n、OpenRouter PKCE 登录、MCP 外部智能体）。
 - 不建议把 PR 提到 `Stry233/PetitMaker`：那是原站作者的仓库，许可也不是随便收贡献的类型，而且这份东西是行为复刻，不算对原项目的代码贡献。
 - 本轮交付时逐条对过账：`docs/GAPS.md` 是「还没复刻的」清单，`docs/VERIFY.md` 是「已经验过什么」。
 

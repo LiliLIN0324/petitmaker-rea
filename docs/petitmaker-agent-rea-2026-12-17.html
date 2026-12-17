@@ -183,10 +183,11 @@
     <a href="#s13"><b>13</b>证据索引</a>
     <a href="#s14"><b>14</b>方法与局限</a>
     <a href="#play"><b>15</b>现场试用（rea 可玩）</a>
+    <a href="#upstream"><b>16</b>上游 v2.5.882 实跑对账</a>
     <a href="#sa"><b>A</b>rea 资产体检</a>
   </nav>
 
-  <div class="chips" style="margin:4px 0 0"><span class="chip" style="border:none;background:none;padding-left:0"><b style="color:var(--muted)">图解</b></span><a class="chip" href="#fig2" style="text-decoration:none"><b>图 2</b> 系统拓扑</a><a class="chip" href="#fig3" style="text-decoration:none"><b>图 3</b> 日志即状态</a><a class="chip" href="#fig4" style="text-decoration:none"><b>图 4</b> runJob 七步循环</a><a class="chip" href="#fig5" style="text-decoration:none"><b>图 5</b> 审批的一生</a><a class="chip" href="#fig6" style="text-decoration:none"><b>图 6</b> 上下文管线</a><a class="chip" href="#fig7" style="text-decoration:none"><b>图 7</b> 子代理泳道</a><a class="chip" href="#fig8" style="text-decoration:none"><b>图 8</b> S1 事件时间线</a><a class="chip" href="#fig9" style="text-decoration:none"><b>图 9</b> S2–S4 三幕</a><a class="chip" href="#play" style="text-decoration:none"><b>▶</b> 试玩 rea 复刻</a></div>
+  <div class="chips" style="margin:4px 0 0"><span class="chip" style="border:none;background:none;padding-left:0"><b style="color:var(--muted)">图解</b></span><a class="chip" href="#fig2" style="text-decoration:none"><b>图 2</b> 系统拓扑</a><a class="chip" href="#fig3" style="text-decoration:none"><b>图 3</b> 日志即状态</a><a class="chip" href="#fig4" style="text-decoration:none"><b>图 4</b> runJob 七步循环</a><a class="chip" href="#fig5" style="text-decoration:none"><b>图 5</b> 审批的一生</a><a class="chip" href="#fig6" style="text-decoration:none"><b>图 6</b> 上下文管线</a><a class="chip" href="#fig7" style="text-decoration:none"><b>图 7</b> 子代理泳道</a><a class="chip" href="#fig8" style="text-decoration:none"><b>图 8</b> S1 事件时间线</a><a class="chip" href="#fig9" style="text-decoration:none"><b>图 9</b> S2–S4 三幕</a><a class="chip" href="#play" style="text-decoration:none"><b>▶</b> 试玩 rea 复刻</a><a class="chip" href="#upstream" style="text-decoration:none"><b>16</b> 上游 v2.5 变了什么</a></div>
   </header>
 
 <!-- ===================== 00 ===================== -->
@@ -1277,6 +1278,101 @@ needsCompaction: 用 UNBOUNDED 预算算一遍 deriveMessages，估算 > context
   <div class="note"><p><strong>能不能用：</strong>能。离线规划器下「对话 → 计划 → 审批 → 施工 → 回执 → 撤回」整条链路跑通，构建可复现。对原站 ASST-01~48 的逐条对照见 README 规格表与 <code>docs/GAPS.md</code>：还没做的主要是 ASST-27/28 OAuth 登录、全站 i18n、ASST-40 瀑布规则、家具贴图与街区级城市规划（现为规则网格简化版）；接真模型只走 OpenAI 兼容 <code>/chat/completions</code>。</p></div>
 </section>
 
+<section class="sec" id="upstream">
+  <div class="sec-head">
+    <div class="no">16</div>
+    <h2>上游 v2.5.882 实跑：agent 长成了什么样，rea 当时猜对没</h2>
+    <div class="kicker">2026-12-17 本机拉取 Stry233/PetitMaker main @ b334d02（tag v2.5.882） · Node 26 实跑单测 / dev / build · 对照基线：本报告前 15 节与 rea 的 v1.5.557 快照</div>
+  </div>
+
+  <p>前面 15 节对照的是 2026-10-04 的 v1.5.557。上游在 12-16 已发到 <strong>v2.5.882</strong>：跨版本 diff 8,053 个文件，+471,169 / −650,337 行，<code>src/agent</code> 从 87 个文件、12,718 行涨到 <strong>187 个文件、27,270 行</strong>。这一节是把上游拉到本机跑通后，按源码对 rea 当时「猜的」逐条结账。完整版另存 <code>docs/UPSTREAM-V2-VS-REA.md</code>。</p>
+
+  <h3>本机跑通（Windows · Node v26.2.0；package.json 要求 ≥24，系统默认 node 22 不够）</h3>
+  <div class="tbl-wrap">
+  <table>
+    <thead><tr><th>步骤</th><th>做法</th><th>结果</th></tr></thead>
+    <tbody>
+      <tr><td>拉取</td><td>既有 clone 从 detached <code>4e120e5</code>（v1.5.557）<code>git fetch --depth 1 origin main</code> → <code>checkout -B main FETCH_HEAD</code></td><td><code>b334d02</code> v2.5.882（2026-12-16）</td></tr>
+      <tr><td>安装</td><td><code>npm ci --ignore-scripts</code>（npmmirror）</td><td>514 个包，约 9 分钟</td></tr>
+      <tr><td>Agent 单测</td><td><code>npm run test:run -- src/__tests__/agent</code>，跑两遍（133s / 140s）</td><td>72 文件 · <strong>1208 过 / 2 失败</strong>（1210）</td></tr>
+      <tr><td>2 例失败归因</td><td><code>exec/runner.test.ts:1098</code>、<code>exec/delegate.test.ts:428</code> 期望 <code>Drawing an area</code>，实得 <code>帮手：绘制区域</code>；本机 <code>navigator.language=zh-CN</code> → <code>prefs.ts:18 browserLocale()</code> → store locale=zh，<code>translate()</code> 读 store locale</td><td>环境 locale 问题，不是逻辑失败；英文 CI 应过</td></tr>
+      <tr><td>dev server</td><td><code>npm run dev -- --port 5199 --strictPort --host 127.0.0.1</code></td><td><code>http://127.0.0.1:5199/</code> HTTP 200，当前仍在跑</td></tr>
+      <tr><td>首页 + 面板走查</td><td>无头 Chrome 打开首页；点「跳过」→「智能体」</td><td>title <code>PetitMaker - Petit Planet Map Editor &amp; Planet Planner</code>，lang zh-CN，<strong>0 console error / 0 failed 请求</strong>；面板：「尚未连接 · 连接服务商后…」，入口三选 <strong>登录 OpenRouter / 使用 API 密钥 / 连接外部智能体</strong></td></tr>
+      <tr><td>构建</td><td><code>npm run build</code>（tsc + vite build + build-legal-pages）</td><td><strong>exit 0</strong>，255.6s；dist 825 files + legal pages，产物约 <strong>1.85 GB</strong>（models 分包数 MB 级）；检查后已清 dist 释放磁盘</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>变了什么：v1.5.557 → v2.5.882</h3>
+  <div class="tbl-wrap">
+  <table>
+    <thead><tr><th>指标</th><th>报告基线 v1.5.557</th><th>上游现版 v2.5.882</th></tr></thead>
+    <tbody>
+      <tr><td>src/agent 体量</td><td>87 文件 / 12,718 行（62 个 .ts 占 11,593 行）</td><td><strong>187 文件 / 27,270 行</strong>（163 个 .ts 占 26,189 行；23 个 .md；1 个 .json 631 行）</td></tr>
+      <tr><td>工具数</td><td>39（23 写 · 5 wide · 4 仅父级，子代理 35）</td><td><strong>45</strong>：access <code>read</code> 19 / <code>write</code> 24 / <code>wide</code> 2（<code>delegate_task</code>、<code>clear_area</code>）。新增 <code>draw_area</code>、<code>carve_river</code>、<code>sculpt_terrace</code>、<code>sculpt_wall</code>、<code>sink_pool</code>、<code>raise_platform</code>、<code>copy_area</code>、<code>replace_objects</code>、<code>mirror_area</code>、<code>place_set</code>、<code>check_build</code>、<code>clear_area</code>、<code>find_speckle</code>、<code>find_bridge_sites</code>、<code>find_ramp_sites</code>、<code>build_road</code>、<code>lay_route</code>、<code>ask_user</code>、<code>suggest_reply</code>、<code>run_script</code></td></tr>
+      <tr><td>模型 wire 上见的工具</td><td>39 个 schema（按执行深度删减）</td><td><strong>lead 只见 11 个</strong>：<code>run_script</code>、<code>update_plan</code>、<code>ask_user</code>、<code>suggest_reply</code>、<code>list_skills</code>、<code>load_skill</code>、<code>delegate_task</code>、<code>list_app_actions</code>、<code>run_app_action</code>、<code>undo</code>、<code>redo</code>；district 4 个；helper 3 个。其余 34 个地图工具在 <code>run_script</code> 里以 <code>tools.&lt;name&gt;()</code> 或 kit 函数调用</td></tr>
+      <tr><td>SessionEvent kind</td><td>20 种</td><td><strong>23 种</strong>：order / assistant / toolResult / steer / steerRecalled / steerDelivered / gateAsked / gateAnswered / noteRefused / plan / stage / checkpoint / pauseRequested / paused / resumed / systemNote / retry / compaction / incident / replySuggested / jobEnd / rewound / annotationsLayer</td></tr>
+      <tr><td>GateAnswer / GateScope</td><td>allow · allow-always · skip · words；scope tool / plan</td><td><strong>allow · allow-rest · allow-always（旧日志遗留，不再写入）· skip · words</strong>；scope 增 <code>ask</code>（模型反问，带 quickAnswers）</td></tr>
+      <tr><td>子代理</td><td>helper 一个角色</td><td><strong>helper + district 两级</strong>：helper 18 工具（无 undo）；district lead 24 工具（helper + 注解 3 + update_plan + mirror_area/copy_area）；<code>helpersAtOnce = 4</code>，同回合派出的 helper 并发，一轮耗时≈最慢那个</td></tr>
+      <tr><td>上下文与预算</td><td>40 回合（子代理 20）</td><td>MAX_TURNS_DEFAULT 40 / SUBAGENT 20 / WARN_AT 5；review beat 要 ≥3 次落地写且剩 ≥6 回合；COMPACTION_RESERVE 16000、KEEP_RECENT 8000，压不下去变 incident</td></tr>
+      <tr><td>Provider</td><td>11</td><td><strong>12</strong>：claude、openai、deepseek、gemini、openrouter、zhipu、qwen、moonshot、doubao、perplexity、modelscope、custom；适配器按 dialect 分 anthropic / openai（含 Responses、reasoning 变体），SDK 首次请求才加载</td></tr>
+      <tr><td>登录</td><td>仅粘贴 API 密钥</td><td>+ <strong>OpenRouter 登录</strong>：<code>providers/sign-in.ts</code>（PKCE、$5 上限、30 天 key）+ <code>connection/sign-in-round.ts</code> + 站点 <code>edge/sign-in.js</code> 做 code→key 交换</td></tr>
+      <tr><td>i18n</td><td>—</td><td><strong>9 语</strong>：en / fr / id / ja / ko / ru / th / vi / zh，各一份主表 + 本地化 help 文档</td></tr>
+      <tr><td>脚本沙箱</td><td>无</td><td><code>tools/script/</code> 12 文件，QuickJS WASM（quickjs-emscripten-core），<code>membrane.ts</code> 602 行，<code>prompts/14-script.md</code> 30.8 KB</td></tr>
+      <tr><td>外部智能体</td><td>无</td><td>MCP：<code>scripts/mcp/</code> 10 文件（<code>server-core.mts</code>、<code>file.mts</code> 文件模式、<code>live.mts</code> 活页模式，npm 包 <code>petitmaker-mcp</code>）；页面只朝本机 loopback HTTP 发请求、配对码双端证明；<code>runner.ts:outside</code> + <code>outside-seat.ts</code> 把外部调用者安置成面板里的一单（同监督档、同区域、可整单撤回），app 内 job 占着地图时 <code>seatTaken</code> 拒绝</td></tr>
+      <tr><td>技能 / 提示词</td><td>13 技能</td><td>10 个 md playbook（build-from-plan、figure-landscape、furnishing、layout-patterns、neighbors、plan-island、plan-on-map、pro-terraforming、region-kinds、terrain-shaping）；14 个 prompt md，system prompt 由 live RuleRegistry + 目录重建</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>三处最关键的机制变化</h3>
+  <ul class="plain">
+    <li><strong>从「逐次发 JSON 工具调用」改成「模型写一份 JS 脚本」。</strong><code>run_script</code> 的代码是函数体，没有 await / import，<code>S</code> 在同 job 多次 run 间持久。kit 是一组语义化积木：<code>lake(r)</code>、<code>stop(r)</code>、<code>home(r,id)</code>、<code>cascade(r)</code>、<code>court(r)</code>、<code>cross(r)</code>、<code>approach()</code>、<code>road(r)</code>、<code>terrace()</code>、<code>pond()</code>、<code>hedge()</code>、<code>plaza()</code>、<code>mere()</code>、<code>parts(r,n)</code>、<code>site()</code>、<code>paths()</code>、<code>furnish()</code>、<code>grove()</code>、<code>centred()</code>、<code>pair()</code>、<code>flank()</code>、<code>stand()</code> 等；<code>look(r)</code> / <code>view(r)</code> / <code>check(r)</code> 负责读图与验收。提示词明文禁止在脑中算坐标 / 尺寸 / 数量，坐标由脚本和地图算；读和写可在同一段脚本里完成，单次调用仍是一个 undo step。</li>
+    <li><strong>审批：<code>allow-rest</code> 取代会话级 <code>allow-always</code>。</strong><code>gates.ts:shouldGate</code>：always 永远问；restApproved / none / yolo 不问；strict 全问；checkpoint 只问 wide。<code>offersRest</code> 只在 strict 且非 always 时提供「本单余下全放行」；<code>answerGate</code> 收到 rest 答案会连带回答本 job 里仍 open 的 gate。<code>helperOversight</code>：checkpoint 下 helper 直接 yolo（lead 的 hand-over 批准覆盖它），strict 下同 lead 问。<code>mayAsk</code>：非 yolo 允许 <code>ask_user</code>（每单一次、首次编辑前）。App 动作按 effect 定级：answer→none、change→write、outward→wide，<code>discardsHistory</code>（如 <code>planets.switch</code>）一律 always。</li>
+    <li><strong>编排提示词：先画计划、再派工。</strong>大单先 <code>load_skill plan-on-map</code> / <code>plan-island</code>，用 <code>set_annotation</code>（zone / route / chip）把计划画在地图上，再 <code>update_plan</code> 按 zone 立阶段——<strong>提交 plan 就是让用户批准这张图</strong>。一个地方约三次 run（探底、整建、修正）；同回合把 ≥3 个地方打包给 helper 并发（最多 4 个），1–2 个自己建；helper 的 brief 不给计数、尺寸、间距、坐标。</li>
+  </ul>
+
+  <h3>对账：rea 当时怎么猜 → 上游实际</h3>
+  <div class="tbl-wrap">
+  <table>
+    <thead><tr><th>#</th><th>rea 的口径（README / GAPS / 旧报告）</th><th>上游 v2.5.882 实际</th><th>判定</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>OAuth 登录（ASST-27/28）没做；要注册 OAuth 应用走 PKCE 回调，单文件页面无法自洽完成</td><td>做了 OpenRouter 登录：页面做 PKCE challenge/state，站点 <code>edge/sign-in.js</code> 做 code→key 交换；key 有 $5 上限 / 30 天期限</td><td>猜偏一半：PKCE 前端能起，只是换 key 要一个很小的边缘函数</td></tr>
+      <tr><td>2</td><td>真模型只走 OpenAI 兼容 <code>/chat/completions</code>，没适配 Anthropic/Gemini 原生协议，没做 OAuth</td><td>12 家 provider，适配器分 anthropic 与 openai（含 Responses / reasoning 变体），按 <code>QUIRKS</code> 分方言；OpenRouter 登录已上</td><td>是大工程但路线已铺好</td></tr>
+      <tr><td>3</td><td>全站 i18n 没做（骨架双语）；列为建议顺序第 2</td><td>9 语完整主表 + 9 语 help 文档</td><td>确实是大工程，但上游已做</td></tr>
+      <tr><td>4</td><td>瀑布规则「内容域不做」；本版地形没有瀑布规则</td><td>有：<code>src/rules/terrain/waterfall-uniformity.ts</code>、<code>water-containment.ts</code>（rules/core/tools 里 78 处 waterfall）；agent 有 <code>carve_river</code>、kit 的 <code>fall()</code>、<code>cascade()</code> 整块、<code>sink_pool</code>/<code>raise_platform</code></td><td>判错了：瀑布是地图规则的一部分，v2 还做成 piece 级能力</td></tr>
+      <tr><td>5</td><td>街区级城市规划只做规则网格，依赖原站地块与派单系统</td><td><code>plan-on-map</code> / <code>plan-island</code> + 地图注解（zone/route/chip）+ <code>update_plan</code> 文件 + <code>district</code> lead（可注解、立计划、mirror/copy，再派 helper）</td><td>不是看不见的派单系统：注解=计划、plan 文件=批准、district/helper=派工</td></tr>
+      <tr><td>6</td><td>分身是同一页面并行队列，不是真多进程，颗粒到一格；lead 两级但 lead 不能单独下指令</td><td>helper 是独立子任务：fork 对话、独立 20 回合预算、自己的 18 工具面（无 undo）；district lead 是 fresh 子任务（只有 brief，自己 plan-on-map）；同回合最多 4 个并发</td><td>「非多进程」猜对；低估成按格切的队列了</td></tr>
+      <tr><td>7</td><td>严格档每次问；检查点只问不好收回的导出</td><td>strict 全问但给 allow-rest 一次放行本单；checkpoint 问 wide（delegate_task、clear_area）、plan、outward 级动作（如 blueprints.export）；discardsHistory 动作所有档都问；helper 在 checkpoint 不问</td><td>方向对，细节粗：wide 工具和 plan 也卡</td></tr>
+      <tr><td>8</td><td>（旧报告）allow-always 会话级：hasAllowAlways 扫整本日志，出过一次就全放行</td><td>改写为 allow-rest，只管当前 job；allow-always 只是读旧日志的遗留值；callApproved 仍只认该 callId 自己那条 gate 的 allow</td><td>对 v1.5.557 没错；照旧实现就落后一版</td></tr>
+      <tr><td>9</td><td>一座固定种子 20261209 岛，没有多地图工作台</td><td>多星球：planet-session、planet-canvas、<code>planets.switch</code> 等命令；README 有「绘制自己的星球 / 分享图片直接导入 / 用生成器创建地图」</td><td>当时没做；上游现在有</td></tr>
+      <tr><td>10</td><td>模型每轮发 JSON 工具调用，39 个 schema 直接给模型；按 ASST 规格猜逐步加格、计划卡逐步执行</td><td>变了形态：lead wire 只见 11 个工具，地图操作全在 run_script 的 JS 脚本里；kit 是语义化 pieces；模型只决定用哪块积木、放哪、朝哪</td><td>没猜到：这是 v2 最大结构变化</td></tr>
+      <tr><td>11</td><td>按规格给人的印象：模型算不准格点，所以 rea 用简化规则规划器</td><td>提示词明文禁止在脑中算坐标 / 尺寸 / 数量；「Never draft a script in your thoughts first」；读、写、check、view 都在同一次 run 里完成</td><td>启发：原站把算术和规则外包给代码与地图，模型只管意图与选件</td></tr>
+      <tr><td>12</td><td>交互面按 v1.5 结论：四种 gate 回答、无反问</td><td>新增 ask_user（GateScope=ask、quickAnswers）、suggest_reply、draft plan systemNote、annotationsLayer、rewound、steerRecalled/steerDelivered/noteRefused</td><td>新交互面，rea 还没有</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>被证实的猜测</h3>
+  <ul class="plain">
+    <li><strong>日志即状态</strong>：<code>docs/ARCHITECTURE.md:1443</code> 原句仍在——「the log is the state, and everything else is a projection of it」；面板投影与发给模型的 messages 读同一本日志。</li>
+    <li><strong>BYOK、浏览器直连</strong>：无自有模型后端，SDK 首次请求才加载。</li>
+    <li><strong>同一套规则 + 同一条 undo 管线</strong>：agent 写调用与手动编辑走同一个 CommandExecutor，单次调用一个 undo step；pre-command 拒绝带规则证据，post-stroke 只回滚到合法所需（合法前缀可留），崩溃 / 越界整次回滚。</li>
+    <li><strong>三档监督 + 计划要批准</strong>，导出类动作在检查点档仍会问。</li>
+    <li><strong>同一时间一单占地图</strong>：外部 MCP 调用者在 app 内 job 运行时被 seatTaken 拒绝；子代理都是同一页面事件循环里驱动的 turn，不是多进程。</li>
+  </ul>
+
+  <h3>若 rea 要对齐 v2.5.882：建议顺序</h3>
+  <ol class="plain">
+    <li><strong>P0 口径先对齐</strong>：allow-rest 本单放行替代会话级 allow-always；checkpoint 按 shouldGate 对齐（wide + plan + outward），discardsHistory 动作永远问；helperOversight 口径（strict 问 / checkpoint 不问）。</li>
+    <li><strong>P1 补能力</strong>：地图注解（zone/route/chip）画计划 + update_plan 文件即批准；瀑布规则与 carve_river / fall / cascade；Anthropic 协议 + OpenRouter PKCE 登录（要一个小 edge 交换）；多地图 / 换星球。</li>
+    <li><strong>P2 核心差距</strong>：脚本化编排——让模型写受限 JS/宏，页面在沙箱里执行 kit（QuickJS 太重，可先 worker + 受限 API）；district lead + helper fork 的子任务。</li>
+    <li><strong>P3</strong>：MCP 外部智能体接入（本机 loopback 配对）、9 语 i18n、模型目录与视觉探针。</li>
+  </ol>
+
+  <div class="note"><p><strong>一句话结论：</strong>rea 猜对的是骨架（日志即状态、同一规则管线、三档监督、导出仍要问、子代理不是多进程）；没猜到的是 v2 把「工具调用」整个换成了「写脚本编排语义积木」这一层，还把 OAuth、9 语 i18n、瀑布、街区规划这几件当时判成「单文件做不了 / 内容域不做」的事都做了。对 v1.5.557 的描述仍然成立，但对 v2.5.882 已经过时一版。出处与完整对账见 <code>docs/UPSTREAM-V2-VS-REA.md</code>，本机实跑输出在 <code>%TEMP%\upstream-agent-tests.txt</code> / <code>upstream-dev.log</code> / <code>upstream-build.log</code>。</p></div>
+</section>
+
 <section class="sec" id="sa">
   <div class="sec-head">
     <div class="no">A</div>
@@ -1294,7 +1390,7 @@ needsCompaction: 用 UNBOUNDED 预算算一遍 deriveMessages，估算 > context
       <tr><td>对照规格</td><td>原站公开规格 <code>docs/spec/assistant.md</code> 的 ASST-01 ~ ASST-48；<code>docs/VERIFY.md</code> 走查 83 条；<code>docs/GAPS.md</code> 记剩余缺口</td></tr>
       <tr><td>还差的（GAPS）</td><td>ASST-27/28 OAuth 登录没做 · 全站 i18n 未做（只有工具条与提示双语）· ASST-40 瀑布（内容域）· 家具贴图未做 · 星球 / 街区级城市规划只做规则网格版</td></tr>
       <tr><td>本轮已跑通</td><td>渔村 5 阶段 + 阶段检查点 · 暂停 / 恢复 · 改计划（规则命中与缺口各记一条）· 回执翻面 · 撤回一步 · 撤回一单 · 运营台指标 · 刷新持久化（12.4 节）</td></tr>
-      <tr><td>git 记录</td><td>报告 v1 提交 <code>a972136</code>、v2 提交 <code>9fd9844</code> / <code>72dee49</code> 已推 <code>origin/main</code>；本轮 v3（8 张图解 + 第 15 节现场试用嵌入 rea）与复测摘要同批普通 push 到 main（不 force、不 tag、不部署）</td></tr>
+      <tr><td>git 记录</td><td>报告 v1 提交 <code>a972136</code>、v2 提交 <code>9fd9844</code> / <code>72dee49</code> 已推 <code>origin/main</code>；v3 提交 <code>71bd271</code>（8 张图解 + 第 15 节现场试用嵌入 rea）已推；本轮 v4 加第 16 节「上游 v2.5.882 实跑对账」与 <code>docs/UPSTREAM-V2-VS-REA.md</code>，同批普通 push 到 main（不 force、不 tag、不部署）</td></tr>
     </tbody>
   </table>
   </div>
