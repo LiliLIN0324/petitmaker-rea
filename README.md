@@ -391,6 +391,7 @@ node build.mjs
 - 仓库：`https://github.com/LiliLIN0324/petitmaker-rea`（public，`main` 为默认分支）。
 - 线上：`https://lililin0324.github.io/petitmaker-rea/`，直接点开就能玩。
 - 评审：`PR.md` 是 PR 正文草稿；`docs/VERIFY.md` 是逐条走查表（含截图）。
+- 报告：`docs/petitmaker-agent-rea-2026-12-17.html` 是 PetitMaker Agent 机制的 REA 报告（原站源码精读：12,718 行、20 种事件、39 个工具、三档监督、压缩与回放投影；末尾附 rea 资产体检）。
 - 不建议把 PR 提到 `Stry233/PetitMaker`：那是原站作者的仓库，许可也不是随便收贡献的类型，而且这份东西是行为复刻，不算对原项目的代码贡献。
 - 本轮交付时逐条对过账：`docs/GAPS.md` 是「还没复刻的」清单，`docs/VERIFY.md` 是「已经验过什么」。
 
