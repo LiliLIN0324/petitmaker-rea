@@ -1,0 +1,32 @@
+{
+  "j1": {
+    "ok": true,
+    "title": "全部完成",
+    "sub": "24 处改动",
+    "changeCount": 24,
+    "stages": 4,
+    "dry": {
+      "changes": 24,
+      "refused": 2
+    }
+  },
+  "j2": {
+    "ok": true,
+    "paused": true,
+    "title": "全部完成",
+    "sub": "14 处改动",
+    "changeCount": 14,
+    "stages": 5,
+    "dry": {
+      "changes": 17,
+      "refused": 0
+    }
+  },
+  "consoleErrors": [],
+  "storageKeys": [
+    "petit-clone-world",
+    "petit-clone-ops",
+    "petit-clone-settings",
+    "petit-clone-prefs"
+  ]
+}

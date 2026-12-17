@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 332" role="img" aria-label="S2–S4 三个场景的真实事件序列：两闸一拒一允、一次 network 重试、两张收尾拦网">
+<defs><marker id="d9g" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="7.2" markerHeight="7.2" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#6f6a5e"/></marker><marker id="d9p" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="7.2" markerHeight="7.2" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#2f6f5e"/></marker><marker id="d9a" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="7.2" markerHeight="7.2" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#c97b3f"/></marker><marker id="d9r" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="7.2" markerHeight="7.2" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9 z" fill="#b06367"/></marker></defs>
+<text x="14" y="24" font-family="'Microsoft YaHei','Noto Sans SC','PingFang SC',sans-serif" font-size="12.4" font-weight="700" fill="#14171e" text-anchor="start">S2 · 两闸（strict 监督）</text>
+<text x="14" y="40" font-family="'Microsoft YaHei','Noto Sans SC','PingFang SC',sans-serif" font-size="10" font-weight="400" fill="#7c7a72" text-anchor="start">订单「在广场西侧抬一块山体。」· 11 条事件 · 3 次模型请求 · 落 4 格</text>
+<rect x="14" y="50" width="77.4545" height="34" rx="6" fill="#ffffff" stroke="#2f6f5e" stroke-width="1"/>
+<text x="20" y="63" font-family="'Consolas','SFMono-Regular',monospace" font-size="9.4" font-weight="700" fill="#3a4256" text-anchor="start">1</text>
+<text x="52.7273" y="78" font-family="'Consolas','SFMono-Regular',monospace" font-size="9.6" font-weight="600" fill="#3a4256" text-anchor="middle">order</text>
+<rect x="97.4545" y="50" width="77.4545" height="34" rx="6" fill="rgba(47,111,94,.08)" stroke="#2f6f5e" stroke-width="1"/>
+<text x="103.455" y="63" font-family="'Consolas','SFMono-Regular',monospace" font-size="9.4" font-weight="700" fill="#2f6f5e" text-anchor="start">2</text>
+<text x="136.182" y="78" font-family="'Consolas','SFMono-Regular',monospace" font-size="9.6" font-weight="600" fill="#2f6f5e" text-anchor="middle">assistant</text>
+<rect x="180.909" y="50" width="77.4545" height="34" rx="6" fill="rgba(201,123,63,.09)" stroke="#c97b3f" stroke-width="1"/>
+<text x="186.909" y="63" font-family="'Consolas','SFMono-Regular',monospace" font-size="9.4" font-weight="700" fill="#c97b3f" text-anchor="start">3</text>
+<text x="219.636" y="78" font-family="'Consolas','SFMono-Regular',monospace" font-size="9.6" font-weight="600" fill="#c97b3f" text-anchor="middle">gateAsked</text>
+<rect x="264.364" y="50" width="77.4545" height="34" rx="6" fill="rgba(201,123,63,.09)" stroke="#c97b3f" stroke-width="1"/>
+<text x="270.364" y="63" font-family="'Consolas','SFMono-Regular',monospace" font-size="9.4" font-weight="700" fill="#c97b3f" text-anchor="start">4</text>
+<text x="303.091" y="78" font-family="'Consolas','SFMono-Regular',monospace" font-size="9.6" font-weight="600" fill="#c97b3f" text-anchor="middle">skip</text>
+<rect x="347.818" y="50" width="77.4545" height="34" rx="6" fill="rgba(47,111,94,.08)" stroke="#2f6f5e" stroke-width="1"/>
+<text x="353.818" y="63" font-family="'Consolas','SFMono-Regular',monospace" font-size="9.4" font-weight="700" fill="#2f6f5e" text-anchor="start">5</text>
+<text x="386.545" y="78" font-family="'Consolas','SFMono-Regular',monospace" font-size="9.6" font-weight="600" fill="#2f6f5e" text-anchor="middle">assistant</text>
+<rect x="431.273" y="50" width="77.4545" height="34" rx="6" fill="rgba(201,123,63,.09)" stroke="#c97b3f" stroke-width="1"/>
+<text x="437.273" y="63" font-family="'Consolas','SFMono-Regular',monospace" font-size="9.4" font-weight="700" fill="#c97b3f" text-anchor="start">6</text>
+<text x="470" y="78" font-family="'Consolas','SFMono-Regular',monospace" font-size="9.6" font-weight="600" fill="#c97b3f" text-anchor="middle">gateAsked</text>
+<rect x="514.727" y="50" width="77.4545" height="34" rx="6" fill="rgba(201,123,63,.09)" stroke="#c97b3f" stroke-width="1"/>
+<text x="520.727" y="63" font-family="'Consolas','SFMono-Regular',monospace" font-size="9.4" font-weight="700" fill="#c97b3f" text-anchor="start">7</text>
+<text x="553.455" y="78" font-family="'Consolas','SFMono-Regular',monospace" font-size="9.6" font-weight="600" fill="#c97b3f" text-anchor="middle">allow</text>
+<rect x="598.182" y="50" width="77.4545" height="34" rx="6" fill="rgba(176,99,103,.09)" stroke="#b06367" stroke-width="1"/>
+<text x="604.182" y="63" font-family="'Consolas','SFMono-Regular',monospace" font-size="9.4" font-weight="700" fill="#b06367" text-anchor="start">8</text>
+<text x="636.909" y="78" font-family="'Consolas','SFMono-Regular',monospace" font-size="9.6" font-weight="600" fill="#b06367" text-anchor="middle">checkpoint</text>
+<rect x="681.636" y="50" width="77.4545" height="34" rx="6" fill="#f7f5f0" stroke="#e9e3d6" stroke-width="1"/>
+<text x="687.636" y="63" font-family="'Consolas','SFMono-Regular',monospace" font-size="9.4" font-weight="700" fill="#3a4256" text-anchor="start">9</text>
+<text x="720.364" y="78" font-family="'Consolas','SFMono-Regular',monospace" font-size="9.6" font-weight="600" fill="#3a4256" text-anchor="middle">toolResult</text>
+<rect x="765.091" y="50" width="77.4545" height="34" rx="6" fill="rgba(47,111,94,.08)" stroke="#2f6f5e" stroke-width="1"/>
+<text x="771.091" y="63" font-family="'Consolas','SFMono-Regular',monospace" font-size="9.4" font-weight="700" fill="#2f6f5e" text-anchor="start">10</text>
+<text x="803.818" y="78" font-family="'Consolas','SFMono-Regular',monospace" font-size="9.6" font-weight="600" fill="#2f6f5e" text-anchor="middle">assistant</text>
+<rect x="848.545" y="50" width="77.4545" height="34" rx="6" fill="#14171e" stroke="#14171e" stroke-width="1"/>
+<text x="854.545" y="63" font-family="'Consolas','SFMono-Regular',monospace" font-size="9.4" font-weight="700" fill="#ffffff" text-anchor="start">11</text>
+<text x="887.273" y="78" font-family="'Consolas','SFMono-Regular',monospace" font-size="9.6" font-weight="600" fill="#ffffff" text-anchor="middle">jobEnd</text>
+<text x="14" y="124" font-family="'Microsoft YaHei','Noto Sans SC','PingFang SC',sans-serif" font-size="12.4" font-weight="700" fill="#14171e" text-anchor="start">S3 · 第一发 network 重试</text>
+<text x="14" y="140" font-family="'Microsoft YaHei','Noto Sans SC','PingFang SC',sans-serif" font-size="10" font-weight="400" fill="#7c7a72" text-anchor="start">订单「量一下这座岛现在的情况。」· 8 条事件 · 4 次模型请求 · retry 进日志可回放</text>
+<rect x="14" y="150" width="96" height="34" rx="6" fill="#ffffff" stroke="#2f6f5e" stroke-width="1"/>
+<text x="20" y="163" font-family="'Consolas','SFMono-Regular',monospace" font-size="9.4" font-weight="700" fill="#3a4256" text-anchor="start">1</text>
+<text x="62" y="178" font-family="'Consolas','SFMono-Regular',monospace" font-size="9.6" font-weight="600" fill="#3a4256" text-anchor="middle">order</text>
+<rect x="116" y="150" width="96" height="34" rx="6" fill="rgba(201,123,63,.09)" stroke="#c97b3f" stroke-width="1"/>
+<text x="122" y="163" font-family="'Consolas','SFMono-Regular',monospace" font-size="9.4" font-weight="700" fill="#c97b3f" text-anchor="start">2</text>
+<text x="164" y="178" font-family="'Consolas','SFMono-Regular',monospace" font-size="9.6" font-weight="600" fill="#c97b3f" text-anchor="middle">retry</text>
+<rect x="218" y="150" width="96" height="34" rx="6" fill="rgba(47,111,94,.08)" stroke="#2f6f5e" stroke-width="1"/>
+<text x="224" y="163" font-family="'Consolas','SFMono-Regular',monospace" font-size="9.4" font-weight="700" fill="#2f6f5e" text-anchor="start">3</text>
+<text x="266" y="178" font-family="'Consolas','SFMono-Regular',monospace" font-size="9.6" font-weight="600" fill="#2f6f5e" text-anchor="middle">assistant</text>
+<rect x="320" y="150" width="96" height="34" rx="6" fill="#f7f5f0" stroke="#e9e3d6" stroke-width="1"/>
+<text x="326" y="163" font-family="'Consolas','SFMono-Regular',monospace" font-size="9.4" font-weight="700" fill="#3a4256" text-anchor="start">4</text>
+<text x="368" y="178" font-family="'Consolas','SFMono-Regular',monospace" font-size="9.6" font-weight="600" fill="#3a4256" text-anchor="middle">toolResult</text>
+<rect x="422" y="150" width="96" height="34" rx="6" fill="rgba(47,111,94,.08)" stroke="#2f6f5e" stroke-width="1"/>
+<text x="428" y="163" font-family="'Consolas','SFMono-Regular',monospace" font-size="9.4" font-weight="700" fill="#2f6f5e" text-anchor="start">5</text>
+<text x="470" y="178" font-family="'Consolas','SFMono-Regular',monospace" font-size="9.6" font-weight="600" fill="#2f6f5e" text-anchor="middle">assistant</text>
+<rect x="524" y="150" width="96" height="34" rx="6" fill="rgba(201,123,63,.09)" stroke="#c97b3f" stroke-width="1"/>
+<text x="530" y="163" font-family="'Consolas','SFMono-Regular',monospace" font-size="9.4" font-weight="700" fill="#c97b3f" text-anchor="start">6</text>
+<text x="572" y="178" font-family="'Consolas','SFMono-Regular',monospace" font-size="9.6" font-weight="600" fill="#c97b3f" text-anchor="middle">systemNote</text>
+<rect x="626" y="150" width="96" height="34" rx="6" fill="rgba(47,111,94,.08)" stroke="#2f6f5e" stroke-width="1"/>
+<text x="632" y="163" font-family="'Consolas','SFMono-Regular',monospace" font-size="9.4" font-weight="700" fill="#2f6f5e" text-anchor="start">7</text>
+<text x="674" y="178" font-family="'Consolas','SFMono-Regular',monospace" font-size="9.6" font-weight="600" fill="#2f6f5e" text-anchor="middle">assistant</text>
+<rect x="728" y="150" width="96" height="34" rx="6" fill="#14171e" stroke="#14171e" stroke-width="1"/>
+<text x="734" y="163" font-family="'Consolas','SFMono-Regular',monospace" font-size="9.4" font-weight="700" fill="#ffffff" text-anchor="start">8</text>
+<text x="776" y="178" font-family="'Consolas','SFMono-Regular',monospace" font-size="9.6" font-weight="600" fill="#ffffff" text-anchor="middle">jobEnd</text>
+<text x="14" y="224" font-family="'Microsoft YaHei','Noto Sans SC','PingFang SC',sans-serif" font-size="12.4" font-weight="700" fill="#14171e" text-anchor="start">S4 · 零改动 + 计划未完</text>
+<text x="14" y="240" font-family="'Microsoft YaHei','Noto Sans SC','PingFang SC',sans-serif" font-size="10" font-weight="400" fill="#7c7a72" text-anchor="start">订单「在广场东侧种三棵树。」只排 plan 不写图 · 10 条事件 · 4 次模型请求</text>
+<rect x="14" y="250" width="85.8" height="34" rx="6" fill="#ffffff" stroke="#2f6f5e" stroke-width="1"/>
+<text x="20" y="263" font-family="'Consolas','SFMono-Regular',monospace" font-size="9.4" font-weight="700" fill="#3a4256" text-anchor="start">1</text>
+<text x="56.9" y="278" font-family="'Consolas','SFMono-Regular',monospace" font-size="9.6" font-weight="600" fill="#3a4256" text-anchor="middle">order</text>
+<rect x="105.8" y="250" width="85.8" height="34" rx="6" fill="rgba(47,111,94,.08)" stroke="#2f6f5e" stroke-width="1"/>
+<text x="111.8" y="263" font-family="'Consolas','SFMono-Regular',monospace" font-size="9.4" font-weight="700" fill="#2f6f5e" text-anchor="start">2</text>
+<text x="148.7" y="278" font-family="'Consolas','SFMono-Regular',monospace" font-size="9.6" font-weight="600" fill="#2f6f5e" text-anchor="middle">assistant</text>
+<rect x="197.6" y="250" width="85.8" height="34" rx="6" fill="#ffffff" stroke="#2f6f5e" stroke-width="1"/>
+<text x="203.6" y="263" font-family="'Consolas','SFMono-Regular',monospace" font-size="9.4" font-weight="700" fill="#2f6f5e" text-anchor="start">3</text>
+<text x="240.5" y="278" font-family="'Consolas','SFMono-Regular',monospace" font-size="9.6" font-weight="600" fill="#2f6f5e" text-anchor="middle">plan</text>
+<rect x="289.4" y="250" width="85.8" height="34" rx="6" fill="#f7f5f0" stroke="#e9e3d6" stroke-width="1"/>
+<text x="295.4" y="263" font-family="'Consolas','SFMono-Regular',monospace" font-size="9.4" font-weight="700" fill="#3a4256" text-anchor="start">4</text>
+<text x="332.3" y="278" font-family="'Consolas','SFMono-Regular',monospace" font-size="9.6" font-weight="600" fill="#3a4256" text-anchor="middle">toolResult</text>
+<rect x="381.2" y="250" width="85.8" height="34" rx="6" fill="rgba(47,111,94,.08)" stroke="#2f6f5e" stroke-width="1"/>
+<text x="387.2" y="263" font-family="'Consolas','SFMono-Regular',monospace" font-size="9.4" font-weight="700" fill="#2f6f5e" text-anchor="start">5</text>
+<text x="424.1" y="278" font-family="'Consolas','SFMono-Regular',monospace" font-size="9.6" font-weight="600" fill="#2f6f5e" text-anchor="middle">assistant</text>
+<rect x="473" y="250" width="85.8" height="34" rx="6" fill="rgba(201,123,63,.09)" stroke="#c97b3f" stroke-width="1"/>
+<text x="479" y="263" font-family="'Consolas','SFMono-Regular',monospace" font-size="9.4" font-weight="700" fill="#c97b3f" text-anchor="start">6</text>
+<text x="515.9" y="278" font-family="'Consolas','SFMono-Regular',monospace" font-size="9.6" font-weight="600" fill="#c97b3f" text-anchor="middle">systemNote</text>
+<rect x="564.8" y="250" width="85.8" height="34" rx="6" fill="rgba(47,111,94,.08)" stroke="#2f6f5e" stroke-width="1"/>
+<text x="570.8" y="263" font-family="'Consolas','SFMono-Regular',monospace" font-size="9.4" font-weight="700" fill="#2f6f5e" text-anchor="start">7</text>
+<text x="607.7" y="278" font-family="'Consolas','SFMono-Regular',monospace" font-size="9.6" font-weight="600" fill="#2f6f5e" text-anchor="middle">assistant</text>
+<rect x="656.6" y="250" width="85.8" height="34" rx="6" fill="rgba(201,123,63,.09)" stroke="#c97b3f" stroke-width="1"/>
+<text x="662.6" y="263" font-family="'Consolas','SFMono-Regular',monospace" font-size="9.4" font-weight="700" fill="#c97b3f" text-anchor="start">8</text>
+<text x="699.5" y="278" font-family="'Consolas','SFMono-Regular',monospace" font-size="9.6" font-weight="600" fill="#c97b3f" text-anchor="middle">systemNote</text>
+<rect x="748.4" y="250" width="85.8" height="34" rx="6" fill="rgba(47,111,94,.08)" stroke="#2f6f5e" stroke-width="1"/>
+<text x="754.4" y="263" font-family="'Consolas','SFMono-Regular',monospace" font-size="9.4" font-weight="700" fill="#2f6f5e" text-anchor="start">9</text>
+<text x="791.3" y="278" font-family="'Consolas','SFMono-Regular',monospace" font-size="9.6" font-weight="600" fill="#2f6f5e" text-anchor="middle">assistant</text>
+<rect x="840.2" y="250" width="85.8" height="34" rx="6" fill="#14171e" stroke="#14171e" stroke-width="1"/>
+<text x="846.2" y="263" font-family="'Consolas','SFMono-Regular',monospace" font-size="9.4" font-weight="700" fill="#ffffff" text-anchor="start">10</text>
+<text x="883.1" y="278" font-family="'Consolas','SFMono-Regular',monospace" font-size="9.6" font-weight="600" fill="#ffffff" text-anchor="middle">jobEnd</text>
+<text x="14" y="318" font-family="'Microsoft YaHei','Noto Sans SC','PingFang SC',sans-serif" font-size="9.6" font-weight="400" fill="#7c7a72" text-anchor="start">颜色同图 8：绿=assistant · 灰=toolResult · 橙=gate / retry / systemNote · 粉=checkpoint · 黑=jobEnd。数据：docs/evidence/s2–s4.json</text>
+</svg>
