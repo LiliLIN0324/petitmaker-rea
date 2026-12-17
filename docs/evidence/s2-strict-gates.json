@@ -1,0 +1,134 @@
+{
+  "scenario": "S2 strict oversight · 2 write calls gated: first answered skip, second allow",
+  "outcome": "done",
+  "modelRequests": 3,
+  "gates": [
+    {
+      "gateId": "gate-3",
+      "scope": "tool",
+      "tool": null,
+      "answer": "skip"
+    },
+    {
+      "gateId": "gate-6",
+      "scope": "tool",
+      "tool": null,
+      "answer": "allow"
+    }
+  ],
+  "events": [
+    {
+      "seq": 1,
+      "kind": "order",
+      "text": "在广场西侧抬一块山体。",
+      "hasMapContext": false
+    },
+    {
+      "seq": 2,
+      "kind": "assistant",
+      "parts": [
+        "text",
+        "tool:paint_terrain"
+      ],
+      "text": "先抬第一块。",
+      "stop": "tool-calls"
+    },
+    {
+      "seq": 3,
+      "kind": "gateAsked",
+      "gateId": "gate-3",
+      "scope": "tool"
+    },
+    {
+      "seq": 4,
+      "kind": "gateAnswered",
+      "gateId": "gate-3",
+      "answer": "skip"
+    },
+    {
+      "seq": 5,
+      "kind": "assistant",
+      "parts": [
+        "text",
+        "tool:paint_terrain"
+      ],
+      "text": "再抬第二块。",
+      "stop": "tool-calls"
+    },
+    {
+      "seq": 6,
+      "kind": "gateAsked",
+      "gateId": "gate-6",
+      "scope": "tool"
+    },
+    {
+      "seq": 7,
+      "kind": "gateAnswered",
+      "gateId": "gate-6",
+      "answer": "allow"
+    },
+    {
+      "seq": 8,
+      "kind": "checkpoint",
+      "undoIndex": 0,
+      "label": "job"
+    },
+    {
+      "seq": 9,
+      "kind": "toolResult",
+      "callId": "c2",
+      "isError": false,
+      "content": "Painted mountain elev 1 on 4/4 requested cell(s).\nResult (current state of the edited area):\n         \n     5678\n   2 ....\n   3 .11.\n   4 .11.\n   5 ....\nLegend: o object footprint (occupied: painting or placing there is "
+    },
+    {
+      "seq": 10,
+      "kind": "assistant",
+      "parts": [
+        "text"
+      ],
+      "text": "两块都处理完了。",
+      "stop": "stop"
+    },
+    {
+      "seq": 11,
+      "kind": "jobEnd",
+      "outcome": "done",
+      "summary": "两块都处理完了。",
+      "question": false,
+      "undoIndex": 0
+    }
+  ],
+  "view": {
+    "topKeys": [
+      "phase",
+      "jobs",
+      "queuedSteers",
+      "vitals",
+      "suggestion",
+      "lastEventAt"
+    ],
+    "vitals": {
+      "cells": 4,
+      "objects": 0,
+      "reverts": 0,
+      "jobs": 1
+    },
+    "jobKeys": [
+      "orderSeq",
+      "orderText",
+      "orderAt",
+      "ops",
+      "asks",
+      "steerNotes",
+      "checkpoints",
+      "stamps",
+      "celebrate",
+      "skills",
+      "endUndoIndex",
+      "outcome",
+      "summary",
+      "kind"
+    ],
+    "jobPlan": null
+  }
+}

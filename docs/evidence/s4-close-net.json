@@ -1,0 +1,84 @@
+{
+  "scenario": "S4 close net · plan filed, user-visible close arrives with zero writes → delivery systemNote, then settle",
+  "outcome": "done",
+  "modelRequests": 4,
+  "events": [
+    {
+      "seq": 1,
+      "kind": "order",
+      "text": "在广场东侧种三棵树。",
+      "hasMapContext": false
+    },
+    {
+      "seq": 2,
+      "kind": "assistant",
+      "parts": [
+        "text",
+        "tool:update_plan"
+      ],
+      "text": "先排三阶段。",
+      "stop": "tool-calls"
+    },
+    {
+      "seq": 3,
+      "kind": "plan",
+      "stages": [
+        "选点",
+        "种树"
+      ],
+      "revision": 1
+    },
+    {
+      "seq": 4,
+      "kind": "toolResult",
+      "callId": "p1",
+      "isError": false,
+      "content": "Plan set."
+    },
+    {
+      "seq": 5,
+      "kind": "assistant",
+      "parts": [
+        "text"
+      ],
+      "text": "都弄好了。",
+      "stop": "stop"
+    },
+    {
+      "seq": 6,
+      "kind": "systemNote",
+      "note": "delivery"
+    },
+    {
+      "seq": 7,
+      "kind": "assistant",
+      "parts": [
+        "text"
+      ],
+      "text": "种好了，广场东侧现在是三棵树。",
+      "stop": "stop"
+    },
+    {
+      "seq": 8,
+      "kind": "systemNote",
+      "note": "plan-close"
+    },
+    {
+      "seq": 9,
+      "kind": "assistant",
+      "parts": [
+        "text"
+      ],
+      "text": "计划先放着，等你想好再做。",
+      "stop": "stop"
+    },
+    {
+      "seq": 10,
+      "kind": "jobEnd",
+      "outcome": "done",
+      "summary": "计划先放着，等你想好再做。",
+      "question": false,
+      "undoIndex": 0
+    }
+  ]
+}

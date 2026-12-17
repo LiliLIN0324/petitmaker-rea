@@ -1,0 +1,281 @@
+{
+  "meta": {
+    "page": "file:///C:/%E8%B0%B7%E5%9C%B0%E5%B7%A5%E5%9D%8Area/index.html",
+    "viewport": [
+      1440,
+      900
+    ],
+    "started": "2026-12-17 11:42:02"
+  },
+  "plan_initial": {
+    "status": "await",
+    "stageIdx": 0,
+    "plan": {
+      "title": "在岸线旁建一座渔村",
+      "summary": "木栈道落 3 格，房屋 3 间，屋后补一片松林。",
+      "stages": [
+        {
+          "label": "查看海岸线",
+          "ops": 0,
+          "checkpoint": false
+        },
+        {
+          "label": "铺设木栈道",
+          "ops": 1,
+          "checkpoint": false
+        },
+        {
+          "label": "盖起房屋",
+          "ops": 1,
+          "checkpoint": true
+        },
+        {
+          "label": "栽种松树",
+          "ops": 1,
+          "checkpoint": false
+        },
+        {
+          "label": "沿栈道点灯",
+          "ops": 1,
+          "checkpoint": false
+        }
+      ]
+    },
+    "dry": {
+      "changes": 17,
+      "refused": 0
+    },
+    "changeCount": 0,
+    "results": 0,
+    "trace": [
+      "本地规划 · ",
+      "重排 · 4 处换点",
+      "试算 · 改 17 处，没有冲突"
+    ],
+    "receipt": null,
+    "undone": false,
+    "undoneList": 0,
+    "flipped": false,
+    "confirmUndo": false,
+    "error": null
+  },
+  "after_edit_1": {
+    "text": "把房子挪到西边，少盖一间",
+    "state": {
+      "status": "await",
+      "stageIdx": 0,
+      "plan": {
+        "title": "在岸线旁建一座渔村",
+        "summary": "木栈道落 3 格，房屋 3 间，屋后补一片松林。",
+        "stages": [
+          {
+            "label": "查看海岸线",
+            "ops": 0,
+            "checkpoint": false
+          },
+          {
+            "label": "铺设木栈道",
+            "ops": 1,
+            "checkpoint": false
+          },
+          {
+            "label": "盖起房屋",
+            "ops": 1,
+            "checkpoint": true
+          },
+          {
+            "label": "栽种松树",
+            "ops": 1,
+            "checkpoint": false
+          },
+          {
+            "label": "沿栈道点灯",
+            "ops": 1,
+            "checkpoint": false
+          }
+        ]
+      },
+      "dry": {
+        "changes": 16,
+        "refused": 0
+      },
+      "changeCount": 0,
+      "results": 0,
+      "trace": [
+        "本地规划 · ",
+        "重排 · 4 处换点",
+        "试算 · 改 17 处，没有冲突",
+        "改计划 · 按规则改：往西边挪 3 处，少 1 个房子，现在 16 处"
+      ],
+      "receipt": null,
+      "undone": false,
+      "undoneList": 0,
+      "flipped": false,
+      "confirmUndo": false,
+      "error": null
+    }
+  },
+  "after_edit_2": {
+    "text": "删掉第 2 步",
+    "state": {
+      "status": "await",
+      "stageIdx": 0,
+      "plan": {
+        "title": "在岸线旁建一座渔村",
+        "summary": "木栈道落 3 格，房屋 3 间，屋后补一片松林。",
+        "stages": [
+          {
+            "label": "查看海岸线",
+            "ops": 0,
+            "checkpoint": false
+          },
+          {
+            "label": "盖起房屋",
+            "ops": 1,
+            "checkpoint": true
+          },
+          {
+            "label": "栽种松树",
+            "ops": 1,
+            "checkpoint": false
+          },
+          {
+            "label": "沿栈道点灯",
+            "ops": 1,
+            "checkpoint": false
+          }
+        ]
+      },
+      "dry": {
+        "changes": 13,
+        "refused": 0
+      },
+      "changeCount": 0,
+      "results": 0,
+      "trace": [
+        "本地规划 · ",
+        "重排 · 4 处换点",
+        "试算 · 改 17 处，没有冲突",
+        "改计划 · 按规则改：往西边挪 3 处，少 1 个房子，现在 16 处",
+        "改计划 · 按规则改：删掉第 2 阶段「铺设木栈道」，现在 13 处"
+      ],
+      "receipt": null,
+      "undone": false,
+      "undoneList": 0,
+      "flipped": false,
+      "confirmUndo": false,
+      "error": null
+    }
+  },
+  "transitions": [
+    [
+      8.19,
+      "building",
+      0
+    ],
+    [
+      8.7,
+      "await-step",
+      1
+    ],
+    [
+      8.81,
+      "building",
+      2
+    ],
+    [
+      9.33,
+      "building",
+      3
+    ],
+    [
+      9.86,
+      "building",
+      4
+    ],
+    [
+      10.28,
+      "done",
+      4
+    ]
+  ],
+  "final_after_approve": {
+    "status": "done",
+    "stageIdx": 4,
+    "plan": {
+      "title": "在岸线旁建一座渔村",
+      "summary": "木栈道落 3 格，房屋 3 间，屋后补一片松林。",
+      "stages": [
+        {
+          "label": "查看海岸线",
+          "ops": 0,
+          "checkpoint": false
+        },
+        {
+          "label": "盖起房屋",
+          "ops": 1,
+          "checkpoint": true
+        },
+        {
+          "label": "栽种松树",
+          "ops": 1,
+          "checkpoint": false
+        },
+        {
+          "label": "沿栈道点灯",
+          "ops": 1,
+          "checkpoint": false
+        }
+      ]
+    },
+    "dry": {
+      "changes": 13,
+      "refused": 0
+    },
+    "changeCount": 13,
+    "results": 4,
+    "trace": [
+      "本地规划 · ",
+      "重排 · 4 处换点",
+      "试算 · 改 17 处，没有冲突",
+      "改计划 · 按规则改：往西边挪 3 处，少 1 个房子，现在 16 处",
+      "改计划 · 按规则改：删掉第 2 阶段「铺设木栈道」，现在 13 处"
+    ],
+    "receipt": "{\"tiles\":0,\"objects\":13,\"summary\":\"木栈道落 3 格，房屋 3 间，屋后补一片松林。\"}",
+    "undone": false,
+    "undoneList": 0,
+    "flipped": false,
+    "confirmUndo": false,
+    "error": null
+  },
+  "flipped": {
+    "status": "done",
+    "flipped": true,
+    "results": 4
+  },
+  "receipt_back_text": "Beta\n全部完成\n▾\n13 处改动\n0:07\n⚙\n⇄\n✕\n你\n在湾边建一座带木栈道的小渔村\n她\n先看了一遍地图：陆地 650 格、可用岸线 46 格，村里还有 52 处 2×2 空地。\n✓ 已建成\n在岸线旁建一座渔村\n0\n实落格子\n13\n新增物品\n\n木栈道落 3 格，房屋 3 间，屋后补一片松林。\n\n这次建了什么\n查看海岸线 · 沿海 46 格可以落脚\n盖起房屋 · 2 个物品，能落的都落了、只把不合规的留出去\n栽种松树 · 8 个物品，能落的都落了、只把不合规的留出去\n沿栈道点灯 · 3 个物品，能落的都落了、只把不合规的留出去 撤回这一步\n撤回会收回什么\n\n收回本次 4 步、共 13 处改动；其中 0 处是你自己的编辑。\n\n撤回这一单\n翻回正面\n▤ 回执可以翻面\n图\n我会出错，也可能破坏你的设计。",
+  "undo_step_btn_present": true,
+  "after_undo_step": {
+    "before": {
+      "changeCount": 13,
+      "results": 4
+    },
+    "after": {
+      "status": "done",
+      "changeCount": 10,
+      "results": 3,
+      "undoneList": 1
+    }
+  },
+  "undo_ask_btn_present": true,
+  "confirm_box_text": "Beta\n全部完成\n▾\n10 处改动\n0:07\n⚙\n⇄\n✕\n你\n在湾边建一座带木栈道的小渔村\n她\n先看了一遍地图：陆地 650 格、可用岸线 46 格，村里还有 52 处 2×2 空地。\n✓ 已建成\n在岸线旁建一座渔村\n0\n实落格子\n10\n新增物品\n\n木栈道落 3 格，房屋 3 间，屋后补一片松林。\n\n这次建了什么\n查看海岸线 · 沿海 46 格可以落脚\n盖起房屋 · 2 个物品，能落的都落了、只把不合规的留出去\n栽种松树 · 8 个物品，能落的都落了、只把不合规的留出去 撤回这一步\n沿栈道点灯 · 已撤回\n撤回会收回什么\n\n收回本次 3 步、共 10 处改动；其中 0 处是你自己的编辑。\n\n确认把岛退回开工前？你自己的 0 处编辑也会一并消失。\n\n确认撤回\n再想想\n▤ 回执可以翻面\n图\n我会出错，也可能破坏你的设计。",
+  "after_undo_job": {
+    "status": "done",
+    "undone": true,
+    "undoneList": 4,
+    "changeCount": 0
+  },
+  "panel_text_after_undo": "Beta\n已撤回\n▾\n岛回到开工前\n0:07\n⚙\n⇄\n✕\n你\n在湾边建一座带木栈道的小渔村\n她\n先看了一遍地图：陆地 650 格、可用岸线 46 格，村里还有 52 处 2×2 空地。\n↩ 已撤回\n在岸线旁建一座渔村\n0\n实落格子\n10\n新增物品\n\n已撤回，岛回到开工前。\n\n这次建了什么\n栽种松树 · 已撤回\n盖起房屋 · 已撤回\n查看海岸线 · 已撤回\n沿栈道点灯 · 已撤回\n撤回会收回什么\n\n已经撤回，岛上回到开工前的样子。\n\n翻回正面\n▤ 回执可以翻面\n图\n我会出错，也可能破坏你的设计。",
+  "console_errors": [],
+  "failed_requests": []
+}

@@ -1,0 +1,68 @@
+{
+  "scenario": "S3 retry · first adapter turn throws network error, loop logs a retry event and the next attempt succeeds",
+  "outcome": "done",
+  "modelRequests": 4,
+  "events": [
+    {
+      "seq": 1,
+      "kind": "order",
+      "text": "量一下这座岛现在的情况。",
+      "hasMapContext": false
+    },
+    {
+      "seq": 2,
+      "kind": "retry",
+      "attempt": 1,
+      "cls": "network",
+      "delayMs": 1900.409471949196
+    },
+    {
+      "seq": 3,
+      "kind": "assistant",
+      "parts": [
+        "text",
+        "tool:evaluate_map"
+      ],
+      "text": "先量一下。",
+      "stop": "tool-calls"
+    },
+    {
+      "seq": 4,
+      "kind": "toolResult",
+      "callId": "e1",
+      "isError": false,
+      "content": "MAP QUALITY SCORECARD\nOVERALL: 2.1/10\nconnectivity: 10/10\nterrainInterest: 0/10\n  - Too flat: largest same-elevation expanse is 100% of the land -- break it up with terraces, cliffs, or water.\n  - Only 0 mountain tier(s)"
+    },
+    {
+      "seq": 5,
+      "kind": "assistant",
+      "parts": [
+        "text"
+      ],
+      "text": "量完了，岛上是空的。",
+      "stop": "stop"
+    },
+    {
+      "seq": 6,
+      "kind": "systemNote",
+      "note": "delivery"
+    },
+    {
+      "seq": 7,
+      "kind": "assistant",
+      "parts": [
+        "text"
+      ],
+      "text": "岛上没有山体也没有物件，地势全平。",
+      "stop": "stop"
+    },
+    {
+      "seq": 8,
+      "kind": "jobEnd",
+      "outcome": "done",
+      "summary": "岛上没有山体也没有物件，地势全平。",
+      "question": false,
+      "undoIndex": 0
+    }
+  ]
+}
