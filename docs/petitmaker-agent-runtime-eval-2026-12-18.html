@@ -146,6 +146,7 @@
     <p>接入方最需要记住一条：<strong>isError=false 不等于全部成功</strong>。脚本里单条被预校验拒绝时整段脚本仍算成功、合法条目照常落地，必须逐条读文本回执（<code>refused</code> / <code>nothing done</code> / <code>No write of this script landed</code>）。</p>
     <p><strong>补充轮 P7 回到我们自己的活动：</strong>一场“草地音乐会 + 周末市集”用 69 件物料在 1.7 秒内搭成、8 个分区上色到 plan 层，一步 undo 即还原；但 <code>evaluate_map</code> 对活动搭建完全无感（建前建后都是 4/10）。51 项对抗测试则挖出 <code>clear_area</code> 指向锁定地标会阻塞约 9 分钟、高 elevation 刷山“部分回退但保留 9 格”、customTag 上限 24 字且移区后残留登记等边界。</p>
     <p><strong>加试 P8 换成我们自己的活动：</strong>Grok Bot Meetup 100 座在新建平地地图上用 146 件物件、3 段脚本 0 拒绝搭成，9 个分区 + 1 条四点动线全部落地；但 <code>evaluate_map</code> 仍是 1.7/10、<code>check_build</code> 仍误报镜像，且大矩形 <code>toward</code> 批量定向会把远处椅子转错方向，必须显式 <code>rot</code>。</p>
+    <p><strong>P9 再把方案改到能看：</strong>清空 P8 后，在 32×22=704㎡（对应 703㎡ 红线）里重建 161 件物件：100 座拆成左右两块 5×10、加 3 格中轴与东西侧通道，茶歇增到 6 桌，南入口放拱门，9 个主场地分区全部接上两条动线；还首次跑通 <code>polygon</code> 分区、<code>measure</code> 测距、<code>chip</code> 标签，并在红线外画了 83 格“雨天备用棚区”。代价是行距压到 1 格、舞美仍小、<code>evaluate_map</code> 依旧 1.7/10。</p>
   </div>
 
   <div class="meta">
@@ -155,12 +156,13 @@
     <span><b>基线</b> 169×140 岛 · 2 个锁定地标 · 0 物件 · 0 标注</span>
     <span><b>补充轮 P7</b> 草地音乐会+市集 69 件实搭 · 8 个分区标注 · 51 项对抗/边界用例</span>
     <span><b>加试 P8</b> Grok Bot Meetup 100 座 · 146 件 · 9 分区 + 1 动线 · 新建平地地图</span>
+    <span><b>改造 P9</b> 704㎡ · 161 件 · 100 座拆双区 + 中轴 · 10 分区 + 2 动线 + 1 测距 + 2 标签</span>
   </div>
 
   <div class="kpis">
     <div class="kpi"><div class="n">42<small>个工具</small></div><div class="l">16 只读 + 26 写入；协议层、只读层、写入层全部实测</div></div>
     <div class="kpi"><div class="n">16<small>份资源</small></div><div class="l">约 11.3 万字符手册：规则、属性、目录、脚本套件、10 个技能</div></div>
-    <div class="kpi amber"><div class="n">612<small>次调用</small></div><div class="l">首轮 228 次 p50 424ms；P7 增测 312 次 p50 246ms；P8 增测 68 次 p50 286ms / p90 1045ms</div></div>
+    <div class="kpi amber"><div class="n">677<small>次调用</small></div><div class="l">首轮 228 次；P7 +312；P8 +68；P9 +65 次（p50 54ms / p90 262ms）</div></div>
     <div class="kpi rose"><div class="n">7,752<small>请求</small></div><div class="l">dev 首载请求数，桌面 load 24.2s；console error 0</div></div>
   </div>
 
@@ -641,7 +643,7 @@ sites ramp: []</code></pre>
 
 <!-- ================= 13 ================= -->
 <section class="sec" id="s13">
-  <div class="sec-head"><div class="no">13</div><h2>活动场景实测（P7 + P8）：草地音乐会 + 市集 / Grok Bot Meetup 100 座</h2><div class="kicker">EVENT BUILD</div></div>
+  <div class="sec-head"><div class="no">13</div><h2>活动场景实测（P7–P9）：市集音乐会 / Grok Bot Meetup 100 座 / 704㎡ 改造</h2><div class="kicker">EVENT BUILD</div></div>
 
   <p>为了贴近我们自己的活动策划场景，我在岛的南部选了 41×29 的场地 <code>(52,94)-(90,122)</code>（共 1,189 格，其中 1,122 格为空闲草地），用一条 <code>run_script</code> 搭了一场“草地音乐会 + 周末市集”，再在标注层画出 8 个功能分区。69 件物件全部落地、0 条 refused；第二次运行 1,667ms（首次含 <code>check(r); view(r)</code> 为 3,389ms）。收尾 <code>undo 1</code> 用了 593ms，撤回全部 69 条写入，objects 与 map 哈希逐字回到基线。</p>
 
@@ -754,6 +756,55 @@ sites ramp: []</code></pre>
     <li><b>check_build 仍是误报制造机：</b>它判定布局“76% 是关于 axisY 104 的镜像”，列出 41 格不对称（例如 (104,100) 的灯串在镜像格 (104,108) 没有对应物）。实际这是单侧有意布置的舞美、咨询与打卡区；验收活动应以物件清单、分区盘点、渲染图与前端截图为准。</li>
     <li><b>能用，但离专业舞美还有明确缺口：</b><code>find()</code> 搜 banner / canopy / reception 全为 0，没有舞台背景横幅、桁架、铁马和专属签到台，只能用现有田园物件替代（见上表）。所以结论是：<b>活动复盘的“排布—分区—动线—预览”链路能跑通、能出图、能自查；但不应宣称它已能还原真实湖畔场地的舞美与安全围挡，也不能用 802 报名去替代 100 座的设计口径。</b></li>
   </ul>
+
+  <h3>P9 第二轮改造实验：把 100 座压进 704㎡，并把标注能力试全</h3>
+  <p>P8 的短板很具体：场子虚大、观众席一整块、动线没接完、茶歇太少。P9 直接在同一张平地新图上清空重来：场地缩成 <code>(82,99)-(113,120)</code> 的 32×22＝<b>704 格</b>（对应真实红线约 703㎡，只差 1㎡），100 座拆成左右两块 5 列 ×10 行的 50 座方阵，中间留 3 格中轴通道、东西各留 1 格侧通道；舞台移到北侧正中朝南，签到西北、咨询西侧、站立东侧、茶歇与合影南侧、后台东北、南入口在西南角并加花园拱门与导视。茶歇从 3 桌扩到 <b>6 桌</b>（4 张圆桌 +16 把椅 +2 张方桌），另在红线外找了一块平地做“雨天备用棚区”。</p>
+  <p class="muted"><b>清场与重建实测：</b>脚本 <code>remove(R(60,92,120,125))</code> 112ms 移走 P8 全部 146 件（furniture 124、decoration 18、outdoor 2、utility 2；铺装保留），10 个旧标注逐条删除 23–48ms，清空后 objects 哈希回到空白平地基线 <code>82c65ac46b40</code>。重建三段脚本 A1/A2/A3 全部 0 refused，耗时 888 / 604 / 444ms。一个容易漏的机制：助手写图后标注会被自动收起，<code>get_annotations</code> 首行变成 <code>visible=false</code> 并提示可调 <code>run_app_action view.annotations on=true</code>；实测 49ms 后恢复 <code>visible=true</code>。</p>
+
+  <div class="kv">
+    <div><b>161</b><span>件物件（主场地 156 + 红线外备用 5），0 refused</span></div>
+    <div><b>10 + 5</b><span>10 个 zone + 2 条 route + 2 chip + 1 个 measure（2 条路线合 60 格）</span></div>
+    <div><b>9 / 9</b><span>主场地 9 个分区全部接上动线；只剩红线外 #10 不接</span></div>
+    <div><b>0 个空区</b><span>Built: every zone holds something；各 zone holds 相加 =161</span></div>
+  </div>
+
+  <div class="tbl-wrap"><table>
+    <tr><th>对比项</th><th>P8（100 座初版）</th><th>P9（704㎡ 改造版）</th></tr>
+    <tr><td>场地</td><td>35×30＝1,050㎡ 平地矩形</td><td>32×22＝704㎡ 平地矩形（贴近 703㎡ 红线）</td></tr>
+    <tr><td>物件规模</td><td>146 件（113 椅 + 33 其它）</td><td>161 件＝主场地 156 + 红线外雨天备用 5；其中竹椅 117 把</td></tr>
+    <tr><td>观众席</td><td>单块 10×10，列距 2、行距 2，无内部通道</td><td>左右两块 5 列 ×10 行＝各 50 座；中轴 3 格、东西侧各 1 格；行距压到 1</td></tr>
+    <tr><td>朝向</td><td>100 把全部 rot=270 面东，舞台 rot=90 面西</td><td>100 把全部 rot=180 面北，舞台 rot=0 面南；PA 2 只 rot=0；签到台 2 张 rot=270 面东</td></tr>
+    <tr><td>分区与空区</td><td>9 个 zone，南入口 0 物件（#4 holding nothing）</td><td>10 个 zone（9 主场地 +1 备用），全部 holds ≥2；主场地 9 区共 655 格</td></tr>
+    <tr><td>动线</td><td>1 条 route 40 格；#8 后台、#9 站立区不接；entrance 不算 circulation</td><td>2 条 route（主环线 + 中轴支线）合 60 格 1 整段；主场地 9 区全部接上；南入口仍是 parcel</td></tr>
+    <tr><td>茶歇</td><td>3 张圆桌 +12 把椅 +2 个甜品台</td><td>4 张圆桌 +16 把椅 +2 张方桌 +2 个甜品台 +2 组灯串 +1 垃圾桶（共 27 件）</td></tr>
+    <tr><td>check_build / evaluate_map</td><td>误报 76% 镜像、41 格不同；1.7/10</td><td><code>No fault found</code>；<code>OVERALL 1.7/10</code> 仍同分</td></tr>
+  </table></div>
+
+  <div class="shots">
+    <figure class="shot">
+      <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Q9H6boUFZoD3nUxnNBvc17r9n5g" alt="P9 704㎡ 改造版 plan 层分区图">
+      <figcaption>图 14 · P9 改造版 plan 层（view_map 裁剪 (78,95)-(135,123)，143,368 字节，1,342ms）：左侧 704㎡ 主场地的 9 个分区、两块 50 座观众席、中轴支线与主环线，右侧 10 号多边形就是红线外的雨天备用棚区；图中还叠了“应急集合点”“无障碍通道”两个 chip 和中轴通道测距。</figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/MxGFbKsxkoseVHxCIbIciMS4nFF" alt="P9 改造版前端 2D 实拍">
+      <figcaption>图 15 · P9 前端 2D 实拍（1440×900）：100 座分为左右两方阵、中间留出中轴走道，北侧居中舞台，南侧茶歇与合影，最右为 10 号雨天备用棚区；9 个分区标签全部在真实界面中渲染。</figcaption>
+    </figure>
+  </div>
+  <figure class="shot wide" style="margin:14px 0">
+    <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/TdIPbSE6coy4gQxFs6zcrQO9ndf" alt="P9 改造版前端 3D 实拍">
+    <figcaption>图 16 · P9 前端 3D 实拍（1440×900）：704㎡ 主场地与红线外备用棚区都显示在 3D 岛面上；全图 plan 层另存于证据文件 <code>26-event-p9-plan-full.png</code>。</figcaption>
+  </figure>
+
+  <h3>P9 新学会的 7 件事（以及没解决的问题）</h3>
+  <ul class="plain">
+    <li><b>polygon 真能画：</b>第一次按直觉传 <code>points:[[122,101],…]</code> 被明确拒绝：<code>shapes[0].points[0] must be an object, got an array. Nothing was changed.</code> 并给出 <code>band … cut:true</code> 的示例；改成 <code>points:[{x,y},…]</code> 一次成功。红线外备用棚区用六点多边形 <code>(122,101)(131,101)(133,104)(131,108)(124,108)(121,105)</code> 建出 83 格，正好装下 3 顶 golden-savanna 帐篷、1 块黑板、1 组灯串（holds 5）。先调 <code>find_flat_areas</code> 在 (122,105) 附近找 10×10 平地，返回 11,467 个锚点、最近 (122,105)。</li>
+    <li><b>shapes 可以并集，而且 partition 零重叠：</b>茶歇区用两个矩形并成 L 形（<code>y=115-117 的 x=83-104</code> ＋ <code>y=118-120 的 x=87-104</code>），得到 120 格；10 个 zone 合计 <code>5% inside zones, 0% inside two or more</code>。各分区 holds：5+100+5+5+27+5+3+4+2 + 备用 5＝<b>161</b>，与逐件复核的 161 件完全相等，没有物件落在分区外。</li>
+    <li><b>两条 route 会合并统计：</b>主环线（南入口→西侧通道→舞台前横向走道→东侧通道）＋中轴支线（从舞台前穿双区之间到茶歇前）创建后，盘点为 <code>Zones 10, chips 2, routes 2, measures 1</code>、<code>Circulation: 60 cells in 1 piece(s)</code>；提示从 P8 的“2 of 9 other zones touch no circulation”变成 <code>1 of 10 other zones touch no circulation (#10)</code>，即主场地 9 个分区全部接上了动线。但 <code>beside no fixed landmark (fixed landmarks: __plaza__, facility-station)</code> 仍在：平地图的固定地标离场地很远，这只说明“贴不到固定地标”，不等于疏散合规。</li>
+    <li><b>measure 与 chip 都能用：</b><code>set_annotation kind:"measure" points:[{x:96,y:108.5},{x:99,y:108.5}]</code> 成功建出测距（中轴通道 3.0 格宽，盘点 measures 1）；<code>kind:"chip"</code> 建出“应急集合点”(91,104) 与“无障碍通道”(86,110) 两个标签。它们只是标注层，不会改变寻路或容量判定。</li>
+    <li><b>自动收起与标签残留都复现了：</b>助手写入后 <code>get_annotations</code> 自己报 <code>visible=false (put away while the assistant built…)</code>，必须记得用 <code>run_app_action view.annotations on=true</code> 才给用户看见；删掉探针 zone 与 chip 后，Custom tags 仍残留一个空的 <code>"P9探针"</code>（与 P7 发现的残留一致）。</li>
+    <li><b>check_build 的“通过”也不可全信：</b>P8 近似镜像被判 76% 镜像、41 格不同；P9 换了布局后同一工具直接回 <code>No fault found: the paths join up and what is meant to match does.</code> <code>evaluate_map</code> 则从空白到 146 件到 161 件一直是 <code>1.7/10</code>。启发式评分只能当一句话参考，验收仍看物件清单 + 分区盘点 + 图。</li>
+    <li><b>改完了还是“活动复排”，不是施工图：</b>100 把观众椅 100% rot=180 朝北（逐件复核 161 件：竹椅 117 把＝观众 100 rot180，茶歇 16 把四向各 4，后台 1 把 rot180）；但行距从 2 压到 1、100 座坐满后仍偏挤；茶歇 6 桌只有 16 个座（另有站立区 3 张方桌）；舞台仍是 5×5 + 2 只小 PA + 2 组灯串，没有背景板、桁架、铁马；雨天备用区在 704㎡ 红线外且不接动线，应急/无障碍只是标签与路线，没有做疏散仿真、坡道或真实湖岸地形。</li>
+  </ul>
 </section>
 
 <!-- ================= 14 ================= -->
@@ -850,13 +901,14 @@ sites ramp: []</code></pre>
     <tr><td><code>p7-adversarial-part1-transcript.json</code> · <code>p7-adversarial-part2-summary.json</code></td><td>51 项对抗/边界用例：前 41 项 181 条调用流水（含 clear_area 60s 超时）；后 10 项逐项回执与恢复结果</td></tr>
     <tr><td><code>p7-window-entries.json</code> · <code>p7-catalog-A/B/items/probe.txt</code></td><td>P7 全部 395 条流水索引；活动向目录盘点原始输出与 print 截断样张（62,217 收 6,155 字节）</td></tr>
     <tr><td><code>p8/p8-grok-build.json</code> · <code>p8-grok-zones.json</code> · <code>p8-grok-annotations.txt</code> · <code>p8-grok-verify.txt</code> · <code>p8-transcript.jsonl</code></td><td>P8 Grok Bot Meetup 100 座：新建平地地图三路基线哈希、三段构建回执、9 分区 + 1 route 全文盘点、146 件物件逐件朝向复核、68 次工具调用流水</td></tr>
+    <tr><td><code>p9/p9-build.json</code> · <code>p9-zones.json</code> · <code>p9-annotations.txt</code> · <code>p9-verify.txt</code> · <code>p9-cleared.json</code> · <code>p9-transcript.jsonl</code></td><td>P9 704㎡ 改造：清空 146 件的 remove 回执、三段重建脚本、10 分区 + 2 route + 2 chip + 1 measure 盘点、161 件逐件朝向复核、65 次工具调用流水</td></tr>
     <tr><td><code>p1_summary.json</code> · <code>p2_summary.json</code> · <code>p3_summary.json</code> · <code>p4_summary.json</code> · <code>p5_summary.json</code></td><td>P1–P5 各阶段结构化摘要与全文回执</td></tr>
     <tr><td><code>p6_summary.json</code> · <code>p6b/c/d_summary.json</code></td><td>前端四轮无头浏览器测量的原始指标（加载、请求、console、按钮、画布）</td></tr>
     <tr><td><code>tools.json</code> · <code>resources-list.json</code> · <code>app-actions.json</code></td><td>42 工具 schema、16 资源清单、64 应用动作全量 JSON</td></tr>
     <tr><td><code>res/*.txt</code></td><td>16 份资源全文（map / rules / traits / catalog / script / skills×11）</td></tr>
     <tr><td><code>p3-*.txt</code> · <code>p3_baseline.json</code> · <code>p4_baseline.json</code> · <code>latency-stats.json</code></td><td>构造器脚本回执、基线快照、时延统计</td></tr>
-    <tr><td><code>img/*.png</code>（节选见图 A/B、图 3/4 与图 2，以及 P7 图 5–10、P8 图 11–13）</td><td>view_map 渲染 19 张（首轮）+ 7 张（P7，含 plan 层与组合器）+ 4 张（P8，含 plan 层裁剪/全图）、前端截图 7 张（P8 含 2D/3D 实拍）</td></tr>
-    <tr><td>评测脚手架（Agent 工作区 <code>eval/pm_live.mjs</code> 与 <code>p1–p8</code> 脚本）</td><td>可复跑的 Node 脚手架：callTool / readResource / 自动写 transcript / 图片落盘；P7 含 <code>p7_event2.mjs</code>、<code>p7_adversarial.mjs</code>、<code>p7_adv2.mjs</code>、<code>p7_stats.mjs</code> 等；P8 含 <code>p8_live.mjs</code>、<code>p8_ui_server.mjs</code>、<code>p8_grok_build.mjs</code>、<code>p8_grok_zones.mjs</code>、<code>p8_grok_verify.mjs</code></td></tr>
+    <tr><td><code>img/*.png</code>（节选见图 A/B、图 3/4 与图 2，以及 P7 图 5–10、P8 图 11–13、P9 图 14–16）</td><td>证据目录共 26 张配图：首轮 12 张 + P7 6 张 + P8 4 张（含 2D/3D 实拍）+ P9 4 张（plan 裁剪/全图 + 2D/3D 实拍），全部已上传平台图床</td></tr>
+    <tr><td>评测脚手架（Agent 工作区 <code>eval/pm_live.mjs</code> 与 <code>p1–p8</code> 脚本）</td><td>可复跑的 Node 脚手架：callTool / readResource / 自动写 transcript / 图片落盘；P7 含 <code>p7_event2.mjs</code>、<code>p7_adversarial.mjs</code>、<code>p7_adv2.mjs</code>、<code>p7_stats.mjs</code> 等；P8 含 <code>p8_live.mjs</code>、<code>p8_ui_server.mjs</code>、<code>p8_grok_build.mjs</code>、<code>p8_grok_zones.mjs</code>、<code>p8_grok_verify.mjs</code>；P9 含 <code>p9_live.mjs</code>、<code>p9_probe.mjs</code>、<code>p9_shape_probe.mjs</code>、<code>p9_clear.mjs</code>、<code>p9_build_v2.mjs</code>、<code>p9_zones_v2.mjs</code>、<code>p9_verify.mjs</code>、<code>p9_shots.mjs</code></td></tr>
   </table></div>
 
   <h3>复现要点</h3>
@@ -864,22 +916,22 @@ sites ramp: []</code></pre>
     <li>起前端：在 PetitMaker 仓库执行 <code>npm run dev -- --host 127.0.0.1 --port 5199</code>（本机必须显式绑 127.0.0.1，否则 Vite 只监听 ::1）。</li>
     <li>起 MCP：<code>node node_modules/petitmaker-mcp/petitmaker-mcp.mjs --dev</code>（<code>--dev</code> 放行本机 origin），以 JSON-RPC 走 initialize → tools/list → resources/list。</li>
     <li>连接：调 <code>live_connect</code> 拿配对链接/码，在已打开的 127.0.0.1:5199 标签页里确认；返回 “A PetitMaker tab is connected.” 后即可调工具。</li>
-    <li>评测：依次跑 P1–P8；写测试前后用 <code>get_objects</code> + <code>get_annotations</code> + <code>petitmaker://map</code> 三路哈希核对基线；P1–P7 结束前 <code>undo</code> 并确认注释层 visible=true。重跑 P7 对抗脚本前建议跳过指向锁定地标的 <code>clear_area</code> 用例（会再次触发约 9 分钟阻塞）。P8 另建平地新图：<code>从平地开始</code> → 用 UI 配对码把无头标签页接上桥 → 跑 <code>p8_grok_build.mjs</code>、<code>p8_grok_zones.mjs</code>、<code>p8_grok_verify.mjs</code>；其 146 件成品保留在独立档案 <code>p8-flat-profile</code>。</li>
+    <li>评测：依次跑 P1–P9；写测试前后用 <code>get_objects</code> + <code>get_annotations</code> + <code>petitmaker://map</code> 三路哈希核对基线；P1–P7 结束前 <code>undo</code> 并确认注释层 visible=true。重跑 P7 对抗脚本前建议跳过指向锁定地标的 <code>clear_area</code> 用例（会再次触发约 9 分钟阻塞）。P8 另建平地新图：<code>从平地开始</code> → 用 UI 配对码把无头标签页接上桥 → 跑 <code>p8_grok_build.mjs</code>、<code>p8_grok_zones.mjs</code>、<code>p8_grok_verify.mjs</code>。P9 在同一张新图上清空重排：<code>p9_clear.mjs</code> → <code>p9_build_v2.mjs</code> → <code>p9_zones_v2.mjs</code> → <code>p9_verify.mjs</code> → <code>p9_shots.mjs</code>；P9 的 161 件成品与 10 分区保留在独立档案 <code>p8-flat-profile</code>。</li>
   </ol>
 
   <div class="launch">
     <div class="launch-info">
       <b>本机谷地工坊</b>
-      <span>http://127.0.0.1:5199/ · 真项目真地图 · P1–P7 写入均已撤销、基线地图未动；P8 另建平地新图（146 件成品）保留在测试无头档案 p8-flat-profile，不影响原 Chrome 地图</span>
+      <span>http://127.0.0.1:5199/ · 真项目真地图 · P1–P7 写入均已撤销、基线地图未动；P8 初版已被 P9 覆盖，P9 改造版（704㎡ · 161 件 · 10 分区 + 2 动线）保留在测试无头档案 p8-flat-profile，不影响原 Chrome 地图</span>
     </div>
     <a class="launch-btn" href="http://127.0.0.1:5199/" target="_blank" rel="noopener">打开谷地工坊 →</a>
   </div>
 </section>
 
 <footer>
-  谷地工坊（PetitMaker）Agent 运行调研报告 · 档案 GG-EVAL-20261218 · 首轮 P1–P6 + 补充轮 P7（活动场景 / 对抗边界）+ P8（Grok Bot Meetup 100 座实搭）· 生成于 2026-12-18<br>
+  谷地工坊（PetitMaker）Agent 运行调研报告 · 档案 GG-EVAL-20261218 · 首轮 P1–P6 + 补充轮 P7（活动场景 / 对抗边界）+ P8（Grok Bot Meetup 100 座实搭）+ P9（704㎡ 改造与 polygon / measure / chip 实验）· 生成于 2026-12-18<br>
   被测：PetitMaker v2.5.882（main @ b334d02，Apache-2.0）· 本地真项目 + petitmaker-mcp 2.5.882（--dev）live 会话<br>
-  证据目录：docs/run/agent-eval-2026-12-18/（P8 在 <code>p8/</code>）· 配图：docs/figures/eval-2026-12-18/（共 22 张已上传平台图床，HTML 无 base64）<br>
+  证据目录：docs/run/agent-eval-2026-12-18/（P8 在 <code>p8/</code>，P9 在 <code>p9/</code>）· 配图：docs/figures/eval-2026-12-18/（共 26 张已上传平台图床，HTML 无 base64）<br>
   数据口径：全部为本机真机实测；dev 态加载数字不代表生产构建；未部署、未写库、未改上游源码。
 </footer>
 

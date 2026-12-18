@@ -1,0 +1,156 @@
+{
+ "zones": [
+  {
+   "label": "ZONE 主舞台区",
+   "id": "anmxsbhbkudceu7z",
+   "ms": 262,
+   "isError": false,
+   "text": "Created zone #1 \"主舞台区\" #FF7BAE id=anmxsbhbkudceu7z: 75 cells (91,99)-(105,103)."
+  },
+  {
+   "label": "ZONE 观众席",
+   "id": "anmxsbhbrxddecl0",
+   "ms": 234,
+   "isError": false,
+   "text": "Created zone #2 \"观众席\" #38BDF8 id=anmxsbhbrxddecl0: 210 cells (87,105)-(107,114)."
+  },
+  {
+   "label": "ZONE 签到接待",
+   "id": "anmxsbhbwkde2qn4",
+   "ms": 146,
+   "isError": false,
+   "text": "Created zone #3 \"签到接待\" #FFD84D id=anmxsbhbwkde2qn4: 45 cells (82,99)-(90,103), touches #1."
+  },
+  {
+   "label": "ZONE 咨询展示",
+   "id": "anmxsbhbyddfjp12",
+   "ms": 74,
+   "isError": false,
+   "text": "Created zone #4 \"咨询展示\" #FFB347 id=anmxsbhbyddfjp12: 44 cells (82,104)-(85,114), touches #3."
+  },
+  {
+   "label": "ZONE 茶歇交流",
+   "id": "anmxsbhc3hdgqi73",
+   "ms": 184,
+   "isError": false,
+   "text": "Created zone #5 \"茶歇交流\" #9BC53D id=anmxsbhc3hdgqi73: 120 cells (83,115)-(104,120), touches #2 #4."
+  },
+  {
+   "label": "ZONE 合影打卡",
+   "id": "anmxsbhc6rdhuwgw",
+   "ms": 121,
+   "isError": false,
+   "text": "Created zone #6 \"合影打卡\" #C969E6 id=anmxsbhc6rdhuwgw: 54 cells (105,115)-(113,120), touches #2 #5."
+  },
+  {
+   "label": "ZONE 后台设备",
+   "id": "anmxsbhc94di0fwy",
+   "ms": 65,
+   "isError": false,
+   "text": "Created zone #7 \"后台设备\" #8A9BAE id=anmxsbhc94di0fwy: 40 cells (106,99)-(113,103), touches #1."
+  },
+  {
+   "label": "ZONE 站立交流",
+   "id": "anmxsbhcaxdjrz1o",
+   "ms": 175,
+   "isError": false,
+   "text": "Created zone #8 \"站立交流\" #A78BFA id=anmxsbhcaxdjrz1o: 55 cells (109,104)-(113,114), touches #6 #7."
+  },
+  {
+   "label": "ZONE 南入口",
+   "id": "anmxsbhci0dkm0dw",
+   "ms": 150,
+   "isError": false,
+   "text": "Created zone #9 \"南入口\" #2FBF9B id=anmxsbhci0dkm0dw: 12 cells (82,118)-(85,120), touches #5."
+  },
+  {
+   "label": "ZONE 雨天备用棚区",
+   "id": "anmxsbhcm4dm87l4",
+   "ms": 117,
+   "isError": false,
+   "text": "Created zone #10 \"雨天备用棚区\" #38BDF8 id=anmxsbhcm4dm87l4: 83 cells (121,101)-(133,108)."
+  }
+ ],
+ "routes": [
+  {
+   "label": "ROUTE 主环线",
+   "id": "anmxsbhcnidohi3r",
+   "ms": 38,
+   "isError": false,
+   "text": "Created route #2FBF9B id=anmxsbhcnidohi3r dashed through (84,118) (86,118) (86,104) (108,104) (108,115)."
+  },
+  {
+   "label": "ROUTE 中轴支线",
+   "id": "anmxsbhcoydqa6mq",
+   "ms": 52,
+   "isError": false,
+   "text": "Created route #38BDF8 id=anmxsbhcoydqa6mq dashed through (97,104) (97,114)."
+  }
+ ],
+ "chips": [
+  {
+   "label": "CHIP 应急集合点",
+   "id": "anmxsbhcqsdstcpl",
+   "ms": 90,
+   "isError": false,
+   "text": "Created chip \"应急集合点\" #FFD84D id=anmxsbhcqsdstcpl at (91,104)."
+  },
+  {
+   "label": "CHIP 无障碍通道",
+   "id": "anmxsbhcsqduaewv",
+   "ms": 31,
+   "isError": false,
+   "text": "Created chip \"无障碍通道\" #2FBF9B id=anmxsbhcsqduaewv at (86,110)."
+  }
+ ],
+ "measures": [
+  {
+   "label": "MEASURE 中轴通道",
+   "id": "anmxsbhctmdvw8jb",
+   "ms": 24,
+   "isError": false,
+   "text": "Created measure #FFD84D id=anmxsbhctmdvw8jb (96,108.5)-(99,108.5)."
+  }
+ ],
+ "steps": [
+  {
+   "label": "view.annotations on",
+   "ms": 49,
+   "isError": false,
+   "text": "view.annotations is now on."
+  },
+  {
+   "label": "view-plan-crop",
+   "ms": 1342,
+   "isError": false,
+   "images": [
+    {
+     "file": "img/055-view_map.png",
+     "mime": "image/png",
+     "bytes": 143368
+    }
+   ],
+   "head": "Rendered view of region (78,95)-(135,123) attached. Ground here: pieces of ground by land level 0:1760; by water level none; waterfall pieces 0. view_map layer \"ground\" shows each level in its own colour."
+  },
+  {
+   "label": "view-plan-full",
+   "ms": 868,
+   "isError": false,
+   "images": [
+    {
+     "file": "img/056-view_map.png",
+     "mime": "image/png",
+     "bytes": 94447
+    }
+   ],
+   "head": "Rendered view of the current map attached. Ground here: pieces of ground by land level 0:15752 1:588; by water level none; waterfall pieces 0. view_map layer \"ground\" shows each level in its own colour."
+  },
+  {
+   "label": "check-after-zones",
+   "ms": 258,
+   "isError": false,
+   "images": [],
+   "head": "No fault found: the paths join up and what is meant to match does."
+  }
+ ]
+}

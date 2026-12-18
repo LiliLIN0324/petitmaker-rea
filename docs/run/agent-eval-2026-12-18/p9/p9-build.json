@@ -1,0 +1,61 @@
+{
+ "clearedBaseline": {
+  "objects": "82c65ac46b40",
+  "annotations": "d11352d5a053",
+  "map": "72db622d7155"
+ },
+ "steps": [
+  {
+   "label": "evaluate-after-build",
+   "ms": 128,
+   "isError": false,
+   "text": "MAP QUALITY SCORECARD\nOVERALL: 1.7/10\nconnectivity: 10/10\nterrainInterest: 2/10\n  - Too flat: largest same-elevation expanse is 96% of the land -- break it up with terraces, cliffs, or water.\n  - Only 1 mountain tier(s) in use -- professional maps layer 2-4 elevations.\nwater: 0/10\n  - No water anywhere -- a river or lake adds life (carve_river, paint_terrain water).\nbuildings: 0/10\n  - Missing 12 catalog buildings: building-myhouse, building-bamboo-cabin, building-sunset-cabin, building-wave-cabin, building-fluorite-cabin, ....\ndecoration: 0/10\n  - NW quadrant is barely decorated (0 flora/trees) -- plant it in beds, rows or an orchard lattice.\n  - NE quadrant is barely decorated (0 flora/trees) -- plant it in beds, rows or an orchard lattice.\n  - SW quadrant is barely decorated (0 flora/trees) -- plant it in beds, rows or an orchard lattice.\n  - SE quadrant is barely decorated (0 flora/trees) -- plant it in beds, rows or an orchard lattice.\nroads: 0/10\n  - No buildings yet, so no road network to judge.\nsilhouette: 0/10\nWhole-map aesthetic heuristics, not task requirements. Investigate only findings relevant to the requested work; preserve intentional design choices."
+  },
+  {
+   "label": "view-crop",
+   "ms": 505,
+   "isError": false,
+   "images": [
+    {
+     "file": "img/037-view_map.png",
+     "mime": "image/png",
+     "bytes": 123155
+    }
+   ],
+   "head": "Rendered view of region (78,95)-(135,123) attached. Ground here: pieces of ground by land level 0:1760; by water level none; waterfall pieces 0. view_map layer \"ground\" shows each level in its own col"
+  }
+ ],
+ "build": [
+  {
+   "name": "A1",
+   "ms": 888,
+   "isError": false,
+   "chars": 449,
+   "refused": 0,
+   "text": "A1 done\nNot printed:\nput decoration-floradise-stage at (96,99) facing south on level 0\nput utility-seaside-pa-speaker at (94,101) facing south on level 0\nput utility-seaside-pa-speaker at (102,101) facing south on level 0\nput decoration-star-string-lights at (91,99) on level 0\nput decoration-star-string-lights at (103,99) on level 0\nput furniture-harvestsong-bamboo-chair at (87,105) facing north on level 0\n  (and 99 more like it, at other cells)"
+  },
+  {
+   "name": "A2",
+   "ms": 604,
+   "isError": false,
+   "chars": 1693,
+   "refused": 0,
+   "text": "A2 done\nNot printed:\nput furniture-supermarket-checkout-counter at (83,100) facing east on level 0\nput furniture-supermarket-checkout-counter at (83,102) facing east on level 0\nput decoration-wooden-a-frame-chalkboard at (87,100) facing south on level 0\nput decoration-this-way-sign at (87,102) facing south on level 0\nput decoration-urban-trash-can at (89,103) on level 0\nput decoration-urban-trash-can at (104,119) on level 0\nput decoration-golden-savanna-tent at (82,105) facing south on level 0\nput decoration-golden-savanna-tent at (82,109) facing south on level 0\nput furniture-redcap-grove-display-stand at (82,112) facing south on level 0\nput furniture-redcap-grove-display-stand at (82,114) facing south on level 0\nput decoration-art-studio-landscape-easel at (84,106) on level 0\nput furniture-mushwood-round-table at (88,117) on level 0\n  (and 3 more like it, at other cells)\nput furniture-harvestsong-bamboo-chair at (87,117) facing east on level 0\n  (and 3 more like it, at other cells)\nput furniture-harvestsong-bamboo-chair at (90,117) facing west on level 0\n  (and 3 more like it, at other cells)\nput furniture-harvestsong-bamboo-chair at (88,116) facing south on level 0\n  (and 3 more like it, at other cells)\nput furniture-harvestsong-bamboo-chair at (88,119) facing north on level 0\n  (and 3 more like it, at other cells)\nput furniture-marble-square-table at (83,115) on level 0\nput furniture-marble-square-table at (85,116) on level 0\nput decoration-floradise-dessert-stand at (103"
+  },
+  {
+   "name": "A3",
+   "ms": 444,
+   "isError": false,
+   "chars": 1301,
+   "refused": 0,
+   "text": "A3 done\nNot printed:\nput decoration-emerald-garden-arch at (110,115) facing south on level 0\nput decoration-emerald-garden-arch at (82,120) facing south on level 0\nput decoration-star-string-lights at (105,115) on level 0\nput decoration-star-string-lights at (128,107) on level 0\nput decoration-wooden-a-frame-chalkboard at (105,117) facing south on level 0\nput decoration-wooden-a-frame-chalkboard at (123,106) facing south on level 0\nput decoration-sprouting-star-selfie-frame at (107,118) facing south on level 0\nput furniture-park-bench at (110,120) facing south on level 0\nput decoration-floradise-tent at (106,99) facing south on level 0\nput furniture-maizeglow-wooden-desk at (109,99) facing south on level 0\nput furniture-harvestsong-bamboo-chair at (109,102) facing north on level 0\nput furniture-marble-square-table at (110,106) on level 0\nput furniture-marble-square-table at (110,109) on level 0\nput furniture-marble-square-table at (110,112) on level 0\nput decoration-urban-trash-can at (112,114) on level 0\nput decoration-this-way-sign at (85,120) facing south on level 0\nput decoration-golden-savanna-tent at (125,102) facing south on level 0\nput decoration-golden-savanna-tent at (129,102) facing south on level 0\nput decoration-golden-savanna-tent at (125,105) facing south on level 0"
+  }
+ ],
+ "venue": {
+  "ms": 47,
+  "ids": 80,
+  "chars": 6934,
+  "head": "mxsbgg1g8ve1bz: decoration-floradise-stage at (96,99) rot=0 elev=0\nmxsbgg288whe9g: utility-seaside-pa-speaker at (94,101) rot=0 elev=0\nmxsbgg2e8xe3qz: utility-seaside-pa-speaker at (102,101) rot=0 elev=0\nmxsbgg2j8ycth2: decoration-star-string-lights at (91,99) rot=0 elev=0\nmxsbgg2m8zjjpj: decoration-star-string-lights at (103,99) rot=0 elev=0\nmxsbgg2q90ad2e: furniture-harvestsong-bamboo-chair at (87,105) rot=180 elev=0\nmxsbgg2y919qdx: furniture-harvestsong-bamboo-chair at (89,105) rot=180 elev=0",
+  "tail": "play-stand x2, furniture-supermarket-checkout-counter x2, decoration-art-studio-landscape-easel x1, decoration-floradise-tent x1, decoration-sprouting-star-selfie-frame x1, furniture-maizeglow-wooden-desk x1, furniture-park-bench x1. Pass x1,y1,x2,y2 or category to list the ones the next edit needs."
+ }
+}

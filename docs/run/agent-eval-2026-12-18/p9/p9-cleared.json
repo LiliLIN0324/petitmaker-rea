@@ -1,0 +1,17 @@
+{
+ "ids": [
+  "anmxsaiy5d88fmbe",
+  "anmxsaiydx8a37cj",
+  "anmxsaiym28czhgw",
+  "anmxsaiyu78e5j9u",
+  "anmxsaizso8gu001",
+  "anmxsaj00e8ini0h",
+  "anmxsaj0778kzsbj",
+  "anmxsaj0df8mj3vy",
+  "anmxsaj0mu8oy3ii",
+  "anmxsaj1h58qcxil"
+ ],
+ "clear": "CLEARED {\"ok\":true,\"done\":146,\"skipped\":[]}\nNot printed:\nremove (60,92)-(120,125) 61x34: Removed 146 objects: furniture 124, decoration 18, outdoor 2, utility 2. (paving kept; remove(r, {kind: \"road\"}) takes it)",
+ "objects": "Neighbor Center: a landmark the map lays, over (79,64)-(98,90) on level 1 [locked]\nStation: a landmark the map lays, over (26,133)-(42,153) on level 0 [locked]",
+ "annotations": "visible=false (put away while the assistant built: annotation edits still work and show it again; when the user asks to see the annotations, run_app_action view.annotations with on=true); locked=false.\nZones 0, chips 0, routes 0, measures 0.\nOpen buildable ground 15800 cells: 0% inside zones, 0% inside two or more.\nCirculation: none marked (entrance zones or routes).\nLargest unplanned ground: 15800 cells (13,6)-(154,126).\nCustom tags: \"主舞台区\", \"观众席\", \"签到接待\", \"南入口\", \"茶歇交流\", \"咨询展示\", \"合影打卡\", \"后台设备\", \"站立交流\", \"P9探针\"."
+}

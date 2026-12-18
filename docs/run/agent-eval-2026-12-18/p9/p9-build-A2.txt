@@ -1,0 +1,29 @@
+A2 done
+Not printed:
+put furniture-supermarket-checkout-counter at (83,100) facing east on level 0
+put furniture-supermarket-checkout-counter at (83,102) facing east on level 0
+put decoration-wooden-a-frame-chalkboard at (87,100) facing south on level 0
+put decoration-this-way-sign at (87,102) facing south on level 0
+put decoration-urban-trash-can at (89,103) on level 0
+put decoration-urban-trash-can at (104,119) on level 0
+put decoration-golden-savanna-tent at (82,105) facing south on level 0
+put decoration-golden-savanna-tent at (82,109) facing south on level 0
+put furniture-redcap-grove-display-stand at (82,112) facing south on level 0
+put furniture-redcap-grove-display-stand at (82,114) facing south on level 0
+put decoration-art-studio-landscape-easel at (84,106) on level 0
+put furniture-mushwood-round-table at (88,117) on level 0
+  (and 3 more like it, at other cells)
+put furniture-harvestsong-bamboo-chair at (87,117) facing east on level 0
+  (and 3 more like it, at other cells)
+put furniture-harvestsong-bamboo-chair at (90,117) facing west on level 0
+  (and 3 more like it, at other cells)
+put furniture-harvestsong-bamboo-chair at (88,116) facing south on level 0
+  (and 3 more like it, at other cells)
+put furniture-harvestsong-bamboo-chair at (88,119) facing north on level 0
+  (and 3 more like it, at other cells)
+put furniture-marble-square-table at (83,115) on level 0
+put furniture-marble-square-table at (85,116) on level 0
+put decoration-floradise-dessert-stand at (103,116) on level 0
+put decoration-floradise-dessert-stand at (103,120) on level 0
+put decoration-star-string-lights at (90,115) on level 0
+put decoration-star-string-lights at (99,115) on level 0

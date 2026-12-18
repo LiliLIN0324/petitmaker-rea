@@ -1,0 +1,21 @@
+A3 done
+Not printed:
+put decoration-emerald-garden-arch at (110,115) facing south on level 0
+put decoration-emerald-garden-arch at (82,120) facing south on level 0
+put decoration-star-string-lights at (105,115) on level 0
+put decoration-star-string-lights at (128,107) on level 0
+put decoration-wooden-a-frame-chalkboard at (105,117) facing south on level 0
+put decoration-wooden-a-frame-chalkboard at (123,106) facing south on level 0
+put decoration-sprouting-star-selfie-frame at (107,118) facing south on level 0
+put furniture-park-bench at (110,120) facing south on level 0
+put decoration-floradise-tent at (106,99) facing south on level 0
+put furniture-maizeglow-wooden-desk at (109,99) facing south on level 0
+put furniture-harvestsong-bamboo-chair at (109,102) facing north on level 0
+put furniture-marble-square-table at (110,106) on level 0
+put furniture-marble-square-table at (110,109) on level 0
+put furniture-marble-square-table at (110,112) on level 0
+put decoration-urban-trash-can at (112,114) on level 0
+put decoration-this-way-sign at (85,120) facing south on level 0
+put decoration-golden-savanna-tent at (125,102) facing south on level 0
+put decoration-golden-savanna-tent at (129,102) facing south on level 0
+put decoration-golden-savanna-tent at (125,105) facing south on level 0

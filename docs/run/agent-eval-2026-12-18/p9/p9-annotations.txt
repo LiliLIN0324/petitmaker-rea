@@ -1,0 +1,23 @@
+visible=true; locked=false.
+Zones 10, chips 2, routes 2, measures 1.
+Open buildable ground 15800 cells: 5% inside zones, 0% inside two or more.
+Circulation: 60 cells in 1 piece(s); beside no fixed landmark (fixed landmarks: __plaza__, facility-station); 1 of 10 other zones touch no circulation (#10).
+Parcels (zones besides circulation): 10; by label "主舞台区" 1, "观众席" 1, "签到接待" 1, "咨询展示" 1, "茶歇交流" 1, "合影打卡" 1, "后台设备" 1, "站立交流" 1, "南入口" 1, "雨天备用棚区" 1; the largest, #2, holds 28% of their cells. Their edges meet other parcels 32%, circulation 0%, coast or fixed ground 0%, open unplanned ground 68%.
+Built: every zone holds something.
+#1 "主舞台区" #FF7BAE id=anmxsbhbkudceu7z: 75 cells (91,99)-(105,103), touches #3 #7; holds 5 decoration (44% of its cells built)
+#2 "观众席" #38BDF8 id=anmxsbhbrxddecl0: 210 cells (87,105)-(107,114), touches #5 #6; holds 100 decoration (48% of its cells built)
+#3 "签到接待" #FFD84D id=anmxsbhbwkde2qn4: 45 cells (82,99)-(90,103), touches #1 #4; holds 5 decoration (16% of its cells built)
+#4 "咨询展示" #FFB347 id=anmxsbhbyddfjp12: 44 cells (82,104)-(85,114), touches #3 #5; holds 5 decoration (30% of its cells built)
+#5 "茶歇交流" #9BC53D id=anmxsbhc3hdgqi73: 120 cells (83,115)-(104,120), touches #2 #4 #6 #9; holds 27 decoration (36% of its cells built)
+#6 "合影打卡" #C969E6 id=anmxsbhc6rdhuwgw: 54 cells (105,115)-(113,120), touches #2 #5 #8; holds 5 decoration (19% of its cells built)
+#7 "后台设备" #8A9BAE id=anmxsbhc94di0fwy: 40 cells (106,99)-(113,103), touches #1 #8; holds 3 decoration (18% of its cells built)
+#8 "站立交流" #A78BFA id=anmxsbhcaxdjrz1o: 55 cells (109,104)-(113,114), touches #6 #7; holds 4 decoration (7% of its cells built)
+#9 "南入口" #2FBF9B id=anmxsbhci0dkm0dw: 12 cells (82,118)-(85,120), touches #5; holds 2 decoration (25% of its cells built)
+#10 "雨天备用棚区" #38BDF8 id=anmxsbhcm4dm87l4: 83 cells (121,101)-(133,108); holds 5 decoration (19% of its cells built)
+Largest unplanned ground: 15019 cells (13,6)-(154,126), 43 cells (86,104)-(108,114).
+route #2FBF9B id=anmxsbhcnidohi3r dashed through (84,118) (86,118) (86,104) (108,104) (108,115)
+route #38BDF8 id=anmxsbhcoydqa6mq dashed through (97,104) (97,114)
+chip "应急集合点" #FFD84D id=anmxsbhcqsdstcpl at (91,104)
+chip "无障碍通道" #2FBF9B id=anmxsbhcsqduaewv at (86,110)
+measure #FFD84D id=anmxsbhctmdvw8jb (96,108.5)-(99,108.5)
+Custom tags: "主舞台区", "观众席", "签到接待", "南入口", "茶歇交流", "咨询展示", "合影打卡", "后台设备", "站立交流", "P9探针", "雨天备用棚区", "应急集合点", "无障碍通道".
