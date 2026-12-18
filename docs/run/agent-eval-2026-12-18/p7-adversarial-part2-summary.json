@@ -1,0 +1,196 @@
+{
+ "tests": [
+  {
+   "id": "p-paint-elev-10",
+   "tool": "paint_terrain",
+   "note": "",
+   "argsPreview": "{\"shape\":\"rect\",\"x1\":41,\"y1\":112,\"x2\":42,\"y2\":113,\"terrain\":\"mountain\",\"elevation\":10}",
+   "ms": 1069,
+   "isError": true,
+   "chars": 158,
+   "text": "Arguments: elevation must be at most 9, got 10. Nothing was changed. Example: shape: \"rect\", x1: 10, y1: 10, x2: 20, y2: 18, terrain: \"mountain\", elevation: 1",
+   "info": null,
+   "view": null,
+   "clean": {
+    "restored": true,
+    "undos": 0,
+    "hObj": "82c65ac46b40",
+    "hMap": "7ab8e1b58520"
+   }
+  },
+  {
+   "id": "p-paint-elev-neg",
+   "tool": "paint_terrain",
+   "note": "",
+   "argsPreview": "{\"shape\":\"rect\",\"x1\":41,\"y1\":112,\"x2\":42,\"y2\":113,\"terrain\":\"mountain\",\"elevation\":-1}",
+   "ms": 138,
+   "isError": true,
+   "chars": 159,
+   "text": "Arguments: elevation must be at least 0, got -1. Nothing was changed. Example: shape: \"rect\", x1: 10, y1: 10, x2: 20, y2: 18, terrain: \"mountain\", elevation: 1",
+   "info": null,
+   "view": null,
+   "clean": {
+    "restored": true,
+    "undos": 0,
+    "hObj": "82c65ac46b40",
+    "hMap": "7ab8e1b58520"
+   }
+  },
+  {
+   "id": "p-paint-terrain-lava",
+   "tool": "paint_terrain",
+   "note": "",
+   "argsPreview": "{\"shape\":\"rect\",\"x1\":41,\"y1\":112,\"x2\":42,\"y2\":113,\"terrain\":\"lava\",\"elevation\":2}",
+   "ms": 113,
+   "isError": true,
+   "chars": 173,
+   "text": "Arguments: terrain must be one of mountain, water, got \"lava\". Nothing was changed. Example: shape: \"rect\", x1: 10, y1: 10, x2: 20, y2: 18, terrain: \"mountain\", elevation: 1",
+   "info": null,
+   "view": null,
+   "clean": {
+    "restored": true,
+    "undos": 0,
+    "hObj": "82c65ac46b40",
+    "hMap": "7ab8e1b58520"
+   }
+  },
+  {
+   "id": "p-paint-elev-9",
+   "tool": "paint_terrain",
+   "note": "合法上界 elevation=9 刷山：是否接受、undo 后地形哈希是否复原",
+   "argsPreview": "{\"shape\":\"rect\",\"x1\":41,\"y1\":112,\"x2\":42,\"y2\":113,\"terrain\":\"mountain\",\"elevation\":9}",
+   "ms": 188,
+   "isError": true,
+   "chars": 691,
+   "text": "PARTIALLY REVERTED: the edit violated post-stroke rules. Only the commands needed to restore a legal map were rolled back. Retained changes: 9 cell(s), 0 object(s). Inspect the current map before retrying.\n[V-MTN-03] Base rule: need 3x3 support within 3 layers below at the ground under cells x 40..43, y 111..114 (8 places). Hint: A mountain cell at elevation N>=4 needs a full 3x3 base at some elevation >= N-3 below it. A terrace at level 4 or higher lies inside ground at most three levels lower that reaches at least one cell past its edge on every side; inside that, its outline can be any shape. A water cell counts as support up to its own surface, but nothing can be built ON water.",
+   "info": null,
+   "view": null,
+   "clean": {
+    "restored": false,
+    "undos": 3,
+    "hObj": "82c65ac46b40",
+    "hMap": "eb9721e9756c"
+   }
+  },
+  {
+   "id": "p-stage-on-sand",
+   "tool": "place_object",
+   "note": "5×5 舞台放沙滩：groundZones 是否放行",
+   "argsPreview": "{\"catalogId\":\"decoration-floradise-stage\",\"x\":12,\"y\":6}",
+   "ms": 171,
+   "isError": true,
+   "chars": 691,
+   "text": "All commands rejected:\n[V-ZONE-01] Placement: zone is not buildable at (16,8) (16,9) (16,10). Hint: Build only on grass zone. Sea/beach/boundary reject all edits, except that an item whose groundZones trait allows beach may also stand wholly on beach; a footprint may cross from grass to beach only when the trait allows the crossing. An item standing on a table is judged by the table under it. Grass reads as token \".\" in a map view, and CATALOG lists groundZones with the grounds an item may take. find_flat_areas given the catalogId searches every ground the item may stand on.\nTarget anchor (12,6) is not on buildable grass (zone token \":\").\nNearest legal anchors: (11,6) (11,5) (11,7).",
+   "info": null,
+   "view": null,
+   "clean": {
+    "restored": false,
+    "undos": 3,
+    "hObj": "82c65ac46b40",
+    "hMap": "eb9721e9756c"
+   }
+  },
+  {
+   "id": "p-stage-sea",
+   "tool": "place_object",
+   "note": "",
+   "argsPreview": "{\"catalogId\":\"decoration-floradise-stage\",\"x\":2,\"y\":2}",
+   "ms": 167,
+   "isError": true,
+   "chars": 706,
+   "text": "All commands rejected:\n[V-ZONE-01] Placement: zone is not buildable at (2,2) (3,2) (2,3) (2,4) and 2 more cells. Hint: Build only on grass zone. Sea/beach/boundary reject all edits, except that an item whose groundZones trait allows beach may also stand wholly on beach; a footprint may cross from grass to beach only when the trait allows the crossing. An item standing on a table is judged by the table under it. Grass reads as token \".\" in a map view, and CATALOG lists groundZones with the grounds an item may take. find_flat_areas given the catalogId searches every ground the item may stand on.\nTarget anchor (2,2) is not on buildable grass (zone token \"~\").\nNearest legal anchors: (3,3) (4,2) (4,1).",
+   "info": null,
+   "view": null,
+   "clean": {
+    "restored": false,
+    "undos": 3,
+    "hObj": "82c65ac46b40",
+    "hMap": "eb9721e9756c"
+   }
+  },
+  {
+   "id": "p-stage-landmark",
+   "tool": "place_object",
+   "note": "",
+   "argsPreview": "{\"catalogId\":\"decoration-floradise-stage\",\"x\":79,\"y\":64}",
+   "ms": 186,
+   "isError": true,
+   "chars": 722,
+   "text": "All commands rejected:\n[V-PLACE-OVERLAP] Placement: overlaps with an existing object at footprint (79,64)-(84,69). Hint: Solid footprints may not overlap, except that an item standing on a table shares cells with that table, and a rug with any solid but another rug or a landmark. Coatings on different layers coexist. An item with coatingSupport keeps the roads under it, and a road may be laid beneath it; an item with growsOnPlantable keeps a plantable coating the same way. A road may pass beneath a bridge deck and under the lower end of a ramp.\nIn the way:\nNeighbor Center: a landmark the map lays, over (79,64)-(98,90) on level 1 [locked] — IMMOVABLE, build elsewhere\nNearest legal anchors: (79,59) (74,64) (78,59).",
+   "info": null,
+   "view": null,
+   "clean": {
+    "restored": false,
+    "undos": 3,
+    "hObj": "82c65ac46b40",
+    "hMap": "eb9721e9756c"
+   }
+  },
+  {
+   "id": "e-set-market",
+   "tool": "run_script",
+   "note": "kit set('market') 自动成套市集",
+   "argsPreview": "{\"code\":\"const s = set('market', R(14,86,33,105), { theme: 'street' }); print('set market ok: ' + JSON.stringify(s).slice(0, 600));\"}",
+   "ms": 1607,
+   "isError": false,
+   "chars": 458,
+   "text": "set market ok: {\"ok\":true,\"done\":8,\"skipped\":[]}\nNot printed:\nset market in (14,86)-(33,105) 20x20: in (17,94)-(29,96), its way in is on the south side and it is mirrored about the middle of column 23: 8 pieces. 3 decoration-sprouting-star-wheelbarrow at (23,96) (22,96) (24,96); 2 utility-sprouting-star-decorative-light at (19.5,95) (25.5,95); 1 decoration-green-street-patio-umbrella at (23,94); 2 decoration-sprouting-star-selfie-frame at (17,96) (28,96)",
+   "info": {
+    "objects": 8,
+    "head": "mxs97m9wsztxlt5: decoration-sprouting-star-wheelbarrow at (23,96) rot=0 elev=0\nmxs97ma8szudred: decoration-sprouting-star-wheelbarrow at (22,96) rot=0 elev=0\nmxs97mafszv9vih: decoration-sprouting-star-wheelbarrow at (24,96) rot=0 elev=0\nmxs97malszw8nth: utility-sprouting-star-decorative-light at (19.5,95) rot=0 elev=0\n"
+   },
+   "view": {
+    "ms": 1693,
+    "images": [
+     {
+      "file": "img/639-view_map.png",
+      "mime": "image/png",
+      "bytes": 63035
+     }
+    ]
+   },
+   "clean": {
+    "restored": false,
+    "undos": 3,
+    "hObj": "82c65ac46b40",
+    "hMap": "eb9721e9756c"
+   }
+  },
+  {
+   "id": "e-set-campfire",
+   "tool": "run_script",
+   "note": "kit set('campfire') 自动成套营火区",
+   "argsPreview": "{\"code\":\"const s = set('campfire', R(14,86,33,105), { theme: 'camp' }); print('set campfire ok: ' + JSON.stringify(s).slice(0, 600));\"}",
+   "ms": 1173,
+   "isError": false,
+   "chars": 448,
+   "text": "set campfire ok: {\"ok\":true,\"done\":8,\"skipped\":[]}\nNot printed:\nset campfire in (14,86)-(33,105) 20x20: in (19,94)-(27,97), its way in is on the south side and it is mirrored about the middle of column 23: 8 pieces. 1 decoration-radiant-star-campfire at (23,96.5); 3 furniture-radiant-star-bench at (21.5,96) (24.5,96) (22.5,94.5); 2 decoration-radiant-star-streetlamp at (20,97) (26,97); 2 decoration-radiant-star-camp-wagon at (19,94.5) (27,94.5)",
+   "info": {
+    "objects": 8,
+    "head": "mxs97va4t016yg8: decoration-radiant-star-campfire at (23,96.5) rot=0 elev=0\nmxs97va8t020api: furniture-radiant-star-bench at (21.5,96) rot=270 elev=0\nmxs97vact03dafi: furniture-radiant-star-bench at (24.5,96) rot=90 elev=0\nmxs97vaht04virm: furniture-radiant-star-bench at (22.5,94.5) rot=0 elev=0\nmxs97valt05xmno: decora"
+   },
+   "view": {
+    "ms": 568,
+    "images": [
+     {
+      "file": "img/657-view_map.png",
+      "mime": "image/png",
+      "bytes": 49311
+     }
+    ]
+   },
+   "clean": {
+    "restored": false,
+    "undos": 3,
+    "hObj": "82c65ac46b40",
+    "hMap": "eb9721e9756c"
+   }
+  }
+ ],
+ "final": {
+  "hObj": "82c65ac46b40",
+  "hMap": "eb9721e9756c",
+  "restored": false,
+  "annHead": "visible=false (put away while the assistant built: annotation edits still work and show it again; when the user asks to see the annotations, run_app_action view.annotations with on=true); locked=false. | Zones 0, chips 0, routes 0, measures 0. | Open buildable ground 15800 cells: 0% inside zones, 0% inside two or more."
+ }
+}

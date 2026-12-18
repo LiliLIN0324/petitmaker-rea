@@ -1,0 +1,41 @@
+EVENT BUILD DONE
+Not printed:
+put decoration-star-string-lights at (64,94) on level 1
+put decoration-star-string-lights at (75,94) on level 1
+put decoration-floradise-stage at (68,95) facing south on level 1
+put utility-seaside-pa-speaker at (66,97) facing south on level 1
+put utility-seaside-pa-speaker at (74,97) facing south on level 1
+put decoration-emerald-garden-arch at (82,97) facing south on level 1
+put furniture-bazaar-chair at (65,101) facing south on level 1
+  (and 17 more like it, at other cells)
+put furniture-food-stall at (54,112) on level 0
+put furniture-food-stall at (66,112) on level 0
+put furniture-food-stall at (78,112) on level 0
+put furniture-bazaar-stall at (57,112) on level 0
+put furniture-bazaar-stall at (69,112) on level 0
+put furniture-bazaar-stall at (81,112) on level 0
+put furniture-holiday-thatched-stall at (60,112) on level 0
+put furniture-holiday-thatched-stall at (72,112) on level 0
+put furniture-holiday-darkwood-stall at (63,112) on level 0
+put furniture-holiday-darkwood-stall at (75,112) on level 0
+put decoration-this-way-sign at (84,112) facing south on level 0
+put decoration-food-fair-sign at (85,112) facing south on level 0
+put decoration-laneway-signpost at (86,112) facing south on level 0
+put decoration-urban-trash-can at (88,112) on level 0
+put decoration-urban-trash-can at (52,114) on level 0
+put decoration-green-pitch-portable-toilet at (89,112) on level 0
+put decoration-wooden-trash-can at (83,114) on level 0
+put decoration-star-string-lights at (53,110) on level 0
+  (and 5 more like it, at other cells)
+put furniture-mushwood-round-table at (56,116) on level 0
+  (and 3 more like it, at other cells)
+put decoration-leisurely-pause-patio-umbrella at (55,116) on level 0
+  (and 3 more like it, at other cells)
+put furniture-bazaar-chair at (58,116) facing south on level 0
+  (and 9 more like it, at other cells)
+put furniture-park-bench at (58,114) facing south on level 0
+put furniture-park-bench at (72,114) facing south on level 0
+put decoration-meadow-nap-tent at (86,117) facing south on level 0
+put decoration-radiant-star-tent at (84,120) facing south on level 0
+check (52,94)-(90,122) 39x29: nothing new and no fault stands; the notes on spacing and symmetry are as an earlier check gave them.
+view (52,94)-(90,122) 39x29: picture attached to this result. Rendered view of region (52,94)-(90,122) attached. Ground here: pieces of ground by land level 0:627 1:573; by water level none; waterfall pieces 0.

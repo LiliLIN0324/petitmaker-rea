@@ -1,0 +1,20 @@
+decoration-floradise-stage | 5x5 | load 350 | max - | Floradise Stage / 花野栖居舞台 | halfStep+flat+coatingSupport+groundZones
+decoration-bazaar-stage | 2.5x2 | load 175 | max - | Bazaar Stage / 星空街舞台 | halfStep+flat+coatingSupport+groundZones
+furniture-food-stall | 2x1 | load 150 | max - | Food Stall / 美食展台 | halfStep+flat+coatingSupport+groundZones+tableTop
+furniture-bazaar-stall | 2x1 | load 250 | max - | Bazaar Stall / 星空街展台 | halfStep+flat+coatingSupport+groundZones+tableTop
+furniture-bazaar-chair | 1x1 | load 225 | max - | Bazaar Chair / 星空街单人椅 | halfStep+flat+coatingSupport+groundZones
+decoration-meadow-nap-tent | 3x3 | load 250 | max - | Meadow Rest Tent / 草甸小憩帐篷 | halfStep+flat+coatingSupport+groundZones
+decoration-star-string-lights | 3x1 | load 250 | max - | Star String Lights / 五角星灯柱 | halfStep+flat+coatingSupport+groundZones
+utility-seaside-pa-speaker | 1x1 | load 100 | max - | Seaside PA Speaker / 海岸边大音响 | halfStep+flat+coatingSupport+groundZones
+decoration-this-way-sign | 1x1 | load 125 | max - | This Way Sign / 请走这里路牌 | halfStep+flat+coatingSupport+groundZones
+decoration-food-fair-sign | 1x1 | load 100 | max - | Food Fair Sign / 美食展招牌 | halfStep+flat+coatingSupport+groundZones
+decoration-laneway-signpost | 1x1 | load 100 | max - | Laneway Signpost / 街巷指示牌 | halfStep+flat+coatingSupport+groundZones
+decoration-urban-trash-can | 1x1 | load 200 | max - | Urban Trash Can / 城市一角垃圾桶 | halfStep+flat+coatingSupport+groundZones
+decoration-green-pitch-portable-toilet | 1x1 | load 100 | max - | Green Pitch Portable Toilet / 绿茵移动卫生间 | halfStep+flat+coatingSupport+groundZones
+decoration-emerald-garden-arch | 2x1 | load 125 | max - | Emerald Garden Arch / 绿野花园拱门 | halfStep+flat+coatingSupport+groundZones
+decoration-leisurely-pause-patio-umbrella | 1x1 | load 100 | max - | Leisurely Pause Patio Umbrella / 得闲遮阳伞 | halfStep+flat+coatingSupport+groundZones
+furniture-maizeglow-wooden-square-table | 1x1 | load 100 | max - | Maizeglow Wooden Square Table / 暖黄木方桌 | halfStep+flat+coatingSupport+groundZones+tableTop
+furniture-mushwood-round-table | 2x2 | load 100 | max - | Mushwood Round Table / 菇木大圆桌 | halfStep+flat+coatingSupport+groundZones+tableTop
+decoration-floradise-tent | 2x2 | load 225 | max - | Floradise Tent / 花野栖居帐篷 | halfStep+flat+coatingSupport+groundZones
+decoration-sprouting-star-gazebo | 3x3 | load 250 | max - | Sprouting Star Gazebo / 露芽星花园亭 | halfStep+flat+coatingSupport+groundZones
+furniture-park-bench | 2x1 | load 100 | max - | Park Bench / 公园长凳 | halfStep+flat+coatingSupport+groundZones

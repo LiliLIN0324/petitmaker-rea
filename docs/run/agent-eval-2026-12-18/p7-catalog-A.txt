@@ -1,0 +1,47 @@
+decoration-floradise-stage | Floradise Stage / 花野栖居舞台 | 5x5 | outdoor | 350 |  | halfStep+flat+coatingSupport+groundZones
+decoration-bazaar-stage | Bazaar Stage / 星空街舞台 | 2.5x2 | decoration | 175 |  | halfStep+flat+coatingSupport+groundZones
+# 舞台 -> 2 (decoration-floradise-stage, decoration-bazaar-stage)
+furniture-bazaar-stall | Bazaar Stall / 星空街展台 | 2x1 | furniture | 250 |  | halfStep+flat+coatingSupport+groundZones+table
+furniture-holiday-thatched-stall | Holiday Thatched Stall / 假日草顶小摊 | 2x1 | furniture | 200 |  | halfStep+flat+coatingSupport+groundZones+table
+furniture-holiday-darkwood-stall | Holiday Darkwood Stall / 假日深木小摊 | 2x1 | furniture | 200 |  | halfStep+flat+coatingSupport+groundZones+table
+furniture-food-stall | Food Stall / 美食展台 | 2x1 | furniture | 150 |  | halfStep+flat+coatingSupport+groundZones+table
+# stall -> 4 (furniture-bazaar-stall, furniture-holiday-thatched-stall, furniture-holiday-darkwood-stall, furniture-food-stall)
+decoration-meadow-nap-tent | Meadow Rest Tent / 草甸小憩帐篷 | 3x3 | decoration | 250 |  | halfStep+flat+coatingSupport+groundZones
+decoration-golden-savanna-tent | Golden Savanna Tent / 落日原帐篷 | 2x2 | decoration | 150 |  | halfStep+flat+coatingSupport+groundZones
+decoration-radiant-star-tent | Radiant Star Tent / 灿烂星帐篷 | 2x2 | decoration | 200 |  | halfStep+flat+coatingSupport+groundZones
+decoration-floradise-tent | Floradise Tent / 花野栖居帐篷 | 2x2 | decoration | 225 |  | halfStep+flat+coatingSupport+groundZones
+utility-bazaar-tent-floor-lamp | Bazaar Tent Floor Lamp / 星空街帐篷地灯 | 1x1 | utility | 225 |  | halfStep+flat+coatingSupport+groundZones+surfa
+decoration-floradise-letter-box | Floradise Letter Box / 花野栖居心意箱 | 1x1 | decoration | 100 |  | halfStep+flat+coatingSupport+groundZones+surfa
+# tent -> 11 (decoration-meadow-nap-tent, decoration-golden-savanna-tent, decoration-radiant-star-tent, decoration-floradise-tent, utility-bazaar-tent-floor-lamp, decoration-floradise-letter-box)
+# 帐篷 -> 5 (decoration-floradise-tent, decoration-meadow-nap-tent, decoration-golden-savanna-tent, utility-bazaar-tent-floor-lamp, decoration-radiant-star-tent)
+decoration-emerald-garden-gazebo | Emerald Garden Gazebo / 绿野花园亭 | 2x2 | outdoor | 400 |  | halfStep+flat+coatingSupport+groundZones
+furniture-bus-shelter | Bus Shelter / 街角候车亭 | 2x1 | furniture | 100 |  | halfStep+flat+coatingSupport+groundZones
+decoration-dark-phone-booth | Dark Phone Booth / 深色电话亭 | 1x1 | decoration | 250 |  | halfStep+flat+coatingSupport+groundZones
+decoration-moonlit-crane-plum-pavilion | Moonlit Crane & Plum Pavilion / 月照鹤栖梅花亭 | 4x4 | outdoor | 225 |  | halfStep+flat+coatingSupport+groundZones
+decoration-red-phone-booth | Red Phone Booth / 红色电话亭 | 1x1 | decoration | 225 |  | halfStep+flat+coatingSupport+groundZones
+decoration-sprouting-star-gazebo | Sprouting Star Gazebo / 露芽星花园亭 | 3x3 | outdoor | 250 |  | halfStep+flat+coatingSupport+groundZones
+# 亭 -> 6 (decoration-emerald-garden-gazebo, furniture-bus-shelter, decoration-dark-phone-booth, decoration-moonlit-crane-plum-pavilion, decoration-red-phone-booth, decoration-sprouting-star-gazebo)
+decoration-leisurely-pause-patio-umbrella | Leisurely Pause Patio Umbrella / 得闲遮阳伞 | 1x1 | decoration | 100 |  | halfStep+flat+coatingSupport+groundZones
+decoration-sunflower-patio-umbrella | Sunflower Patio Umbrella / 向日葵遮阳伞 | 1x1 | decoration | 175 |  | halfStep+flat+coatingSupport+groundZones
+decoration-green-street-patio-umbrella | Green Street Patio Umbrella / 绿色街心遮阳伞 | 1x1 | decoration | 100 |  | halfStep+flat+coatingSupport+groundZones
+decoration-snowmelt-umbrella-stand | Snowmelt Umbrella Stand / 暖雪伞架 | 1x1 | decoration | 200 |  | halfStep+flat+coatingSupport+groundZones
+# umbrella -> 4 (decoration-leisurely-pause-patio-umbrella, decoration-sunflower-patio-umbrella, decoration-green-street-patio-umbrella, decoration-snowmelt-umbrella-stand)
+decoration-redcap-grove-rug | Redcap Grove Rug / 红伞之森地毯 | 2x2 | decoration | 100 |  | halfStep+flat+coatingSupport+groundZones+rug
+furniture-redcap-grove-stool | Redcap Grove Stool / 红伞之森圆凳 | 1x1 | furniture | 100 |  | halfStep+flat+coatingSupport+groundZones
+furniture-redcap-grove-kitchen-counter | Redcap Grove Kitchen Counter / 红伞之森厨台 | 2x1 | furniture | 175 |  | halfStep+flat+coatingSupport+groundZones
+utility-redcap-grove-floor-lamp | Redcap Grove Floor Lamp / 红伞之森落地灯 | 1x1 | utility | 100 |  | halfStep+flat+coatingSupport+groundZones
+decoration-redcap-grove-cascading-fountain | Redcap Grove Cascading Fountain / 红伞之森流水池 | 1x1 | outdoor | 125 |  | halfStep+flat+coatingSupport+groundZones
+decoration-floradise-blossom-shade | Floradise Blossom Shade / 花野栖居花叶伞 | 1x1 | decoration | 225 |  | halfStep+flat+coatingSupport+groundZones
+# 伞 -> 12 (decoration-redcap-grove-rug, furniture-redcap-grove-stool, furniture-redcap-grove-kitchen-counter, utility-redcap-grove-floor-lamp, decoration-snowmelt-umbrella-stand, decoration-redcap-grove-cascading-fountain)
+utility-seaside-pa-speaker | Seaside PA Speaker / 海岸边大音响 | 1x1 | utility | 100 |  | halfStep+flat+coatingSupport+groundZones
+furniture-harmonic-speaker-table | Harmonic Speaker Table / 旋律音响桌 | 2x1 | furniture | 200 |  | halfStep+flat+coatingSupport+groundZones+table
+# speaker -> 2 (utility-seaside-pa-speaker, furniture-harmonic-speaker-table)
+# 音箱 -> 0 ()
+decoration-star-string-lights | Star String Lights / 五角星灯柱 | 3x1 | decoration | 250 |  | halfStep+flat+coatingSupport+groundZones
+# string -> 1 (decoration-star-string-lights)
+# banner -> 0 ()
+# 横幅 -> 0 ()
+# flag -> 0 ()
+# 旗 -> 0 ()
+# 拍照 -> 0 ()
+# 相机 -> 0 ()

@@ -1,0 +1,43 @@
+furniture-red-panda-cushioned-chair | Red Panda Cushioned Chair / 小熊猫软垫椅 | 1x1 | furniture | 100 |  | halfStep+flat+coatingSupport+groundZones
+furniture-cloudherders-chair | Cloudherder's Chair / 牧流云圆椅 | 1x1 | furniture | 125 |  | halfStep+flat+coatingSupport+groundZones
+furniture-bazaar-chair | Bazaar Chair / 星空街单人椅 | 1x1 | furniture | 225 |  | halfStep+flat+coatingSupport+groundZones
+furniture-white-wrought-iron-chair | White Wrought-Iron Chair / 白色铁艺街心椅 | 1x1 | furniture | 100 |  | halfStep+flat+coatingSupport+groundZones
+furniture-radiant-moon-chair | Radiant Moon Chair / 灿烂月亮椅 | 2x1 | furniture | 200 |  | halfStep+flat+coatingSupport+groundZones
+furniture-harvestsong-bamboo-chair | Harvestsong Bamboo Chair / 听丰年竹椅 | 1x1 | furniture | 100 |  | halfStep+flat+coatingSupport+groundZones
+# chair -> 12 (furniture-red-panda-cushioned-chair, furniture-cloudherders-chair, furniture-bazaar-chair, furniture-white-wrought-iron-chair, furniture-radiant-moon-chair, furniture-harvestsong-bamboo-chair)
+furniture-reading-room-lounge-chair | Reading Room Lounge Chair / 阅读室休闲椅 | 1x1 | furniture | 100 |  | halfStep+flat+coatingSupport+groundZones
+furniture-radiant-star-camp-chair | Radiant Star Camp Chair / 灿烂星露营椅 | 1x1 | furniture | 125 |  | halfStep+flat+coatingSupport+groundZones
+furniture-laneway-iron-chair | Laneway Iron Chair / 街巷铁艺椅 | 1x1 | furniture | 100 |  | halfStep+flat+coatingSupport+groundZones
+furniture-grainharvesters-chair | Grainharvester's Chair / 拾穗椅 | 1x1 | furniture | 125 |  | halfStep+flat+coatingSupport+groundZones
+furniture-teak-garden-lounger | Teak Garden Lounger / 柚木庭院躺椅 | 1.5x2 | furniture | 275 |  | halfStep+flat+coatingSupport+groundZones
+furniture-sapientia-saeculorum-chair | Sapientia Saeculorum Chair / “博古通今”椅 | 1.5x1 | furniture | 125 |  | halfStep+flat+coatingSupport+groundZones
+# 椅 -> 12 (furniture-reading-room-lounge-chair, furniture-radiant-star-camp-chair, furniture-radiant-moon-chair, furniture-laneway-iron-chair, furniture-grainharvesters-chair, furniture-teak-garden-lounger)
+decoration-greenhouse-growing-bench | Greenhouse Growing Bench / 温室育苗架 | 1x1 | decoration | 100 |  | halfStep+flat+coatingSupport+groundZones
+furniture-green-pitch-team-bench | Green Pitch Team Bench / 绿茵球场替补席 | 2x1 | furniture | 200 |  | halfStep+flat+coatingSupport+groundZones
+furniture-laneway-iron-bench | Laneway Iron Bench / 街巷铁艺长椅 | 2x1 | furniture | 150 |  | halfStep+flat+coatingSupport+groundZones
+furniture-florium-secret-bench | Florium Secret Bench / 花栖秘境双人椅 | 3x1 | furniture | 100 |  | halfStep+flat+coatingSupport+groundZones
+furniture-stone-garden-bench | Stone Garden Bench / 石园双人长凳 | 2x1 | furniture | 100 |  | halfStep+flat+coatingSupport+groundZones
+furniture-grainharvesters-bench | Grainharvester's Bench / 拾穗长椅 | 2x1 | furniture | 100 |  | halfStep+flat+coatingSupport+groundZones
+# bench -> 12 (decoration-greenhouse-growing-bench, furniture-green-pitch-team-bench, furniture-laneway-iron-bench, furniture-florium-secret-bench, furniture-stone-garden-bench, furniture-grainharvesters-bench)
+furniture-park-bench | Park Bench / 公园长凳 | 2x1 | furniture | 100 |  | halfStep+flat+coatingSupport+groundZones
+furniture-stone-garden-stool | Stone Garden Stool / 石园普通石凳 | 1x1 | furniture | 100 |  | halfStep+flat+coatingSupport+groundZones
+furniture-daisy-stool | Daisy Stool / 印花小圆凳 | 1x1 | furniture | 100 |  | halfStep+flat+coatingSupport+groundZones
+furniture-fresh-start-orange-stool | Fresh Start Orange Stool / 新生活橘黄方凳 | 1x1 | furniture | 100 |  | halfStep+flat+coatingSupport+groundZones
+furniture-fresh-start-sky-blue-stool | Fresh Start Sky Blue Stool / 新生活天蓝方凳 | 1x1 | furniture | 100 |  | halfStep+flat+coatingSupport+groundZones
+furniture-peach-grove-master-bench | Peach Grove Master Bench / 桃林侠风长凳 | 2x1 | furniture | 100 |  | halfStep+flat+coatingSupport+groundZones
+# 凳 -> 12 (furniture-park-bench, furniture-stone-garden-stool, furniture-daisy-stool, furniture-fresh-start-orange-stool, furniture-fresh-start-sky-blue-stool, furniture-peach-grove-master-bench)
+furniture-baridi-woven-side-table | Baridi Woven Side Table / 凉草编织边几 | 1x1 | furniture | 100 |  | halfStep+flat+coatingSupport+groundZones+table
+furniture-floral-patchwork-coffee-table | Floral Patchwork Coffee Table / 花叶拼布茶几 | 1x1 | furniture | 100 |  | halfStep+flat+coatingSupport+groundZones+table
+furniture-mushwood-round-table | Mushwood Round Table / 菇木大圆桌 | 2x2 | furniture | 100 |  | halfStep+flat+coatingSupport+groundZones+table
+furniture-nelumbra-tea-table | Nelumbra Tea Table / 裁荷茶几 | 1x1 | furniture | 100 |  | halfStep+flat+coatingSupport+groundZones+table
+furniture-floradise-blossom-table | Floradise Blossom Table / 花野栖居花桌 | 1x1 | furniture | 100 |  | halfStep+flat+coatingSupport+groundZones+table
+furniture-maizeglow-wooden-square-table | Maizeglow Wooden Square Table / 暖黄木方桌 | 1x1 | furniture | 100 |  | halfStep+flat+coatingSupport+groundZones+table
+# table -> 12 (furniture-baridi-woven-side-table, furniture-floral-patchwork-coffee-table, furniture-mushwood-round-table, furniture-nelumbra-tea-table, furniture-floradise-blossom-table, furniture-maizeglow-wooden-square-table)
+furniture-nelumbra-round-table | Nelumbra Round Table / 裁荷圆桌 | 2x2 | furniture | 175 |  | halfStep+flat+coatingSupport+groundZones+table
+furniture-firstlight-table | Firstlight Table / 朝芒餐桌 | 1x1 | furniture | 100 |  | halfStep+flat+coatingSupport+groundZones+table
+furniture-breezy-bloom-dining-table | Breezy Bloom Dining Table / 清新花意餐桌 | 2x1 | furniture | 100 |  | halfStep+flat+coatingSupport+groundZones+table
+furniture-harborlight-patrol-desk | Harborlight Patrol Desk / 泊光巡查桌 | 2x1 | furniture | 100 |  | halfStep+flat+coatingSupport+groundZones+table
+other-amira-table | Amira Table / 阿咪啦~牌桌 | 4x4 | other | 100 |  | halfStep+flat+coatingSupport+groundZones
+furniture-mysterious-scholars-desk | Mysterious Scholar's Desk / 神秘学者书桌 | 2x1 | furniture | 175 |  | halfStep+flat+coatingSupport+groundZones+table
+# 桌 -> 12 (furniture-nelumbra-round-table, furnit
+[cut: 9689 of 15689 printed characters are not shown; print less, or a smaller rectangle]

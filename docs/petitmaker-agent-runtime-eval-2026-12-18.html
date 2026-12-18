@@ -138,12 +138,13 @@
 <header class="hero">
   <div class="eyebrow">Runtime Evaluation · 档案 GG-EVAL-20261218 · 真机实测</div>
   <h1>谷地工坊 · Agent<br>运行调研报告</h1>
-  <p class="sub">PetitMaker v2.5.882（上游 main @ b334d02，Apache-2.0）· 本机真实 live 会话 · 协议 / 只读 / 脚本 / 写入 / 规则 / 撤销 / 应用动作 / 前端 —— 全链路实测</p>
+  <p class="sub">PetitMaker v2.5.882（上游 main @ b334d02，Apache-2.0）· 本机真实 live 会话 · 协议 / 只读 / 脚本 / 写入 / 规则 / 撤销 / 应用动作 / 前端 / 活动场景 / 对抗性边界 —— 全链路实测</p>
 
   <div class="lede">
     <p><strong>结论：能用，而且比预想更稳。</strong>把真实的谷地工坊标签页接到 MCP 服务后，42 个工具、16 份手册资源、64 个应用动作都能调通；Agent 靠一份 JS 脚本（run_script）加一套语义化“积木”，在用户的真实地图上一次画出了庭院、水景、站台、花圃、圆形广场和住宅院落，每次撤销后地图三路哈希都与基线完全一致。</p>
     <p><strong>真正的短板在加载，不在能力。</strong>本机 dev server 首次载入发出 <strong>7,752 个请求</strong>（其中脚本请求 7,555 个），桌面首屏 load 约 24 秒；切进 3D 首次约 3.9 秒。这是开发态（Vite 未打包）的数字，不等于生产构建，但足以解释“打开有点慢”。</p>
     <p>接入方最需要记住一条：<strong>isError=false 不等于全部成功</strong>。脚本里单条被预校验拒绝时整段脚本仍算成功、合法条目照常落地，必须逐条读文本回执（<code>refused</code> / <code>nothing done</code> / <code>No write of this script landed</code>）。</p>
+    <p><strong>补充轮 P7 回到我们自己的活动：</strong>一场“草地音乐会 + 周末市集”用 69 件物料在 1.7 秒内搭成、8 个分区上色到 plan 层，一步 undo 即还原；但 <code>evaluate_map</code> 对活动搭建完全无感（建前建后都是 4/10）。51 项对抗测试则挖出 <code>clear_area</code> 指向锁定地标会阻塞约 9 分钟、高 elevation 刷山“部分回退但保留 9 格”、customTag 上限 24 字且移区后残留登记等边界。</p>
   </div>
 
   <div class="meta">
@@ -151,12 +152,13 @@
     <span><b>接入方式</b> petitmaker-mcp 2.5.882（--dev）+ 本地桥 127.0.0.1:9492</span>
     <span><b>实测日期</b> 2026-12-18</span>
     <span><b>基线</b> 169×140 岛 · 2 个锁定地标 · 0 物件 · 0 标注</span>
+    <span><b>补充轮 P7</b> 草地音乐会+市集 69 件实搭 · 8 个分区标注 · 51 项对抗/边界用例</span>
   </div>
 
   <div class="kpis">
     <div class="kpi"><div class="n">42<small>个工具</small></div><div class="l">16 只读 + 26 写入；协议层、只读层、写入层全部实测</div></div>
     <div class="kpi"><div class="n">16<small>份资源</small></div><div class="l">约 11.3 万字符手册：规则、属性、目录、脚本套件、10 个技能</div></div>
-    <div class="kpi amber"><div class="n">228<small>次调用</small></div><div class="l">全程 p50 424ms / p90 945ms / 最大 3,875ms（切 3D）</div></div>
+    <div class="kpi amber"><div class="n">544<small>次调用</small></div><div class="l">首轮 228 次 p50 424ms；P7 增测 312 次 p50 246ms / p90 553ms</div></div>
     <div class="kpi rose"><div class="n">7,752<small>请求</small></div><div class="l">dev 首载请求数，桌面 load 24.2s；console error 0</div></div>
   </div>
 
@@ -173,8 +175,10 @@
     <a href="#s10"><b>10</b>前端实测</a>
     <a href="#s11"><b>11</b>时延统计</a>
     <a href="#s12"><b>12</b>与 rea 猜测对账</a>
-    <a href="#s13"><b>13</b>风险与未测</a>
-    <a href="#s14"><b>14</b>复现与证据</a>
+    <a href="#s13"><b>13</b>活动场景实测</a>
+    <a href="#s14"><b>14</b>对抗性边界</a>
+    <a href="#s15"><b>15</b>风险与未测</a>
+    <a href="#s16"><b>16</b>复现与证据</a>
   </nav>
 </header>
 
@@ -192,6 +196,7 @@
         <li><b>规则守卫</b>：重叠地标、海域、未知 catalogId、坏标签枚举等 8 类负例全被拒绝并给出规则出处。</li>
         <li><b>撤销/重做</b>：脚本粒度回滚（一次脚本一条 undo）精确恢复基线三路哈希；5 段脚本 57 条写入可一键撤销与重做。</li>
         <li><b>应用动作与前端</b>：2D/3D 切换、视角场景、图层网格、语言、注释显隐全部生效且可复原；2D/3D 页面在无头 Chromium 中渲染成功，console error 0。</li>
+        <li><b>活动场景（P7）</b>：草地音乐会+周末市集一次脚本搭出 69 件（舞台、2 音箱、18 观众椅、10 摊位、导视牌、3 垃圾桶（2 城市+1 木质）、移动卫生间、4 圆桌+4 伞、2 帐篷、8 组灯串），0 条被拒，1667ms 落成（首次含自检 3389ms）；8 个分区标注全部上色，undo 1 步 593ms 复原；批量 scatter 30 把椅子 269ms，<code>set('market'/'campfire')</code> 各成套 8 件 1.2–1.6s。</li>
       </ul>
     </div>
     <div class="panel warn">
@@ -202,7 +207,9 @@
         <li><b>成功回执要读文本</b>：脚本单条拒绝不置 isError；构造器不满足条件时返回 “nothing done” 仍是成功状态。</li>
         <li><b>构造器有场地预条件</b>：瀑布台 (cascade) 在 21×19 场地因非全平直接放弃并提示所需条件。</li>
         <li><b>注释层显隐不被地图 undo 管</b>：实测一次搭建后注释层被收起（visible=false），需 <code>run_app_action view.annotations on=true</code> 开回。</li>
-        <li><b>未测边界</b>：会弹窗/导出的 12+ 应用动作未点（避免打扰用户界面）；生产构建与部署未评；上游单测另有 38 例失败（多为重负载超时类，见第 13 节）。</li>
+        <li><b>对抗夹测的硬边界（P7）</b>：<code>clear_area</code> 指向锁定地标时 60s 未返回，并拖住同标签页后续调用约 9 分钟（地图无变化）；<code>paint_terrain</code> 高 elevation 可返回“PARTIALLY REVERTED … 保留 9 格”，需 undo 或检查后再重试；<code>customTag</code> 上限 24 字且移区后标签名留在登记行；脚本 print 约 6,000 字符被截断；小数坐标 55.5 也能落位。</li>
+        <li><b>活动验收别用错尺子</b>：69 件活动搭建前后 <code>evaluate_map</code> 都是 4/10；<code>check_build</code> 会把近似对称的布局当成“本应镜像”报 88 格差异——验收要看物件清单、分区回执与渲染图。</li>
+        <li><b>未测边界</b>：会弹窗/导出的 12+ 应用动作未点（避免打扰用户界面）；生产构建与部署未评；上游单测另有 38 例失败（多为重负载超时类，见第 15 节）。</li>
       </ul>
     </div>
   </div>
@@ -244,6 +251,7 @@
     <tr><td><b>P4 复核</b></td><td>干净基线下逐项验证：undo 精确恢复、place→rotate→remove、原子性与越界、锁定地标</td><td><code>p4_summary.json</code></td></tr>
     <tr><td><b>P5 应用动作</b></td><td>15 个 run_app_action 正向调用 + 6 个负例，前后对比应用状态与地图资源</td><td><code>p5_summary.json</code>、<code>app-actions.json</code></td></tr>
     <tr><td><b>P6 前端</b></td><td>Playwright 无头 Chromium 打开 127.0.0.1:5199：桌面 1440×900 与移动 390×844 加载、2D/3D 渲染、console/网络统计、截图</td><td><code>p6_summary.json</code>、<code>p6b/c/d_summary.json</code>、<code>img/fe-*.png</code></td></tr>
+    <tr><td><b>P7 活动与对抗（补充轮）</b></td><td>活动向物料目录盘点；草地音乐会+周末市集 69 件实搭 + 8 个分区标注；51 项参数校验/标注/脚本沙箱/物件地形/组合器对抗用例；scatter 30 椅与 <code>set('market'/'campfire')</code></td><td><code>p7-event-summary.json</code>、<code>p7-event-build.txt</code>、<code>p7-adversarial-part1-transcript.json</code>、<code>p7-adversarial-part2-summary.json</code>、<code>p7-catalog-*.txt</code></td></tr>
   </table></div>
 
   <h3>基线地图（测试前后必须一致）</h3>
@@ -255,7 +263,8 @@
     <tr><td>物件 / 标注 / 选区</td><td>仅 2 个地标，无其它物件；标注 0（visible=true, locked=false）；用户选区 none</td></tr>
     <tr><td>基线三路哈希</td><td><code>objects 82c65ac46b40</code> · <code>annotations 57f253987451</code> · <code>map 7ab8e1b58520</code>（normalized，去除瞬态 Clicked block 行）</td></tr>
   </table></div>
-  <div class="note"><p>所有写测试结束后，三路哈希与基线逐字一致（P4 结束与 P5 结束各核对一次）；测试期间用户本人也在标签页里点选过地图（Clicked block 指针状态随之变化，属于瞬态 UI，不属于地图数据）。</p></div>
+  <div class="note"><p>所有写测试结束后，三路哈希与基线逐字一致（P4 结束与 P5 结束各核对一次）；测试期间用户本人也在标签页里点选过地图（Clicked block 指针状态随之变化，属于瞬态 UI，不属于地图数据）。</p>
+  <p><b>P7 补充轮收尾状态：</b><code>objects</code> 与 <code>map</code> 哈希仍与基线逐字一致（<code>82c65ac46b40</code> / <code>7ab8e1b58520</code>），标注为 Zones 0、visible=true；唯一差异是 <code>annotations</code> 哈希变为 <code>b545bb0a1b6a</code>——移除 8 个自定义分区后，<code>Custom tags:</code> 登记行仍保留「主舞台、观众席、市集摊位、服务点、餐饮休息、露营帐篷、拍照打卡、南入口」8 个名称（详见第 13、14 节）。</p></div>
 </section>
 
 <!-- ================= 3 ================= -->
@@ -583,6 +592,25 @@ sites ramp: []</code></pre>
     <tr><td>evaluate_map</td><td class="num">2</td><td class="num">810ms</td><td class="num">810ms</td><td class="num">810ms</td><td>第一次 125ms，组合后 810ms</td></tr>
   </table></div>
   <p class="muted">测试末尾再发一次 <code>get_selection</code> 用了 4,799ms（前一次 102ms），当时用户本人正在标签页里操作——说明用户交互会与工具调用抢主线程，实时性有抖动，属正常现象。</p>
+
+  <h3>P7 补充轮：312 次工具调用 / 83 次资源读取</h3>
+  <p>时间窗口从活动目录盘点脚本起算，到清理恢复为止。剔除 2 次超时伪影（120,005ms、60,011ms，均来自同一次 <code>clear_area</code> 阻塞）后，P7 共 310 次工具调用：<b>min 69ms · p50 246ms · p90 553ms · max 3,389ms</b>；83 次资源读取 33–787ms（p50 102ms）。P7 含大量重复的基线核对、清理撤销与恢复调用，所以 get_objects / get_annotations 次数偏高。</p>
+  <div class="tbl-wrap"><table>
+    <tr><th>工具</th><th class="num">次数</th><th class="num">p50</th><th class="num">p90</th><th class="num">max</th><th>P7 里的代表性数据</th></tr>
+    <tr><td>run_script</td><td class="num">21</td><td class="num">383ms</td><td class="num">1,607ms</td><td class="num">3,389ms</td><td>69 件活动搭建 1,667ms（第二次）/ 3,389ms（首次含 check+view）；<code>set('market')</code> 1,607ms、<code>set('campfire')</code> 1,173ms</td></tr>
+    <tr><td>view_map</td><td class="num">11</td><td class="num">447ms</td><td class="num">1,660ms</td><td class="num">1,693ms</td><td>plan 层裁剪/全景 655–743ms；默认 map 层裁剪 294–1,693ms</td></tr>
+    <tr><td>get_objects</td><td class="num">92</td><td class="num">246ms</td><td class="num">666ms</td><td class="num">120,005ms</td><td>最大值是 clear_area 阻塞期间的超时；正常 69–700ms</td></tr>
+    <tr><td>get_annotations</td><td class="num">87</td><td class="num">248ms</td><td class="num">435ms</td><td class="num">1,428ms</td><td>含标注后 8 区盘点 217ms</td></tr>
+    <tr><td>set_annotation</td><td class="num">23</td><td class="num">226ms</td><td class="num">287ms</td><td class="num">308ms</td><td>8 个分区逐个创建 114–308ms；8 次预期内 schema 拒绝</td></tr>
+    <tr><td>remove_annotation</td><td class="num">16</td><td class="num">174ms</td><td class="num">241ms</td><td class="num">242ms</td><td>8 个分区全部移除 102–183ms</td></tr>
+    <tr><td>undo</td><td class="num">26</td><td class="num">246ms</td><td class="num">548ms</td><td class="num">783ms</td><td>撤销 69 条写入的一步 undo：548ms / 593ms</td></tr>
+    <tr><td>scatter_objects</td><td class="num">3</td><td class="num">269ms</td><td class="num">305ms</td><td class="num">305ms</td><td>30 把观众椅一次铺完 269ms；count 0 / 300 被 schema 拒</td></tr>
+    <tr><td>check_build</td><td class="num">2</td><td class="num">252ms</td><td class="num">513ms</td><td class="num">513ms</td><td>首次 513ms，第二次 252ms</td></tr>
+    <tr><td>evaluate_map</td><td class="num">4</td><td class="num">313ms</td><td class="num">487ms</td><td class="num">487ms</td><td>四次的 OVERALL 都是 4/10</td></tr>
+    <tr><td>paint_terrain</td><td class="num">4</td><td class="num">188ms</td><td class="num">1,069ms</td><td class="num">1,069ms</td><td>elevation 10 / -1 / lava 被拒；elevation 9 返回 PARTIALLY REVERTED（随后 undo 复原）</td></tr>
+    <tr><td>clear_area</td><td class="num">1</td><td class="num">—</td><td class="num">—</td><td class="num">60,011ms</td><td>指向锁定地标，调用超时并阻塞后续约 9 分钟（详见第 14 节）</td></tr>
+  </table></div>
+  <p class="muted">备注：P7 统计含多次为确认基线而重复发起的读取、清理撤销与恢复调用；时延是工具端到端时间，含本地桥与浏览器主线程。全量流水共 544 次工具调用、135 次资源读取（首轮 232 工具 + 52 资源、P7 312 工具 + 83 资源）。</p>
 </section>
 
 <!-- ================= 12 ================= -->
@@ -602,12 +630,144 @@ sites ramp: []</code></pre>
     <tr><td>（未预料）dev 态前端加载成本</td><td>首载 7,752 个请求 / 24.2s，素材准备完成 46s；无头软件渲染下 3D 仍可打开</td><td class="warn-t">新发现</td></tr>
     <tr><td>（未预料）注释层显隐与地图 undo 分离</td><td>搭建会把注释层暂收（visible=false），undo 不回滚显示开关，需 run_app_action 开回</td><td class="warn-t">新发现</td></tr>
     <tr><td>（未预料）isError 语义</td><td>逐条预校验拒绝不影响整段成功状态；构造器 “nothing done” 也是成功返回</td><td class="warn-t">新发现 / 接入必读</td></tr>
+    <tr><td>活动策划物料需要自建舞台、帐篷、摊位、导视（P7 新问）</td><td>目录自带 2 个舞台（5×5 与 2.5×2）、4 个摊位、5 个帐篷、6 个亭、4 把遮阳伞、2 只音箱、1 组灯串、9 个拱门、12+ 导视牌/展板、5 个垃圾容器、1 个移动卫生间；但搜索 banner/横幅/flag/旗/票/ticket 全为 0，没有桁架、舞台灯、大屏、背景板</td><td class="warn-t">部分证实：氛围道具够用，专业演出设备缺</td></tr>
+    <tr><td>活动搭建好坏可以用 evaluate_map 评</td><td>69 件活动物件落成前后 OVERALL 都是 4/10（decoration 0、buildings 0）；check_build 还把 85% 的近似镜像当成“本应镜像”并报 88 格不同</td><td class="warn-t">新发现：评分器是村落美化口径，对活动无感</td></tr>
+    <tr><td>规划时给入口区打 <code>tag=entrance</code> 就算动线</td><td>14 格“南入口”仍被计为普通 parcel，并提示“zones holding nothing #8”；<code>Circulation: none marked</code>；移除 zone 后 Custom tags 名称仍留在登记行</td><td class="warn-t">修正：入口 zone 未被识别为 circulation，自定义标签会残留</td></tr>
+    <tr><td>脚本出错要么全回滚、要么已写内容都保留</td><td>运行期 <code>throw</code> 会自动回滚已落下的 1 条写入（isError=true）；但 <code>paint_terrain</code> elevation 9 返回 isError=true 的 “PARTIALLY REVERTED … Retained changes: 9 cell(s)”，需再 undo 才回到地形基线</td><td class="warn-t">新发现 / 接入必读</td></tr>
   </table></div>
 </section>
 
 <!-- ================= 13 ================= -->
 <section class="sec" id="s13">
-  <div class="sec-head"><div class="no">13</div><h2>风险、坑与未测边界</h2><div class="kicker">RISKS &amp; GAPS</div></div>
+  <div class="sec-head"><div class="no">13</div><h2>活动场景实测（P7）：草地音乐会 + 周末市集</h2><div class="kicker">EVENT BUILD</div></div>
+
+  <p>为了贴近我们自己的活动策划场景，我在岛的南部选了 41×29 的场地 <code>(52,94)-(90,122)</code>（共 1,189 格，其中 1,122 格为空闲草地），用一条 <code>run_script</code> 搭了一场“草地音乐会 + 周末市集”，再在标注层画出 8 个功能分区。69 件物件全部落地、0 条 refused；第二次运行 1,667ms（首次含 <code>check(r); view(r)</code> 为 3,389ms）。收尾 <code>undo 1</code> 用了 593ms，撤回全部 69 条写入，objects 与 map 哈希逐字回到基线。</p>
+
+  <div class="kv">
+    <div><b>69</b><span>件活动物件，单条脚本 0 拒绝</span></div>
+    <div><b>8</b><span>个分区 zone（含 1 个 entrance 试探）</span></div>
+    <div><b>1,667ms</b><span>实搭耗时（首次含自检 3,389ms）</span></div>
+    <div><b>593ms</b><span>一步 undo 撤回 69 条写入</span></div>
+  </div>
+
+  <h3>目录里已经有哪些活动向物料</h3>
+  <p>先用 <code>find()</code> 与 <code>item()</code> 对目录做关键词盘点（原始输出见 <code>p7-catalog-*.txt</code>）。结论：露营、市集、节庆氛围的道具不少；专业演出舞美设备基本没有。</p>
+  <div class="tbl-wrap"><table>
+    <tr><th>类别</th><th>目录里查到的代表物件（id · 规格）</th><th>数量与备注</th></tr>
+    <tr><td>舞台</td><td><code>decoration-floradise-stage</code> 5×5 load 350（outdoor）；<code>decoration-bazaar-stage</code> 2.5×2 load 175</td><td>2 个；无配套背景板、桁架或舞台灯</td></tr>
+    <tr><td>摊位</td><td><code>furniture-food-stall</code>、<code>furniture-bazaar-stall</code>、<code>furniture-holiday-thatched-stall</code>、<code>furniture-holiday-darkwood-stall</code>（均 2×1，带 tableTop）</td><td>4 种；搜索“摊位/市集”为 0，需用英文 stall / food / bazaar</td></tr>
+    <tr><td>帐篷与亭</td><td><code>decoration-meadow-nap-tent</code> 3×3、<code>golden-savanna-tent</code> 2×2、<code>radiant-star-tent</code> 2×2、<code>floradise-tent</code> 2×2；<code>emerald-garden-gazebo</code> 2×2、<code>sprouting-star-gazebo</code> 3×3 等</td><td>帐篷 5、亭 6；另有遮阳伞 4（1×1）</td></tr>
+    <tr><td>音箱与灯光</td><td><code>utility-seaside-pa-speaker</code> 1×1 load 100；<code>furniture-harmonic-speaker-table</code> 2×1；<code>decoration-star-string-lights</code> 3×1 load 250；灯笼/路灯多款</td><td>音箱 2、灯串 1 组；无帕灯、摇头灯类舞台灯</td></tr>
+    <tr><td>门拱与打卡</td><td><code>decoration-emerald-garden-arch</code> 2×1、floradise / azure 拱门、<code>wonderland-dream-gate</code>、<code>sunflower-garden-arbor</code> 等</td><td>arch 关键词 12 条、门 10 条；自拍框 <code>sprouting-star-selfie-frame</code> 由组合器带出</td></tr>
+    <tr><td>导视与展板</td><td><code>this-way-sign</code>、<code>food-fair-sign</code>、<code>laneway-signpost</code>、<code>street-info-board</code>、<code>wooden-a-frame-chalkboard</code>、<code>metal-lightbox-stand</code> 等</td><td>1×1；sign 12 条、board 12 条；搜索“展板/背景/导视”中文为 0</td></tr>
+    <tr><td>环卫与卫生间</td><td><code>urban-trash-can</code>、<code>wooden-trash-can</code>、<code>laneway-iron-trash-can</code>、<code>street-trash-bags</code>、<code>street-dumpster</code>；<code>green-pitch-portable-toilet</code> 1×1</td><td>垃圾桶 5 种、移动卫生间 1 个（<code>utility-chestnut-ceramic-toilet</code> 为室内款）</td></tr>
+    <tr><td>桌椅</td><td><code>furniture-bazaar-chair</code> 1×1 load 225、<code>white-wrought-iron-chair</code>、<code>park-bench</code> 2×1、<code>mushwood-round-table</code> 2×2、<code>maizeglow-wooden-square-table</code> 1×1 等</td><td>chair 12+、table 12+ 命中，够排观众席与餐饮区</td></tr>
+    <tr><td>没找到的</td><td>搜索 <code>banner</code>、横幅、<code>flag</code>、旗、<code>ticket</code>、票、背景、展板 均为 0</td><td>无横幅旗、无售票亭、无大屏、无活动背景板</td></tr>
+  </table></div>
+
+  <h3>这次实搭的分区与物件</h3>
+  <div class="tbl-wrap"><table>
+    <tr><th>标注分区（面积 · 色值）</th><th>实际摆放的物件</th><th>位置与落层</th></tr>
+    <tr><td><b>1 主舞台</b><br><small class="src">#FF7BAE · 105 格 · (63,93)-(77,99)</small></td><td>floradise-stage 5×5 ×1；seaside-pa-speaker ×2（(66,97)、(74,97)）；star-string-lights 3×1 ×2（(64,94)、(75,94)）</td><td>场地北端；put 自动记录为“facing south on level 1”</td></tr>
+    <tr><td><b>2 观众席</b><br><small class="src">#38BDF8 · 105 格 · (63,100)-(77,106)</small></td><td>bazaar-chair 1×1 ×18：3 排 ×6 座，x=65/67/69/71/73/75，y=101/103/105</td><td>舞台正南，约 2 格排距；全部 level 1、面南</td></tr>
+    <tr><td><b>3 市集摊位</b><br><small class="src">#FFB347 · 93 格 · (53,111)-(83,113)</small></td><td>2×1 摊位 ×10：food ×3、bazaar ×3、holiday-thatched ×2、holiday-darkwood ×2，y=112 一字排开（x=54…81）</td><td>level 0；北侧 y=110 沿街 6 组 star-string-lights</td></tr>
+    <tr><td><b>4 服务点</b><br><small class="src">#FFD84D · 21 格 · (84,111)-(90,113)</small></td><td>this-way-sign、food-fair-sign、laneway-signpost ×3；urban-trash-can ×2、wooden-trash-can ×1；green-pitch-portable-toilet ×1</td><td>两只城市垃圾桶放在 (88,112) 与 (52,114)，木质垃圾桶放在 (83,114)，均位于场地边缘</td></tr>
+    <tr><td><b>5 餐饮休息</b><br><small class="src">#9BC53D · 217 格 · (53,114)-(83,120)</small></td><td>mushwood-round-table 2×2 ×4；leisurely-pause-patio-umbrella ×4；bazaar-chair ×8；park-bench 2×1 ×2</td><td>市集南侧，四组圆桌+遮阳伞+对椅</td></tr>
+    <tr><td><b>6 露营帐篷</b><br><small class="src">#A78BFA · 63 格 · (84,114)-(90,122)</small></td><td>meadow-nap-tent 3×3 ×1（(86,117)）；radiant-star-tent 2×2 ×1（(84,120)）；bazaar-chair ×2</td><td>东南角</td></tr>
+    <tr><td><b>7 拍照打卡</b><br><small class="src">#C969E6 · 15 格 · (80,96)-(84,98)</small></td><td>emerald-garden-arch 2×1 ×1（(82,97)，面南）</td><td>主舞台东侧</td></tr>
+    <tr><td><b>8 南入口</b>（tag=entrance）<br><small class="src">#2FBF9B · 14 格 · (67,121)-(73,122)</small></td><td>仅标注，未放物件（用于试探 circulation 判定）</td><td>场地南沿</td></tr>
+  </table></div>
+
+  <div class="shots">
+    <figure class="shot">
+      <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/S8a3bWYL4oUvqdxMEDPceGavn3d" alt="活动场景实搭渲染图">
+      <figcaption>图 5 · 活动场景实搭（view_map 裁剪 (48,90)-(94,126)，默认 map 层，148,125 字节）：顶部发光舞台与两排灯柱、中间 3×6 观众席、下方 10 个摊位与餐饮圆桌、遮阳伞、帐篷。</figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/N8V9blpKsocR0PxLKffcT8v5nPc" alt="活动场景 plan 层分区图">
+      <figcaption>图 6 · 同一张图切到 <code>layer:"plan"</code>（153,902 字节，655ms）：7 个彩色分区和编号徽章画了出来；默认 map 层不含标注，两种层字节数不同。</figcaption>
+    </figure>
+  </div>
+
+  <figure class="shot wide" style="margin:14px 0">
+    <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/DxKwbK4KtoHhSkxiWFCcSXL7nUg" alt="全岛 plan 层与活动分区位置">
+    <figcaption>图 7 · 全岛 plan 层（98,696 字节，743ms）：整场活动落在岛的南部，北面是巨大的山体与河系；蓝色/橙色/绿色的小色块就是这场“草地音乐会+市集”。</figcaption>
+  </figure>
+
+  <h3>分区回执与评分器的表现</h3>
+  <ul class="plain">
+    <li><b>get_annotations 会做“施工盘点”：</b>8 个 zone 共占可建地 4%，无重叠（<code>0% inside two or more</code>），区块互相接边 44%。回执给出 <code>#1 主舞台 holds 5 decoration, 105 raised cells (100% built)</code>、<code>#2 观众席 holds 18 decoration (100% built)</code>、<code>#3 市集摊位 holds 10 decoration (22%)</code>、<code>#5 餐饮休息 19 decoration (15%)</code>；还有 7 件装饰落在分区外。每个分区创建耗时 114–308ms，8 个全部成功（自定义名称超 24 字被拒的负例见第 14 节）。</li>
+    <li><b>entrance 标签没被算成动线：</b>给南入口 zone 传 <code>tag:"entrance"</code> 后，回执仍是 <code>Circulation: none marked (entrance zones or routes)</code>，8 个 zone 依旧全列进 Parcels，并提示 <code>Built: zones holding nothing #8</code>。要标观众动线可能需要 <code>kind:"route"</code>（本轮未追加验证）。</li>
+    <li><b>evaluate_map 对活动搭建完全无感：</b>搭前搭后都是 <code>OVERALL 4/10</code>（connectivity 3、terrainInterest 10、water 8、buildings 0、decoration 0、roads 0、silhouette 7）。提示语还是“四个象限几乎没有 flora/trees”“缺 12 个建筑”。它是村落美化评分，不适合拿来验收活动。</li>
+    <li><b>check_build 的镜像启发式会误报：</b>活动布局约 85% 关于 x=70 镜像相似，check_build 便认定“本来打算做镜像”，罗列 88 格不对称（实际摊位、餐饮区本来就是单侧布置）。验收活动时应以物件清单 + 分区盘点 + 渲染图为准。</li>
+    <li><b>规划层要显式开：</b>想在图上看分区必须传 <code>view_map layer:"plan"</code>；默认 <code>map</code> 层不画标注（同一裁剪下 148,125B vs 153,902B）。移除 8 个 zone 后，<code>get_annotations</code> 的 Custom tags 行仍保留 8 个中文名，annotations 哈希由 <code>57f253987451</code> 变为 <code>b545bb0a1b6a</code>（Zones 0、visible=true）。</li>
+  </ul>
+</section>
+
+<!-- ================= 14 ================= -->
+<section class="sec" id="s14">
+  <div class="sec-head"><div class="no">14</div><h2>对抗性与边界测试（P7）：51 项用例</h2><div class="kicker">ADVERSARIAL</div></div>
+
+  <p>围绕“参数乱填、脚本写崩、配额越界、动地标、场地陷阱”五类风险，对 live 标签页执行了 51 项用例（每项结束都尝试 undo / 删除标注 / 恢复注释显隐，并复核基线）。总体上规则守卫很扎实：绝大多数非法输入被 schema 或游戏规则直接拒绝，提示里带规则编号、合法锚点和示例；但有 4 处行为与直觉不同，接入方必须知道。</p>
+
+  <div class="tbl-wrap"><table>
+    <tr><th>组</th><th class="num">用例</th><th>代表用例与实测回执</th><th>结论</th></tr>
+    <tr><td><b>A 参数校验</b></td><td class="num">17</td><td>负坐标 / 9999 坐标 → <code>[V-ZONE-01] zone is not buildable</code>；x="12" → <code>Arguments: x must be a number, got "12"</code>；x=12.5 → 被规整到 (13,88) 后按地形拒绝；缺参 / 未知 catalogId → 带示例报错；rot∈{0,90,180,270} 之外拒绝；undo steps 0 → <b>isError=false</b> “Undid 0 step(s).”；steps 11 / "1" → schema 拒绝；remove_object 指向地标矩形 → <b>isError=false</b> “No objects removed: none match. Skipped 1 immovable.”</td><td class="warn-t">拒绝清晰，但有 3 个“isError=false 的无效调用”</td></tr>
+    <tr><td><b>B 标注对抗</b></td><td class="num">9</td><td>kind="blob" / shape type="star" / 颜色 "#000000" / shapes=25 / shapes=[] / 缺 shapes → schema 枚举与上限报错；越界矩形(-50,-50) → “The shapes leave no cells for this zone. Clipped 1 off open ground.”；customTag 120 字（60 个“活动”）→ <code>customTag needs 1 to 24 characters; an emoji counts as two.</code>；remove_annotation 不存在 id → 明确说明当前无标注</td><td class="ok-t">守卫完整；发现 customTag 24 字上限</td></tr>
+    <tr><td><b>C 脚本沙箱</b></td><td class="num">9</td><td>语法错 → “did not parse, so nothing ran”；未定义函数 → “Nothing had been written to the map”；<b>先 put 再 throw</b> → “1 write had landed before it and was taken back” 自动回滚；同脚本重复 put 同一格 → 第 1 条落地、第 2 条 refused，整段 <b>isError=false</b>；<code>put(...,55.5,118)</code> → 成功落在小数锚点；print 9,000 字符 → 返回 6,089 字符（截断但 isError=false）；30 万次循环 285ms；<code>tools</code> 对象暴露全部工具（含 place_object、undo 函数）</td><td class="warn-t">try/catch 由引擎兜底回滚；但部分成功与截断需读文本</td></tr>
+    <tr><td><b>D 物件 / 地形</b></td><td class="num">14</td><td>scatter count 0 / 300 → schema 拒；<b>scatter 30 椅</b> → 269ms “Scattered 30/30 over 100 candidate cell(s) using grid”；copy_area 13 份 → “at most 12 copies; split the rest”；mirror 不给轴 → “give exactly one of axisX and axisY”；replace 1×1→2×1 → 要求同占地；<b>clear_area 指向锁定地标 → 60,011ms 超时并阻塞后续约 9 分钟</b>；paint elevation 10 / -1 / lava → schema 拒；<b>elevation 9 → isError=true “PARTIALLY REVERTED … Retained changes: 9 cell(s)” + [V-MTN-03] 需要 3×3 支撑</b>（随后 undo 1 恢复 terrain 哈希）；5×5 舞台放沙滩被拒（zone token “:”），放海 / 地标同样被拒</td><td class="warn-t">一处阻塞事故；一处“部分回退仍保留写入”</td></tr>
+    <tr><td><b>E 活动组合器</b></td><td class="num">2</td><td><code>set('market', R(14,86,33,105), {theme:'street'})</code> → <code>{"ok":true,"done":8,"skipped":[]}</code> 1,607ms：3 台独轮车、2 盏装饰灯、1 把遮阳伞、2 个自拍框，沿 x=23 镜像、朝南；<code>set('campfire', …, {theme:'camp'})</code> → done 8 / 1,173ms：1 个营火、3 张长凳、2 盏路灯、2 辆营地车</td><td class="ok-t">一键成套可用，但属于主题装饰组合，不是专业舞美</td></tr>
+  </table></div>
+
+  <div class="note amber">
+    <p><b>① clear_area 阻塞事件（08:22:38 → 08:31:45，约 9 分 07 秒）：</b>调用 <code>clear_area {shape:"rect", x1:80,y1:65,x2:81,y2:66}</code> 指向锁定地标 Neighbor Center 后，该调用 60,011ms 超时；紧接着的 <code>get_objects</code> 120,005ms 超时，之后多次 15s ping 全部 “timeout waiting for tools/call”。期间 <code>live_connect</code> 仍回答 “A PetitMaker tab is connected.”；<code>/health</code> 正常、Chrome 进程 3 秒 CPU 增量仅 0.20s（不像在死循环）。到 08:31:45 后所有调用自行恢复：objects 仍是 2 个地标、annotations Zones 0，没有发生任何变更，也不需要 undo。具体是等待标签页的人工确认还是长计算未获证实；<b>接入建议：避免对锁定地标/不确定区域调用 clear_area，给单次调用设短超时，并请用户保持在标签页前。</b></p>
+    <p><b>② 高 elevation 刷山的“部分回退”：</b><code>paint_terrain {shape:"rect", x1:41,y1:112,x2:42,y2:113, terrain:"mountain", elevation:9}</code> 返回 isError=true，文本先说 “PARTIALLY REVERTED: the edit violated post-stroke rules. Only the commands needed to restore a legal map were rolled back. Retained changes: 9 cell(s), 0 object(s). Inspect the current map before retrying.”，并给出 <code>[V-MTN-03] Base rule: need 3x3 support within 3 layers below</code>。随后 <code>undo 1</code> 恢复后，map 哈希回到基线 <code>7ab8e1b58520</code>。对比脚本运行期 throw 的“1 write taken back”全回滚，可见不同工具的“失败后状态”并不统一，失败后务必先读回执与哈希再重试。</p>
+  </div>
+
+  <div class="cols">
+    <div class="panel ok">
+      <h4>被守住的边界（可放心交给 Agent）</h4>
+      <ul>
+        <li>schema 校验细：缺参、类型、枚举、数量上下限（24 shapes / 12 copies / 200 scatter / steps 1–10）都在落笔前拦下，并附正确示例。</li>
+        <li>脚本语法错 / 引用错 / 运行期异常都不会污染地图；重复 put 只落第一条并给出最近合法锚点。</li>
+        <li>地标、海域、沙滩、未知 catalogId 的写入被拒并给出规则出处；remove_object 跳过 immovable 会明确说明。</li>
+        <li>活动批量能力：30 把椅子一次 grid 铺完；<code>set('market' / 'campfire')</code> 各 8 件成套且 <code>skipped:[]</code>。</li>
+      </ul>
+    </div>
+    <div class="panel stop">
+      <h4>接入方要防的坑</h4>
+      <ul>
+        <li><b>看 isError 不够：</b>undo 0、remove 地标未命中、重复 put 的第二条 refused 都是 isError=false；反过来 elevation 9 是 isError=true 但确已留下 9 格地形并已“部分回退”。</li>
+        <li><b>clear_area 阻塞：</b>一次调用拖住同一标签页后续全部请求约 9 分钟；期间 live_connect 仍说已连接。</li>
+        <li><b>输出截断：</b><code>run_script</code> print 约 6,000 字符封顶（9,000 字符实收 6,089）；目录大盘点输出 62,217 字符被裁掉 56,217 并附 “print less” 提示。</li>
+        <li><b>坐标与标签：</b>脚本 put 接受 55.5 这类小数锚点；customTag 最长 24 字（emoji 算 2 字）；移除自定义 zone 后 Custom tags 名称仍残留；entrance zone 不算 circulation。</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="shots">
+    <figure class="shot">
+      <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/QbgFbJqpeoMwlcxElcac09jynQ8" alt="scatter 30 把观众椅">
+      <figcaption>图 8 · <code>scatter_objects</code> 一次铺 30 把 bazaar-chair（269ms，grid 从 (14,86) 起每 2 格一把，26,020 字节）。</figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/RlozbZFQRopIs3xltcScjty7nWc" alt="set market 组合器落成">
+      <figcaption>图 9 · <code>set('market', …, {theme:'street'})</code>：8 件成套（3 独轮车、2 灯、1 伞、2 自拍框），1,607ms，关于 x=23 镜像。</figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/HH4Gb8NgfoMtoUxCArIcrxNnnAb" alt="set campfire 组合器落成">
+      <figcaption>图 10 · <code>set('campfire', …, {theme:'camp'})</code>：8 件成套（营火、3 长凳、2 路灯、2 营地车），1,173ms。</figcaption>
+    </figure>
+  </div>
+
+  <div class="note">
+    <p><b>收尾核对：</b>51 项用例逐项清理后，最终 <code>objects</code> 哈希 <code>82c65ac46b40</code>、<code>map</code> 哈希 <code>7ab8e1b58520</code>，均与基线逐字一致；标注 Zones 0、visible=true，仅 Custom tags 登记行保留 8 个分区名称（annotations 哈希 <code>b545bb0a1b6a</code>）。全量记录：<code>p7-adversarial-part1-transcript.json</code>（前 41 项，181 条调用）、<code>p7-adversarial-part2-summary.json</code>（后 10 项）、<code>p7-window-entries.json</code>（P7 全部 395 条流水索引）。</p>
+  </div>
+</section>
+
+<!-- ================= 15 ================= -->
+<section class="sec" id="s15">
+  <div class="sec-head"><div class="no">15</div><h2>风险、坑与未测边界</h2><div class="kicker">RISKS &amp; GAPS</div></div>
 
   <ol class="steps">
     <li><b>读回执，不要只读 isError。</b>脚本中的 refusal 是正常业务回执（带规则编号与合法锚点建议），不代表连接失败；反过来 isError=false 也不代表每一条都成功。建议接入方把“落地条数 / 被拒条数 / 是否 REVERTED”解析成结构化状态。</li>
@@ -618,24 +778,32 @@ sites ramp: []</code></pre>
     <li><b>主线程会抖。</b>用户本人操作时单次读取可到 4.8s；批量脚本前最好确认标签页空闲或提示用户不要同时操作。</li>
     <li><b>dev 态慢 ≠ 生产慢。</b>本轮所有前端数字来自 Vite dev server；要评真实首屏需做生产构建（本轮未做，避免写上游仓库 dist）。</li>
     <li><b>未点开的动作：</b>app.new、app.export_json、app.export_image、app.help、app.menu、window.status/open/close、blueprints.*（10 个）、planets.switch/duplicate、keymap.*、share.range_set、export.illustration 等 12+ 个“会开窗/会改持久库/会导出”的动作未实测，避免打扰正在打开标签页的用户；它们的存在与参数由 list_app_actions 返回。</li>
+    <li><b>活动验收别只看评分：</b>69 件活动物件落成前后 <code>evaluate_map</code> 都是 4/10；<code>check_build</code> 对近似对称的布局会报“85% 像镜像、88 格不同”的误报。请以“逐条脚本回执 + 分区盘点 + 渲染图”为准，不要用村落美化评分来决定活动方案好坏。</li>
+    <li><b>失败后的“部分回退”要核对：</b><code>paint_terrain</code> elevation 9 刷山返回 isError=true 但保留了 9 格并提示 PARTIALLY REVERTED + [V-MTN-03]，需 undo 1 才回到基线；别把 isError=true 直接当成“什么都没变”。</li>
+    <li><b>谨慎对锁定地标调用 clear_area：</b>一次指向地标的 <code>clear_area</code> 60s 超时并拖住同一标签页后续调用约 9 分钟（live_connect 期间仍回“已连接”，地图未变）。接入时要设短超时、保留恢复等待，并避免把 clear_area 用在拿不准的区域。</li>
+    <li><b>标注层的三个小坑：</b>①想看分区渲染必须 <code>view_map layer:"plan"</code>，默认 map 层不画；②<code>customTag</code> 上限 24 字（emoji 算 2 字），且移除自定义 zone 后 Custom tags 登记行仍留名；③<code>tag:"entrance"</code> 的 zone 仍被算作 parcel、未被识别为 circulation，提示“zones holding nothing”。</li>
+    <li><b>脚本输出与坐标：</b><code>run_script</code> print 约 6,000 字符封顶会静默截短（9,000 收 6,089，isError=false），大清单请直接返回结构化摘要或分页读；脚本 <code>put</code> 接受 55.5 这类小数锚点，下游若要求整数格需自行取整。</li>
     <li><b>上游单测旁证（不计入 live 结论）：</b>顺手跑了 <code>npm run test:run</code>：689 个测试文件 / 11,371 例，结果 664 文件通过、25 文件失败（38 例失败、11,327 通过、6 跳过），耗时 22.7 分钟。失败集中在个别重负载超时（如 map-coder 222s 超时）与环境相关用例，本轮未做根因定位，也未改动上游任何源码。</li>
   </ol>
 </section>
 
-<!-- ================= 14 ================= -->
-<section class="sec" id="s14">
-  <div class="sec-head"><div class="no">14</div><h2>复现路径与证据清单</h2><div class="kicker">EVIDENCE</div></div>
+<!-- ================= 16 ================= -->
+<section class="sec" id="s16">
+  <div class="sec-head"><div class="no">16</div><h2>复现路径与证据清单</h2><div class="kicker">EVIDENCE</div></div>
 
   <div class="tbl-wrap"><table>
     <tr><th>文件</th><th>内容</th></tr>
-    <tr><td><code>docs/run/agent-eval-2026-12-18/transcript.jsonl</code></td><td>全量调用流水（228 次工具 + 51 次资源读取，含参数、耗时、isError、文本、图片名）</td></tr>
+    <tr><td><code>docs/run/agent-eval-2026-12-18/transcript.jsonl</code></td><td>全量调用流水，共 681 条（544 次工具 + 135 次资源读取 + 2 条 rpc；其中 P7 增测 312 工具 + 83 资源）</td></tr>
+    <tr><td><code>p7-event-summary.json</code> · <code>p7-event-build.txt</code></td><td>活动场景 69 件实搭：逐条脚本回执、8 分区创建与盘点全文、前后基线哈希、清理记录</td></tr>
+    <tr><td><code>p7-adversarial-part1-transcript.json</code> · <code>p7-adversarial-part2-summary.json</code></td><td>51 项对抗/边界用例：前 41 项 181 条调用流水（含 clear_area 60s 超时）；后 10 项逐项回执与恢复结果</td></tr>
+    <tr><td><code>p7-window-entries.json</code> · <code>p7-catalog-A/B/items/probe.txt</code></td><td>P7 全部 395 条流水索引；活动向目录盘点原始输出与 print 截断样张（62,217 收 6,155 字节）</td></tr>
     <tr><td><code>p1_summary.json</code> · <code>p2_summary.json</code> · <code>p3_summary.json</code> · <code>p4_summary.json</code> · <code>p5_summary.json</code></td><td>P1–P5 各阶段结构化摘要与全文回执</td></tr>
     <tr><td><code>p6_summary.json</code> · <code>p6b/c/d_summary.json</code></td><td>前端四轮无头浏览器测量的原始指标（加载、请求、console、按钮、画布）</td></tr>
     <tr><td><code>tools.json</code> · <code>resources-list.json</code> · <code>app-actions.json</code></td><td>42 工具 schema、16 资源清单、64 应用动作全量 JSON</td></tr>
     <tr><td><code>res/*.txt</code></td><td>16 份资源全文（map / rules / traits / catalog / script / skills×11）</td></tr>
     <tr><td><code>p3-*.txt</code> · <code>p3_baseline.json</code> · <code>p4_baseline.json</code> · <code>latency-stats.json</code></td><td>构造器脚本回执、基线快照、时延统计</td></tr>
-    <tr><td><code>img/*.png</code>（节选见图 A/B、图 3/4 与图 2）</td><td>view_map 渲染 19 张、前端截图 5 张、plan 层渲染等</td></tr>
-    <tr><td>评测脚手架（Agent 工作区 <code>eval/pm_live.mjs</code> 及 p1–p6 脚本）</td><td>可复跑的 Node 脚手架：callTool / readResource / 自动写 transcript / 图片落盘</td></tr>
+    <tr><td><code>img/*.png</code>（节选见图 A/B、图 3/4 与图 2，以及 P7 图 5–10）</td><td>view_map 渲染 19 张（首轮）+ 7 张（P7，含 plan 层与组合器）、前端截图 5 张</td></tr>
+    <tr><td>评测脚手架（Agent 工作区 <code>eval/pm_live.mjs</code> 与 <code>p1–p7</code> 脚本）</td><td>可复跑的 Node 脚手架：callTool / readResource / 自动写 transcript / 图片落盘；P7 含 <code>p7_event2.mjs</code>、<code>p7_adversarial.mjs</code>、<code>p7_adv2.mjs</code>、<code>p7_stats.mjs</code> 等</td></tr>
   </table></div>
 
   <h3>复现要点</h3>
@@ -643,7 +811,7 @@ sites ramp: []</code></pre>
     <li>起前端：在 PetitMaker 仓库执行 <code>npm run dev -- --host 127.0.0.1 --port 5199</code>（本机必须显式绑 127.0.0.1，否则 Vite 只监听 ::1）。</li>
     <li>起 MCP：<code>node node_modules/petitmaker-mcp/petitmaker-mcp.mjs --dev</code>（<code>--dev</code> 放行本机 origin），以 JSON-RPC 走 initialize → tools/list → resources/list。</li>
     <li>连接：调 <code>live_connect</code> 拿配对链接/码，在已打开的 127.0.0.1:5199 标签页里确认；返回 “A PetitMaker tab is connected.” 后即可调工具。</li>
-    <li>评测：依次跑 P1–P6；写测试前后用 <code>get_objects</code> + <code>get_annotations</code> + <code>petitmaker://map</code> 三路哈希核对基线；结束前 <code>undo</code> 并确认注释层 visible=true。</li>
+    <li>评测：依次跑 P1–P7；写测试前后用 <code>get_objects</code> + <code>get_annotations</code> + <code>petitmaker://map</code> 三路哈希核对基线；结束前 <code>undo</code> 并确认注释层 visible=true。重跑 P7 对抗脚本前建议跳过指向锁定地标的 <code>clear_area</code> 用例（会再次触发约 9 分钟阻塞）。</li>
   </ol>
 
   <div class="launch">
@@ -656,9 +824,9 @@ sites ramp: []</code></pre>
 </section>
 
 <footer>
-  谷地工坊（PetitMaker）Agent 运行调研报告 · 档案 GG-EVAL-20261218 · 生成于 2026-12-18<br>
+  谷地工坊（PetitMaker）Agent 运行调研报告 · 档案 GG-EVAL-20261218 · 首轮 P1–P6 + 补充轮 P7（活动场景 / 对抗边界）· 生成于 2026-12-18<br>
   被测：PetitMaker v2.5.882（main @ b334d02，Apache-2.0）· 本地真项目 + petitmaker-mcp 2.5.882（--dev）live 会话<br>
-  证据目录：docs/run/agent-eval-2026-12-18/ · 配图：docs/figures/eval-2026-12-18/（已上传平台图床，HTML 无 base64）<br>
+  证据目录：docs/run/agent-eval-2026-12-18/ · 配图：docs/figures/eval-2026-12-18/（共 18 张已上传平台图床，HTML 无 base64）<br>
   数据口径：全部为本机真机实测；dev 态加载数字不代表生产构建；未部署、未写库、未改上游源码。
 </footer>
 
