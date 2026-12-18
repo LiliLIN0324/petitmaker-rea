@@ -1,0 +1,153 @@
+[
+ {
+  "id": "approval-prompt",
+  "label": "export-blueprint",
+  "argId": "blueprints.export",
+  "text": "改动等待批准 外部智能体“doubao-main-agent”的任务 列出物品 62 步、2 个物品、7 步失败 查看记录 20 9 5 2 3 执行应用操作 (导出：“露天剧场”) 拒绝只会跳过这一步，任务会继续 执行应用操作 (导出：“露天剧场”) 拒绝只会跳过这一步，任务会继续 批准 拒绝 外部智能体 “doubao-main-agent” 断开连接 1 层 撤销 重做 切换视图 3D 隐藏界面 适应视图 自由视角 放大 缩小 向左转 向右转"
+ },
+ {
+  "id": "ui-shot",
+  "name": "p10-approval-export-blueprint.png",
+  "note": "approval prompt for blueprints.export",
+  "file": "p10-approval-export-blueprint.png",
+  "bytes": 462015,
+  "uiText": "改动等待批准 外部智能体“doubao-main-agent”的任务 列出物品 62 步、2 个物品、7 步失败 查看记录 20 9 5 2 3 执行应用操作 (导出：“露天剧场”) 拒绝只会跳过这一步，任务会继续 执行应用操作 (导出：“露天剧场”) 拒绝只会跳过这一步，任务会继续 批准 拒绝 外部智能体 “doubao-main-agent” 断开连接 1 层 撤销 重做 切换视图 3D 隐藏界面 适应视图 自由视角 放大 缩小 向左转 向右转"
+ },
+ {
+  "id": "approval-result",
+  "label": "export-blueprint",
+  "args": {
+   "id": "blueprints.export",
+   "ids": "example-open-air-stage"
+  },
+  "decision": "approve",
+  "clicked": "clicked",
+  "ms": 30381,
+  "isError": true,
+  "text": "BRIDGE/RPC ERROR: \"timeout waiting for tools/call\"",
+  "uiText": "正在工作 5:16，2 处改动 外部智能体“doubao-main-agent”的任务 执行应用操作 62 步、2 个物品、7 步失败 查看记录 20 9 5 2 3 外部智能体 “doubao-main-agent” 断开连接 1 层 撤销 重做 切换视图 3D 隐藏界面 适应视图 自由视角 放大 缩小 向左转 向右转 导出前的小提醒 感谢你使用谷地工坊创作。导出前，请你花一点时间阅读以下提醒。 请你如实介绍作品，并注明参考来源和他人的贡献。如果作品包含 AI 生成内容，也请你按发布平台的要求作出说明。 请你仔细检查地图、标注和文字，让内容传达善意，尊重每个人及不同群体的人格与尊严。 自动检查可以帮助你发现部分问题，但最终内容仍需由你确认。请你对自己导出和分享的内容负责，并遵守发布平台的社区规则。 返回编辑 我已了解，导出"
+ },
+ {
+  "id": "ui-shot",
+  "name": "p10-blueprint-export-notice.png",
+  "note": "blueprint export notice after approval",
+  "file": "p10-blueprint-export-notice.png",
+  "bytes": 367049,
+  "uiText": "正在工作 5:19，2 处改动 外部智能体“doubao-main-agent”的任务 执行应用操作 62 步、2 个物品、7 步失败 查看记录 20 9 5 2 3 外部智能体 “doubao-main-agent” 断开连接 1 层 撤销 重做 切换视图 3D 隐藏界面 适应视图 自由视角 放大 缩小 向左转 向右转 导出前的小提醒 感谢你使用谷地工坊创作。导出前，请你花一点时间阅读以下提醒。 请你如实介绍作品，并注明参考来源和他人的贡献。如果作品包含 AI 生成内容，也请你按发布平台的要求作出说明。 请你仔细检查地图、标注和文字，让内容传达善意，尊重每个人及不同群体的人格与尊严。 自动检查可以帮助你发现部分问题，但最终内容仍需由你确认。请你对自己导出和分享的内容负责，并遵守发布平台的社区规则。 返回编辑 我已了解，导出"
+ },
+ {
+  "id": "approval-prompt",
+  "label": "share-blueprint",
+  "argId": "blueprints.share",
+  "text": "等待外部智能体 5:20，2 处改动 外部智能体“doubao-main-agent”的任务 执行应用操作 63 步、2 个物品、8 步失败 查看记录 20 9 5 2 3 外部智能体 “doubao-main-agent” 断开连接 1 层 撤销 重做 切换视图 3D 隐藏界面 适应视图 自由视角 放大 缩小 向左转 向右转 保存与分享 自己继续 给朋友 地图统计 蓝图 每个蓝图的名称、尺寸、地形和物品 6.8 kB 作者 如果不包含作者，导入的蓝图将显示为匿名 8 B 文件夹 所选蓝图没有可一并导出的文件夹 缩略图 这些蓝图都没有存储缩略图视角 格式化输出 ? 总大小: 6.8 kB 取消 导出"
+ },
+ {
+  "id": "ui-shot",
+  "name": "p10-approval-share-blueprint.png",
+  "note": "approval prompt for blueprints.share",
+  "file": "p10-approval-share-blueprint.png",
+  "bytes": 318824,
+  "uiText": "等待外部智能体 5:20，2 处改动 外部智能体“doubao-main-agent”的任务 执行应用操作 63 步、2 个物品、8 步失败 查看记录 20 9 5 2 3 外部智能体 “doubao-main-agent” 断开连接 1 层 撤销 重做 切换视图 3D 隐藏界面 适应视图 自由视角 放大 缩小 向左转 向右转 保存与分享 自己继续 给朋友 地图统计 蓝图 每个蓝图的名称、尺寸、地形和物品 6.8 kB 作者 如果不包含作者，导入的蓝图将显示为匿名 8 B 文件夹 所选蓝图没有可一并导出的文件夹 缩略图 这些蓝图都没有存储缩略图视角 格式化输出 ? 总大小: 6.8 kB 取消 导出"
+ },
+ {
+  "id": "approval-result",
+  "label": "share-blueprint",
+  "args": {
+   "id": "blueprints.share",
+   "ids": "example-open-air-stage"
+  },
+  "decision": "reject",
+  "clicked": "notfound",
+  "ms": 183,
+  "isError": false,
+  "text": "The blueprint share window is open; nothing was saved.",
+  "uiText": "等待外部智能体 5:20，2 处改动 外部智能体“doubao-main-agent”的任务 执行应用操作 63 步、2 个物品、8 步失败 查看记录 20 9 5 2 3 外部智能体 “doubao-main-agent” 断开连接 1 层 撤销 重做 切换视图 3D 隐藏界面 适应视图 自由视角 放大 缩小 向左转 向右转 保存与分享 自己继续 给朋友 地图统计 蓝图 每个蓝图的名称、尺寸、地形和物品 6.8 kB 作者 如果不包含作者，导入的蓝图将显示为匿名 8 B 文件夹 所选蓝图没有可一并导出的文件夹 缩略图 这些蓝图都没有存储缩略图视角 格式化输出 ? 总大小: 6.8 kB 取消 导出"
+ },
+ {
+  "id": "blueprints.rename",
+  "args": {
+   "blueprint": "missing-blueprint",
+   "name": "x"
+  },
+  "ms": 173,
+  "isError": true,
+  "text": "No blueprint has the id missing-blueprint; blueprints.list gives the ids. Nothing was changed.\n\n(system) This exact call has already failed once with these same arguments, so repeating it again will not help. Look before acting with a sites(...) or fits(...) tool, load_skill for a relevant technique, or ask the user instead of retrying it verbatim."
+ },
+ {
+  "id": "blueprints.export",
+  "args": {
+   "ids": "missing-blueprint"
+  },
+  "ms": 12012,
+  "isError": true,
+  "text": "BRIDGE/RPC ERROR: \"timeout waiting for tools/call\""
+ },
+ {
+  "id": "blueprints.share",
+  "args": {
+   "ids": "missing-blueprint"
+  },
+  "ms": 12014,
+  "isError": true,
+  "text": "BRIDGE/RPC ERROR: \"timeout waiting for tools/call\""
+ },
+ {
+  "id": "blueprints.folder_create",
+  "args": {},
+  "ms": 12014,
+  "isError": true,
+  "text": "BRIDGE/RPC ERROR: \"timeout waiting for tools/call\""
+ },
+ {
+  "id": "planets.duplicate",
+  "args": {
+   "planet": "hexia"
+  },
+  "ms": 15013,
+  "isError": true,
+  "text": "BRIDGE/RPC ERROR: \"timeout waiting for tools/call\""
+ },
+ {
+  "id": "planets.rename",
+  "args": {
+   "planet": "hexia",
+   "name": "x"
+  },
+  "ms": 15006,
+  "isError": true,
+  "text": "BRIDGE/RPC ERROR: \"timeout waiting for tools/call\""
+ },
+ {
+  "id": "planets.switch",
+  "args": {
+   "planet": "hexia"
+  },
+  "ms": 15009,
+  "isError": true,
+  "text": "BRIDGE/RPC ERROR: \"timeout waiting for tools/call\""
+ },
+ {
+  "id": "planets.switch",
+  "args": {
+   "planet": "missing-planet"
+  },
+  "ms": 15020,
+  "isError": true,
+  "text": "BRIDGE/RPC ERROR: \"timeout waiting for tools/call\""
+ },
+ {
+  "id": "app.new",
+  "args": {},
+  "ms": 30099,
+  "isError": true,
+  "text": "BRIDGE/RPC ERROR: \"timeout waiting for tools/call\""
+ },
+ {
+  "id": "ui-shot",
+  "name": "p10-change-planet.png",
+  "note": "Change planet window from app.new",
+  "file": "p10-change-planet.png",
+  "bytes": 487261,
+  "uiText": "1 层 撤销 重做 切换视图 3D 隐藏界面 适应视图 自由视角 放大 缩小 向左转 向右转"
+ }
+]

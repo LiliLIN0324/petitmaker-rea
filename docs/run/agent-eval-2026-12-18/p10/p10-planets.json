@@ -1,0 +1,60 @@
+[
+ {
+  "id": "planets.duplicate",
+  "args": {
+   "planet": "hexia"
+  },
+  "ms": 238,
+  "isError": true,
+  "text": "(system) Not run: this exact call just failed with:\nNo saved planet has the id hexia; planets.list gives the ids. Nothing was changed.\nChange the arguments or the approach; sending it again unchanged will not run."
+ },
+ {
+  "id": "planets.rename",
+  "args": {
+   "planet": "hexia",
+   "name": "x"
+  },
+  "ms": 99,
+  "isError": true,
+  "text": "(system) Not run: this exact call just failed with:\nNo saved planet has the id hexia; planets.list gives the ids. Nothing was changed.\nChange the arguments or the approach; sending it again unchanged will not run."
+ },
+ {
+  "id": "approval",
+  "label": "planets.switch",
+  "text": "改动等待批准 外部智能体“doubao-main-agent”的任务 执行应用操作，共 2 次 未能执行 82 步、2 个物品、16 步失败 查看记录 20 9 5 2 3 4 2 2 2 2 执行应用操作 (换一颗星球：“禾夏”, 会清除撤销记录) 拒绝只会跳过这一步，任务会继续 执行应用操作 (换一颗星球：“禾夏”, 会清除撤销记录) 拒绝只会跳过这一步，任务会继续 批准 拒绝 外部智能体 “doubao-main-agent” 断开连接 1 层 撤销 重做 切换视图 3D 隐藏界面 适应视图 自由视角 放大 缩小 向左转 向右转"
+ },
+ {
+  "id": "planets.switch",
+  "args": {
+   "planet": "hexia"
+  },
+  "ms": 1414,
+  "isError": false,
+  "text": "The user chose not to run this call. Continue without it, or ask what they would prefer."
+ },
+ {
+  "id": "approval",
+  "label": "planets.switch",
+  "text": "改动等待批准 外部智能体“doubao-main-agent”的任务 执行应用操作，共 2 次 未能执行 83 步、2 个物品、16 步失败 查看记录 20 9 5 2 3 4 2 2 2 2 2 执行应用操作 (换一颗星球：“missing-planet”, 会清除撤销记录) 拒绝只会跳过这一步，任务会继续 执行应用操作 (换一颗星球：“missing-planet”, 会清除撤销记录) 拒绝只会跳过这一步，任务会继续 批准 拒绝 外部智能体 “doubao-main-agent” 断开连接 1 层 撤销 重做 切换视图 3D 隐藏界面 适应视图 自由视角 放大 缩小 向左转 向右转"
+ },
+ {
+  "id": "planets.switch",
+  "args": {
+   "planet": "missing-planet"
+  },
+  "ms": 1351,
+  "isError": false,
+  "text": "The user chose not to run this call. Continue without it, or ask what they would prefer."
+ },
+ {
+  "id": "app.new",
+  "ms": 254,
+  "isError": false,
+  "text": "app.new ran."
+ },
+ {
+  "id": "ui-state",
+  "label": "change-planet-window",
+  "text": "等待外部智能体 9:40，2 处改动 外部智能体“doubao-main-agent”的任务 执行应用操作 84 步、2 个物品、16 步失败 查看记录 20 9 5 2 3 4 2 2 2 2 2 外部智能体 “doubao-main-agent” 断开连接 1 层 撤销 重做 切换视图 3D 隐藏界面 适应视图 自由视角 放大 缩小 向左转 向右转 换一颗星球 内置星球 禾夏 塔法 我的星球 新建星球 导入星球 禾夏 13 × 12 个区域 取消 下一步"
+ }
+]

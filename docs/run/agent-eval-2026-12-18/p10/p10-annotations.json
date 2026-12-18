@@ -1,0 +1,489 @@
+[
+ {
+  "label": "ELLIPSE zone",
+  "args": {
+   "kind": "zone",
+   "tag": "reserved",
+   "color": "#818CF8",
+   "size": "s",
+   "clip": "none",
+   "shapes": [
+    {
+     "type": "ellipse",
+     "x1": 136,
+     "y1": 96,
+     "x2": 142,
+     "y2": 101
+    }
+   ]
+  },
+  "ms": 200,
+  "isError": false,
+  "text": "Created zone #11 reserved #818CF8 id=anmxsehymf5cuqy: 34 cells (136,96)-(142,101).",
+  "newIds": [
+   "anmxsehymf5cuqy"
+  ],
+  "detail": "{\"kind\":\"zone\",\"id\":\"anmxsehymf5cuqy\",\"color\":\"#818CF8\",\"size\":\"s\",\"tag\":\"reserved\",\"num\":11,\"cells\":[{\"x\":138,\"y\":96},{\"x\":139,\"y\":96},{\"x\":140,\"y\":96},{\"x\":136,\"y\":97},{\"x\":137,\"y\":97},{\"x\":138,\"y\":97},{\"x\":139,\"y\":97},{\"x\":140,\"y\":97},{\"x\":141,\"y\":97},{\"x\":142,\"y\":97},{\"x\":136,\"y\":98},{\"x\":137,\"y\":98},{\"x\":138,\"y\":98},{\"x\":139,\"y\":98},{\"x\":140,\"y\":98},{\"x\":141,\"y\":98},{\"x\":142,\"y\":98},{\"x\":136,\"y\":99},{\"x\":137,\"y\":99},{\"x\":138,\"y\":99},{\"x\":139,\"y\":99},{\"x\":140,\"y\":99},{\"x\":141,\"y\":99},{\"x\":142,\"y\":99},{\"x\":136,\"y\":100},{\"x\":137,\"y\":100},{\"x\":138,\"y\":100},{\"x\":139,\"y\":100},{\"x\":140,\"y\":100},{\"x\":141,\"y\":100},{\"x\":142,\"y\":100},{\"x\":138,\"y\":101},{\"x\":139,\"y\":101},{\"x\":140,\"y\":101}],\"label\":\"reserved\"}"
+ },
+ {
+  "label": "RING zone",
+  "args": {
+   "kind": "zone",
+   "tag": "reserved",
+   "color": "#38BDF8",
+   "size": "s",
+   "clip": "none",
+   "shapes": [
+    {
+     "type": "ring",
+     "x1": 136,
+     "y1": 102,
+     "x2": 142,
+     "y2": 108,
+     "width": 1
+    }
+   ]
+  },
+  "ms": 229,
+  "isError": false,
+  "text": "Created zone #12 reserved #38BDF8 id=anmxsehzg969hpj: 16 cells (136,102)-(142,108), 8 pieces, touches #11.",
+  "newIds": [
+   "anmxsehzg969hpj"
+  ],
+  "detail": "{\"kind\":\"zone\",\"id\":\"anmxsehzg969hpj\",\"color\":\"#38BDF8\",\"size\":\"s\",\"tag\":\"reserved\",\"num\":12,\"cells\":[{\"x\":138,\"y\":102},{\"x\":139,\"y\":102},{\"x\":140,\"y\":102},{\"x\":137,\"y\":103},{\"x\":141,\"y\":103},{\"x\":136,\"y\":104},{\"x\":142,\"y\":104},{\"x\":136,\"y\":105},{\"x\":142,\"y\":105},{\"x\":136,\"y\":106},{\"x\":142,\"y\":106},{\"x\":137,\"y\":107},{\"x\":141,\"y\":107},{\"x\":138,\"y\":108},{\"x\":139,\"y\":108},{\"x\":140,\"y\":108}],\"label\":\"reserved\"}"
+ },
+ {
+  "label": "BAND zone",
+  "args": {
+   "kind": "zone",
+   "tag": "reserved",
+   "color": "#9BC53D",
+   "size": "none",
+   "clip": "none",
+   "shapes": [
+    {
+     "type": "band",
+     "points": [
+      {
+       "x": 136,
+       "y": 110
+      },
+      {
+       "x": 140,
+       "y": 110
+      },
+      {
+       "x": 144,
+       "y": 113
+      }
+     ],
+     "width": 2
+    }
+   ]
+  },
+  "ms": 197,
+  "isError": false,
+  "text": "Created zone #13 reserved #9BC53D id=anmxsei0307v4wb: 26 cells (136,110)-(145,114).",
+  "newIds": [
+   "anmxsei0307v4wb"
+  ],
+  "detail": "{\"kind\":\"zone\",\"id\":\"anmxsei0307v4wb\",\"color\":\"#9BC53D\",\"size\":\"none\",\"tag\":\"reserved\",\"num\":13,\"cells\":[{\"x\":136,\"y\":110},{\"x\":137,\"y\":110},{\"x\":138,\"y\":110},{\"x\":139,\"y\":110},{\"x\":140,\"y\":110},{\"x\":141,\"y\":110},{\"x\":142,\"y\":110},{\"x\":136,\"y\":111},{\"x\":137,\"y\":111},{\"x\":138,\"y\":111},{\"x\":139,\"y\":111},{\"x\":140,\"y\":111},{\"x\":141,\"y\":111},{\"x\":142,\"y\":111},{\"x\":143,\"y\":111},{\"x\":141,\"y\":112},{\"x\":142,\"y\":112},{\"x\":143,\"y\":112},{\"x\":144,\"y\":112},{\"x\":142,\"y\":113},{\"x\":143,\"y\":113},{\"x\":144,\"y\":113},{\"x\":145,\"y\":113},{\"x\":143,\"y\":114},{\"x\":144,\"y\":114},{\"x\":145,\"y\":114}],\"label\":\"reserved\"}"
+ },
+ {
+  "label": "CUT-shape zone",
+  "args": {
+   "kind": "zone",
+   "tag": "reserved",
+   "color": "#FFD84D",
+   "size": "s",
+   "clip": "none",
+   "shapes": [
+    {
+     "type": "rect",
+     "x1": 136,
+     "y1": 115,
+     "x2": 143,
+     "y2": 121
+    },
+    {
+     "type": "ellipse",
+     "x1": 138,
+     "y1": 117,
+     "x2": 141,
+     "y2": 120,
+     "cut": true
+    }
+   ]
+  },
+  "ms": 315,
+  "isError": false,
+  "text": "Created zone #14 reserved #FFD84D id=anmxsei0s98hx60: 44 cells (136,115)-(143,121), touches #13.",
+  "newIds": [
+   "anmxsei0s98hx60"
+  ],
+  "detail": "{\"kind\":\"zone\",\"id\":\"anmxsei0s98hx60\",\"color\":\"#FFD84D\",\"size\":\"s\",\"tag\":\"reserved\",\"num\":14,\"cells\":[{\"x\":136,\"y\":115},{\"x\":137,\"y\":115},{\"x\":138,\"y\":115},{\"x\":139,\"y\":115},{\"x\":140,\"y\":115},{\"x\":141,\"y\":115},{\"x\":142,\"y\":115},{\"x\":143,\"y\":115},{\"x\":136,\"y\":116},{\"x\":137,\"y\":116},{\"x\":138,\"y\":116},{\"x\":139,\"y\":116},{\"x\":140,\"y\":116},{\"x\":141,\"y\":116},{\"x\":142,\"y\":116},{\"x\":143,\"y\":116},{\"x\":136,\"y\":117},{\"x\":137,\"y\":117},{\"x\":138,\"y\":117},{\"x\":141,\"y\":117},{\"x\":142,\"y\":117},{\"x\":143,\"y\":117},{\"x\":136,\"y\":118},{\"x\":137,\"y\":118},{\"x\":142,\"y\":118},{\"x\":143,\"y\":118},{\"x\":136,\"y\":119},{\"x\":137,\"y\":119},{\"x\":142,\"y\":119},{\"x\":143,\"y\":119},{\"x\":136,\"y\":120},{\"x\":137,\"y\":120},{\"x\":138,\"y\":120},{\"x\":141,\"y\":120},{\"x\":142,\"y\":120},{\"x\":143,\"y\":120},{\"x\":136,\"y\":121},{\"x\":137,\"y\":121},{\"x\":138,\"y\":121},{\"x\":139,\"y\":121},{\"x\":140,\"y\":121},{\"x\":141,\"y\":121},{\"x\":142,\"y\":121},{\"x\":143,\"y\":121}],\"label\":\"reserved\"}"
+ },
+ {
+  "label": "MODE add rect",
+  "id": "anmxsei0s98hx60",
+  "args": {
+   "mode": "add",
+   "shapes": [
+    {
+     "type": "rect",
+     "x1": 144,
+     "y1": 115,
+     "x2": 147,
+     "y2": 119
+    }
+   ],
+   "clip": "none"
+  },
+  "ms": 257,
+  "isError": false,
+  "text": "Updated zone #14 reserved #FFD84D id=anmxsei0s98hx60: 64 cells (136,115)-(147,121), touches #13.",
+  "detail": "{\"kind\":\"zone\",\"id\":\"anmxsei0s98hx60\",\"color\":\"#FFD84D\",\"size\":\"s\",\"tag\":\"reserved\",\"num\":14,\"cells\":[{\"x\":136,\"y\":115},{\"x\":137,\"y\":115},{\"x\":138,\"y\":115},{\"x\":139,\"y\":115},{\"x\":140,\"y\":115},{\"x\":141,\"y\":115},{\"x\":142,\"y\":115},{\"x\":143,\"y\":115},{\"x\":144,\"y\":115},{\"x\":145,\"y\":115},{\"x\":146,\"y\":115},{\"x\":147,\"y\":115},{\"x\":136,\"y\":116},{\"x\":137,\"y\":116},{\"x\":138,\"y\":116},{\"x\":139,\"y\":116},{\"x\":140,\"y\":116},{\"x\":141,\"y\":116},{\"x\":142,\"y\":116},{\"x\":143,\"y\":116},{\"x\":144,\"y\":116},{\"x\":145,\"y\":116},{\"x\":146,\"y\":116},{\"x\":147,\"y\":116},{\"x\":136,\"y\":117},{\"x\":137,\"y\":117},{\"x\":138,\"y\":117},{\"x\":141,\"y\":117},{\"x\":142,\"y\":117},{\"x\":143,\"y\":117},{\"x\":144,\"y\":117},{\"x\":145,\"y\":117},{\"x\":146,\"y\":117},{\"x\":147,\"y\":117},{\"x\":136,\"y\":118},{\"x\":137,\"y\":118},{\"x\":142,\"y\":118},{\"x\":143,\"y\":118},{\"x\":144,\"y\":118},{\"x\":145,\"y\":118},{\"x\":146,\"y\":118},{\"x\":147,\"y\":118},{\"x\":136,\"y\":119},{\"x\":137,\"y\":119},{\"x\":142,\"y\":119},{\"x\":143,\"y\":119},{\"x\":144,\"y\":119},{\"x\":145,\"y\":119},{\"x\":146,\"y\":119},{\"x\":147,\"y\":119},{\"x\":136,\"y\":120},{\"x\":137,\"y\":120},{\"x\":138,\"y\":120},{\"x\":141,\"y\":120},{\"x\":142,\"y\":120},{\"x\":143,\"y\":120},{\"x\":136,\"y\":121},{\"x\":137,\"y\":121},{\"x\":138,\"y\":121},{\"x\":139,\"y\":121},{\"x\":140,\"y\":121},"
+ },
+ {
+  "label": "MODE cut rect",
+  "id": "anmxsei0s98hx60",
+  "args": {
+   "mode": "cut",
+   "shapes": [
+    {
+     "type": "rect",
+     "x1": 144,
+     "y1": 115,
+     "x2": 146,
+     "y2": 117
+    }
+   ],
+   "clip": "none"
+  },
+  "ms": 304,
+  "isError": false,
+  "text": "Updated zone #14 reserved #FFD84D id=anmxsei0s98hx60: 55 cells (136,115)-(147,121), touches #13.",
+  "detail": "{\"kind\":\"zone\",\"id\":\"anmxsei0s98hx60\",\"color\":\"#FFD84D\",\"size\":\"s\",\"tag\":\"reserved\",\"num\":14,\"cells\":[{\"x\":136,\"y\":115},{\"x\":137,\"y\":115},{\"x\":138,\"y\":115},{\"x\":139,\"y\":115},{\"x\":140,\"y\":115},{\"x\":141,\"y\":115},{\"x\":142,\"y\":115},{\"x\":143,\"y\":115},{\"x\":147,\"y\":115},{\"x\":136,\"y\":116},{\"x\":137,\"y\":116},{\"x\":138,\"y\":116},{\"x\":139,\"y\":116},{\"x\":140,\"y\":116},{\"x\":141,\"y\":116},{\"x\":142,\"y\":116},{\"x\":143,\"y\":116},{\"x\":147,\"y\":116},{\"x\":136,\"y\":117},{\"x\":137,\"y\":117},{\"x\":138,\"y\":117},{\"x\":141,\"y\":117},{\"x\":142,\"y\":117},{\"x\":143,\"y\":117},{\"x\":147,\"y\":117},{\"x\":136,\"y\":118},{\"x\":137,\"y\":118},{\"x\":142,\"y\":118},{\"x\":143,\"y\":118},{\"x\":144,\"y\":118},{\"x\":145,\"y\":118},{\"x\":146,\"y\":118},{\"x\":147,\"y\":118},{\"x\":136,\"y\":119},{\"x\":137,\"y\":119},{\"x\":142,\"y\":119},{\"x\":143,\"y\":119},{\"x\":144,\"y\":119},{\"x\":145,\"y\":119},{\"x\":146,\"y\":119},{\"x\":147,\"y\":119},{\"x\":136,\"y\":120},{\"x\":137,\"y\":120},{\"x\":138,\"y\":120},{\"x\":141,\"y\":120},{\"x\":142,\"y\":120},{\"x\":143,\"y\":120},{\"x\":136,\"y\":121},{\"x\":137,\"y\":121},{\"x\":138,\"y\":121},{\"x\":139,\"y\":121},{\"x\":140,\"y\":121},{\"x\":141,\"y\":121},{\"x\":142,\"y\":121},{\"x\":143,\"y\":121}],\"label\":\"reserved\"}"
+ },
+ {
+  "label": "FILL zone",
+  "args": {
+   "kind": "zone",
+   "tag": "reserved",
+   "color": "#2FBF9B",
+   "size": "s",
+   "clip": "unclaimed",
+   "shapes": [
+    {
+     "type": "fill",
+     "x": 140,
+     "y": 122,
+     "x1": 134,
+     "y1": 118,
+     "x2": 148,
+     "y2": 128
+    }
+   ]
+  },
+  "ms": 256,
+  "isError": false,
+  "text": "Created zone #15 reserved #2FBF9B id=anmxsei2b89abrp: 85 cells (134,118)-(148,126), touches #14.",
+  "newIds": [
+   "anmxsei2b89abrp"
+  ],
+  "detail": "{\"kind\":\"zone\",\"id\":\"anmxsei2b89abrp\",\"color\":\"#2FBF9B\",\"size\":\"s\",\"tag\":\"reserved\",\"num\":15,\"cells\":[{\"x\":134,\"y\":118},{\"x\":135,\"y\":118},{\"x\":148,\"y\":118},{\"x\":134,\"y\":119},{\"x\":135,\"y\":119},{\"x\":148,\"y\":119},{\"x\":134,\"y\":120},{\"x\":135,\"y\":120},{\"x\":144,\"y\":120},{\"x\":145,\"y\":120},{\"x\":146,\"y\":120},{\"x\":147,\"y\":120},{\"x\":148,\"y\":120},{\"x\":134,\"y\":121},{\"x\":135,\"y\":121},{\"x\":144,\"y\":121},{\"x\":145,\"y\":121},{\"x\":146,\"y\":121},{\"x\":147,\"y\":121},{\"x\":148,\"y\":121},{\"x\":134,\"y\":122},{\"x\":135,\"y\":122},{\"x\":136,\"y\":122},{\"x\":137,\"y\":122},{\"x\":138,\"y\":122},{\"x\":139,\"y\":122},{\"x\":140,\"y\":122},{\"x\":141,\"y\":122},{\"x\":142,\"y\":122},{\"x\":143,\"y\":122},{\"x\":144,\"y\":122},{\"x\":145,\"y\":122},{\"x\":146,\"y\":122},{\"x\":147,\"y\":122},{\"x\":148,\"y\":122},{\"x\":134,\"y\":123},{\"x\":135,\"y\":123},{\"x\":136,\"y\":123},{\"x\":137,\"y\":123},{\"x\":138,\"y\":123},{\"x\":139,\"y\":123},{\"x\":140,\"y\":123},{\"x\":141,\"y\":123},{\"x\":142,\"y\":123},{\"x\":143,\"y\":123},{\"x\":144,\"y\":123},{\"x\":145,\"y\":123},{\"x\":146,\"y\":123},{\"x\":147,\"y\":123},{\"x\":148,\"y\":123},{\"x\":134,\"y\":124},{\"x\":135,\"y\":124},{\"x\":136,\"y\":124},{\"x\":137,\"y\":124},{\"x\":138,\"y\":124},{\"x\":139,\"y\":124},{\"x\":140,\"y\":124},{\"x\":141,\"y\":124},{\"x\":142,\"y\":124},{\"x\":143,\"y\":124},{\"x\":144,\"y\":124},{\"x\":145,\"y\":124},{\"x\":146,\"y\":124},{\"x\":147,\"y\":124},{\"x\":148,\"y\":124},{\"x\":134,\"y\":125},{\"x\":135,\"y\":125},{\"x\":136,\"y\":125},{\"x\":137,\"y\":125},{\"x\":138,\"y\":125},{\"x\":139,\"y\":125},{\"x\":140,\"y\":125},{\"x\":141,\"y\":125},{\"x\":142,\"y\":125},{\"x\":143,\"y\":125},{\"x\":144,\"y\":125},{\"x\":145,\"y\":125},{\"x\":146,\"y\""
+ },
+ {
+  "label": "CELLS zone",
+  "args": {
+   "kind": "zone",
+   "tag": "reserved",
+   "color": "#FFB347",
+   "size": "s",
+   "clip": "none",
+   "cells": [
+    {
+     "x": 136,
+     "y": 123
+    },
+    {
+     "x": 137,
+     "y": 123
+    },
+    {
+     "x": 137,
+     "y": 124
+    }
+   ]
+  },
+  "ms": 242,
+  "isError": false,
+  "text": "Created zone #16 reserved #FFB347 id=anmxsei33sabr2l: 3 cells (136,123)-(137,124), touches #15.",
+  "newIds": [
+   "anmxsei33sabr2l"
+  ],
+  "detail": "{\"kind\":\"zone\",\"id\":\"anmxsei33sabr2l\",\"color\":\"#FFB347\",\"size\":\"s\",\"tag\":\"reserved\",\"cells\":[{\"x\":136,\"y\":123},{\"x\":137,\"y\":123},{\"x\":137,\"y\":124}],\"num\":16,\"label\":\"reserved\"}"
+ },
+ {
+  "label": "SPLIT zone",
+  "args": {
+   "kind": "zone",
+   "tag": "reserved",
+   "color": "#C969E6",
+   "size": "s",
+   "clip": "none",
+   "split": 2,
+   "axis": "x",
+   "shapes": [
+    {
+     "type": "rect",
+     "x1": 136,
+     "y1": 126,
+     "x2": 143,
+     "y2": 131
+    }
+   ]
+  },
+  "ms": 483,
+  "isError": false,
+  "text": "Created 2 district zones covering 48 cells. Name each by its id with customTag.\n#17 id=anmxsei3toc54mm (136,126)-(143,128) 8x3, 24 cells; levels 0; no water\n#18 id=anmxsei3tpdn8au (136,129)-(143,131) 8x3, 24 cells; levels 0; no water",
+  "newIds": [
+   "anmxsei3toc54mm",
+   "anmxsei3tpdn8au"
+  ],
+  "detail": "{\"kind\":\"zone\",\"id\":\"anmxsei3toc54mm\",\"size\":\"s\",\"tag\":\"reserved\",\"num\":17,\"color\":\"#C969E6\",\"cells\":[{\"x\":136,\"y\":126},{\"x\":137,\"y\":126},{\"x\":138,\"y\":126},{\"x\":139,\"y\":126},{\"x\":140,\"y\":126},{\"x\":141,\"y\":126},{\"x\":142,\"y\":126},{\"x\":143,\"y\":126},{\"x\":136,\"y\":127},{\"x\":137,\"y\":127},{\"x\":138,\"y\":127},{\"x\":139,\"y\":127},{\"x\":140,\"y\":127},{\"x\":141,\"y\":127},{\"x\":142,\"y\":127},{\"x\":143,\"y\":127},{\"x\":136,\"y\":128},{\"x\":137,\"y\":128},{\"x\":138,\"y\":128},{\"x\":139,\"y\":128},{\"x\":140,\"y\":128},{\"x\":141,\"y\":128},{\"x\":142,\"y\":128},{\"x\":143,\"y\":128}],\"label\":\"reserved\"}"
+ },
+ {
+  "label": "FAR route",
+  "args": {
+   "kind": "route",
+   "customTag": "P10探针路线",
+   "color": "#2FBF9B",
+   "points": [
+    {
+     "x": 136,
+     "y": 120
+    },
+    {
+     "x": 140,
+     "y": 120
+    },
+    {
+     "x": 140,
+     "y": 124
+    }
+   ]
+  },
+  "ms": 139,
+  "isError": false,
+  "text": "Created route #2FBF9B id=anmxsei586fg4xe dashed through (136,120) (140,120) (140,124).",
+  "newIds": [
+   "anmxsei586fg4xe"
+  ],
+  "detail": "{\"kind\":\"route\",\"id\":\"anmxsei586fg4xe\",\"color\":\"#2FBF9B\",\"points\":[{\"x\":136,\"y\":120},{\"x\":140,\"y\":120},{\"x\":140,\"y\":124}],\"dashed\":true}"
+ },
+ {
+  "label": "circulation-with-far-route",
+  "text": "visible=true; locked=false.\nZones 18, chips 2, routes 3, measures 1.\nOpen buildable ground 15800 cells: 6% inside zones, 0% inside two or more.\nCirculation: 69 cells in 2 piece(s); beside no fixed landmark (fixed landmarks: __plaza__, facility-station); 7 of 18 other zones touch no circulation (#10 #11 #12 #13 #16 #17 #18).\nParcels (zones besides circulation): 18; by label reserved 8, \"主舞台区\" 1, \"观众席\" 1, \"签到接待\" 1, \"咨询展示\" 1, \"茶歇交流\" 1, \"合影打卡\" 1, \"后台设备\" 1, \"站立交流\" 1, \"南入口\" 1, \"雨天备用棚区\" 1; the largest, #2, holds 21% of their cells. Their edges meet other parcels 28%, circulation 0%, coast or fixed ground 8%, open unplanned ground 63%.\nBuilt: zones holding nothing #11 #12 #13 #14 #15 #16 #17 #18."
+ },
+ {
+  "label": "CHIP create",
+  "args": {
+   "kind": "chip",
+   "tag": "reserved",
+   "color": "#FFD84D",
+   "x": 140,
+   "y": 132
+  },
+  "ms": 187,
+  "isError": false,
+  "text": "Created chip reserved #FFD84D id=anmxsei6hhgjqkj at (140,132).",
+  "newIds": [
+   "anmxsei6hhgjqkj"
+  ],
+  "detail": "{\"kind\":\"chip\",\"id\":\"anmxsei6hhgjqkj\",\"color\":\"#FFD84D\",\"size\":\"m\",\"tag\":\"reserved\",\"x\":140,\"y\":132,\"label\":\"reserved\"}"
+ },
+ {
+  "label": "CHIP move (x,y only)",
+  "id": "anmxsei6hhgjqkj",
+  "args": {
+   "x": 141,
+   "y": 133
+  },
+  "ms": 409,
+  "isError": false,
+  "text": "Updated chip reserved #FFD84D id=anmxsei6hhgjqkj at (141,133).",
+  "detail": "{\"kind\":\"chip\",\"id\":\"anmxsei6hhgjqkj\",\"color\":\"#FFD84D\",\"size\":\"m\",\"tag\":\"reserved\",\"x\":141,\"y\":133,\"label\":\"reserved\"}"
+ },
+ {
+  "label": "CHIP rename (customTag only)",
+  "id": "anmxsei6hhgjqkj",
+  "args": {
+   "customTag": "应急集合点"
+  },
+  "ms": 168,
+  "isError": false,
+  "text": "Updated chip \"应急集合点\" #FFD84D id=anmxsei6hhgjqkj at (141,133).",
+  "detail": "{\"kind\":\"chip\",\"id\":\"anmxsei6hhgjqkj\",\"color\":\"#FFD84D\",\"size\":\"m\",\"tag\":\"custom:tmxsbhcqsdrjcah\",\"x\":141,\"y\":133,\"label\":\"应急集合点\"}"
+ },
+ {
+  "label": "view-probe-plan",
+  "ms": 1798,
+  "isError": false,
+  "images": [
+   {
+    "file": "img/124-view_map.png",
+    "mime": "image/png",
+    "bytes": 62426
+   }
+  ],
+  "text": "Rendered view of region (132,93)-(151,137) attached. Ground here: pieces of ground by land level 0:697; by water level none; waterfall pieces 0. view_map layer \"ground\" shows each level in its own colour."
+ },
+ {
+  "label": "MEASURE diagonal (expect reject)",
+  "args": {
+   "points": [
+    {
+     "x": 96,
+     "y": 108.5
+    },
+    {
+     "x": 99,
+     "y": 109.5
+    }
+   ]
+  },
+  "ms": 373,
+  "isError": true,
+  "text": "Measurement endpoints must share a row or column."
+ },
+ {
+  "label": "MEASURE non-half (expect reject)",
+  "args": {
+   "points": [
+    {
+     "x": 96,
+     "y": 108.2
+    },
+    {
+     "x": 99,
+     "y": 108.2
+    }
+   ]
+  },
+  "ms": 359,
+  "isError": true,
+  "text": "At least two valid points are required."
+ },
+ {
+  "label": "MEASURE zero-length (expect reject)",
+  "args": {
+   "points": [
+    {
+     "x": 96,
+     "y": 108.5
+    },
+    {
+     "x": 96,
+     "y": 108.5
+    }
+   ]
+  },
+  "ms": 234,
+  "isError": false,
+  "text": "Created measure #FFD84D id=anmxsei9zmj82nk (96,108.5)-(96,108.5)."
+ },
+ {
+  "label": "cleanup-remove",
+  "id": "anmxsei6hhgjqkj",
+  "ms": 255,
+  "isError": false,
+  "text": "Removed annotation anmxsei6hhgjqkj."
+ },
+ {
+  "label": "cleanup-remove",
+  "id": "anmxsei586fg4xe",
+  "ms": 266,
+  "isError": false,
+  "text": "Removed annotation anmxsei586fg4xe."
+ },
+ {
+  "label": "cleanup-remove",
+  "id": "anmxsei3tpdn8au",
+  "ms": 355,
+  "isError": false,
+  "text": "Removed annotation anmxsei3tpdn8au."
+ },
+ {
+  "label": "cleanup-remove",
+  "id": "anmxsei3toc54mm",
+  "ms": 333,
+  "isError": false,
+  "text": "Removed annotation anmxsei3toc54mm."
+ },
+ {
+  "label": "cleanup-remove",
+  "id": "anmxsei33sabr2l",
+  "ms": 496,
+  "isError": false,
+  "text": "Removed annotation anmxsei33sabr2l."
+ },
+ {
+  "label": "cleanup-remove",
+  "id": "anmxsei2b89abrp",
+  "ms": 370,
+  "isError": false,
+  "text": "Removed annotation anmxsei2b89abrp."
+ },
+ {
+  "label": "cleanup-remove",
+  "id": "anmxsei0s98hx60",
+  "ms": 202,
+  "isError": false,
+  "text": "Removed annotation anmxsei0s98hx60."
+ },
+ {
+  "label": "cleanup-remove",
+  "id": "anmxsei0307v4wb",
+  "ms": 347,
+  "isError": false,
+  "text": "Removed annotation anmxsei0307v4wb."
+ },
+ {
+  "label": "cleanup-remove",
+  "id": "anmxsehzg969hpj",
+  "ms": 239,
+  "isError": false,
+  "text": "Removed annotation anmxsehzg969hpj."
+ },
+ {
+  "label": "cleanup-remove",
+  "id": "anmxsehymf5cuqy",
+  "ms": 248,
+  "isError": false,
+  "text": "Removed annotation anmxsehymf5cuqy."
+ },
+ {
+  "label": "final-annotations",
+  "ids": [
+   "anmxsbhbkudceu7z",
+   "anmxsbhbrxddecl0",
+   "anmxsbhbwkde2qn4",
+   "anmxsbhbyddfjp12",
+   "anmxsbhc3hdgqi73",
+   "anmxsbhc6rdhuwgw",
+   "anmxsbhc94di0fwy",
+   "anmxsbhcaxdjrz1o",
+   "anmxsbhci0dkm0dw",
+   "anmxsbhcm4dm87l4",
+   "anmxsbhcnidohi3r",
+   "anmxsbhcoydqa6mq",
+   "anmxsbhcqsdstcpl",
+   "anmxsbhcsqduaewv",
+   "anmxsbhctmdvw8jb",
+   "anmxsei9zmj82nk"
+  ],
+  "count": 16,
+  "text": "visible=true; locked=false.\nZones 10, chips 2, routes 2, measures 2.\nOpen buildable ground 15800 cells: 5% inside zones, 0% inside two or more.\nCirculation: 60 cells in 1 piece(s); beside no fixed landmark (fixed landmarks: __plaza__, facility-station); 1 of 10 other zones touch no circulation (#10).\nParcels (zones besides circulation): 10; by label \"主舞台区\" 1, \"观众席\" 1, \"签到接待\" 1, \"咨询展示\" 1, \"茶歇交流\" 1, \"合影打卡\" 1, \"后台设备\" 1, \"站立交流\" 1, \"南入口\" 1, \"雨天备用棚区\" 1; the largest, #2, holds 28% of their cells. Their edges meet other parcels 32%, circulation 0%, coast or fixed ground 0%, open unplanned ground 68%.\nBuilt: every zone holds something.\n#1 \"主舞台区\" #FF7BAE id=anmxsbhbkudceu7z: 75 cells (91,99)-(105,103), touches #3 #7; holds 5 decoration (44% of its cells built)\n#2 \"观众席\" #38BDF8 id=anmxsbhbrxddecl0: 2"
+ }
+]

@@ -147,6 +147,7 @@
     <p><strong>补充轮 P7 回到我们自己的活动：</strong>一场“草地音乐会 + 周末市集”用 69 件物料在 1.7 秒内搭成、8 个分区上色到 plan 层，一步 undo 即还原；但 <code>evaluate_map</code> 对活动搭建完全无感（建前建后都是 4/10）。51 项对抗测试则挖出 <code>clear_area</code> 指向锁定地标会阻塞约 9 分钟、高 elevation 刷山“部分回退但保留 9 格”、customTag 上限 24 字且移区后残留登记等边界。</p>
     <p><strong>加试 P8 换成我们自己的活动：</strong>Grok Bot Meetup 100 座在新建平地地图上用 146 件物件、3 段脚本 0 拒绝搭成，9 个分区 + 1 条四点动线全部落地；但 <code>evaluate_map</code> 仍是 1.7/10、<code>check_build</code> 仍误报镜像，且大矩形 <code>toward</code> 批量定向会把远处椅子转错方向，必须显式 <code>rot</code>。</p>
     <p><strong>P9 再把方案改到能看：</strong>清空 P8 后，在 32×22=704㎡（对应 703㎡ 红线）里重建 161 件物件：100 座拆成左右两块 5×10、加 3 格中轴与东西侧通道，茶歇增到 6 桌，南入口放拱门，9 个主场地分区全部接上两条动线；还首次跑通 <code>polygon</code> 分区、<code>measure</code> 测距、<code>chip</code> 标签，并在红线外画了 83 格“雨天备用棚区”。代价是行距压到 1 格、舞美仍小、<code>evaluate_map</code> 依旧 1.7/10。</p>
+    <p><strong>收尾 P10 把手脚和内置大脑一起跑通：</strong>在同一张 161 件地图上补测 66 条应用动作 / 蓝图 / 星球、10 类标注进阶和内置智能体。界面开关、镜头、图层、帮助、导出窗、缩略图都能调；全屏被浏览器拒绝，导出 JSON/图片只开窗不下载，蓝图导出要过“批准→读 6 秒提醒→确认”三道人工门（实际 12.7 秒才落盘）。内置智能体接 OpenRouter 的 DeepSeek V4.1 Flash 1214：只读盘点 9 秒答对 10 分区 / 2 动线 / 2 标签 / 1 测距 / 舞台 75 格；让它在 (120,118) 放一个垃圾桶 11 秒完成、1 步 1 件、没弹审批，点“撤回到任务开始前”后回到 161 件 / 15 标注。顺手挖出 3 个边界问题：图层锁定没拦住 <code>run_script</code> 写入、零长度测距被接受、重复失败调用会被系统拦截。</p>
   </div>
 
   <div class="meta">
@@ -157,12 +158,13 @@
     <span><b>补充轮 P7</b> 草地音乐会+市集 69 件实搭 · 8 个分区标注 · 51 项对抗/边界用例</span>
     <span><b>加试 P8</b> Grok Bot Meetup 100 座 · 146 件 · 9 分区 + 1 动线 · 新建平地地图</span>
     <span><b>改造 P9</b> 704㎡ · 161 件 · 100 座拆双区 + 中轴 · 10 分区 + 2 动线 + 1 测距 + 2 标签</span>
+    <span><b>收尾 P10</b> 66 条动作/蓝图/星球 · 标注进阶 10 类形状 · 内置 DeepSeek 只读 9s + 写入 11s 并撤回</span>
   </div>
 
   <div class="kpis">
     <div class="kpi"><div class="n">42<small>个工具</small></div><div class="l">16 只读 + 26 写入；协议层、只读层、写入层全部实测</div></div>
     <div class="kpi"><div class="n">16<small>份资源</small></div><div class="l">约 11.3 万字符手册：规则、属性、目录、脚本套件、10 个技能</div></div>
-    <div class="kpi amber"><div class="n">677<small>次调用</small></div><div class="l">首轮 228 次；P7 +312；P8 +68；P9 +65 次（p50 54ms / p90 262ms）</div></div>
+    <div class="kpi amber"><div class="n">873<small>次调用</small></div><div class="l">首轮 228 · P7 +312 · P8 +68 · P9 +65 · P10 +196（p50 200ms / p90 638ms）</div></div>
     <div class="kpi rose"><div class="n">7,752<small>请求</small></div><div class="l">dev 首载请求数，桌面 load 24.2s；console error 0</div></div>
   </div>
 
@@ -183,6 +185,7 @@
     <a href="#s14"><b>14</b>对抗性边界</a>
     <a href="#s15"><b>15</b>风险与未测</a>
     <a href="#s16"><b>16</b>复现与证据</a>
+    <a href="#s17"><b>17</b>P10 收尾</a>
   </nav>
 </header>
 
@@ -201,6 +204,7 @@
         <li><b>撤销/重做</b>：脚本粒度回滚（一次脚本一条 undo）精确恢复基线三路哈希；5 段脚本 57 条写入可一键撤销与重做。</li>
         <li><b>应用动作与前端</b>：2D/3D 切换、视角场景、图层网格、语言、注释显隐全部生效且可复原；2D/3D 页面在无头 Chromium 中渲染成功，console error 0。</li>
         <li><b>活动场景（P7）</b>：草地音乐会+周末市集一次脚本搭出 69 件（舞台、2 音箱、18 观众椅、10 摊位、导视牌、3 垃圾桶（2 城市+1 木质）、移动卫生间、4 圆桌+4 伞、2 帐篷、8 组灯串），0 条被拒，1667ms 落成（首次含自检 3389ms）；8 个分区标注全部上色，undo 1 步 593ms 复原；批量 scatter 30 把椅子 269ms，<code>set('market'/'campfire')</code> 各成套 8 件 1.2–1.6s。</li>
+        <li><b>收尾 P10 以内置智能体闭环</b>：内置 DeepSeek V4.1 Flash 1214 只读盘点 9 秒答对（10 分区 / 2 动线 / 2 标签 / 1 测距 / 主舞台 75 格），未改地图；写入任务“在 (120,118) 放一个垃圾桶”11 秒完成，1 步 1 件，没弹审批；点“撤回到任务开始前”后显示“1 步已撤回”，复核回到 161 件 / 15 标注，目标格为空。</li>
       </ul>
     </div>
     <div class="panel warn">
@@ -213,7 +217,8 @@
         <li><b>注释层显隐不被地图 undo 管</b>：实测一次搭建后注释层被收起（visible=false），需 <code>run_app_action view.annotations on=true</code> 开回。</li>
         <li><b>对抗夹测的硬边界（P7）</b>：<code>clear_area</code> 指向锁定地标时 60s 未返回，并拖住同标签页后续调用约 9 分钟（地图无变化）；<code>paint_terrain</code> 高 elevation 可返回“PARTIALLY REVERTED … 保留 9 格”，需 undo 或检查后再重试；<code>customTag</code> 上限 24 字且移区后标签名留在登记行；脚本 print 约 6,000 字符被截断；小数坐标 55.5 也能落位。</li>
         <li><b>活动验收别用错尺子</b>：69 件活动搭建前后 <code>evaluate_map</code> 都是 4/10；<code>check_build</code> 会把近似对称的布局当成“本应镜像”报 88 格差异——验收要看物件清单、分区回执与渲染图。</li>
-        <li><b>未测边界</b>：会弹窗/导出的 12+ 应用动作未点（避免打扰用户界面）；生产构建与部署未评；上游单测另有 38 例失败（多为重负载超时类，见第 15 节）。</li>
+        <li><b>未测边界</b>：P10 已补测 66 条导出/蓝图/星球/界面动作与内置智能体；全屏需用户手势被浏览器拒绝，导出 JSON/图片只开窗不下载，蓝图导出有三重人工门；keymap.*、share.range_set 等少数动作仍未点；生产构建与部署未评；上游单测另有 38 例失败（多为重负载超时类，见第 15 节）。</li>
+        <li><b>P10 新发现的守卫缺口</b>：<code>view.layer_locked on=true</code> 返回“Layer 1 is now locked.”后，<code>run_script put</code> 仍把垃圾桶写进锁定层；零长度测距被接受；非 0.5 步长测距报错文案误写成“At least two valid points are required.”。</li>
       </ul>
     </div>
   </div>
@@ -246,7 +251,7 @@
   </table></div>
 
   <h3>测评方法</h3>
-  <p>六个阶段串行执行，全部走真实 live 连接，不 mock、不写死结果。每阶段输出 JSON 摘要与原始记录（<code>docs/run/agent-eval-2026-12-18/</code>），每次工具调用都记入 <code>transcript.jsonl</code>。</p>
+  <p>首轮六阶段 + 四轮扩围串行执行，全部走真实 live 连接，不 mock、不写死结果。每阶段输出 JSON 摘要与原始记录（<code>docs/run/agent-eval-2026-12-18/</code>），每次工具调用都记入各阶段 transcript。</p>
   <div class="tbl-wrap"><table>
     <tr><th>阶段</th><th>内容</th><th>主要产物</th></tr>
     <tr><td><b>P1 协议层</b></td><td>initialize / tools/list / resources/list、16 份资源全文读取、只读元工具、3 类错误处理</td><td><code>p1_summary.json</code>、<code>tools.json</code>、<code>res/*.txt</code></td></tr>
@@ -256,6 +261,9 @@
     <tr><td><b>P5 应用动作</b></td><td>15 个 run_app_action 正向调用 + 6 个负例，前后对比应用状态与地图资源</td><td><code>p5_summary.json</code>、<code>app-actions.json</code></td></tr>
     <tr><td><b>P6 前端</b></td><td>Playwright 无头 Chromium 打开 127.0.0.1:5199：桌面 1440×900 与移动 390×844 加载、2D/3D 渲染、console/网络统计、截图</td><td><code>p6_summary.json</code>、<code>p6b/c/d_summary.json</code>、<code>img/fe-*.png</code></td></tr>
     <tr><td><b>P7 活动与对抗（补充轮）</b></td><td>活动向物料目录盘点；草地音乐会+周末市集 69 件实搭 + 8 个分区标注；51 项参数校验/标注/脚本沙箱/物件地形/组合器对抗用例；scatter 30 椅与 <code>set('market'/'campfire')</code></td><td><code>p7-event-summary.json</code>、<code>p7-event-build.txt</code>、<code>p7-adversarial-part1-transcript.json</code>、<code>p7-adversarial-part2-summary.json</code>、<code>p7-catalog-*.txt</code></td></tr>
+    <tr><td><b>P8 活动实搭（扩围）</b></td><td>新建平地地图；Grok Bot Meetup 100 座三段脚本 146 件、9 分区 + 1 动线；2D/3D 实拍</td><td><code>p8/</code> 全套证据</td></tr>
+    <tr><td><b>P9 改造（扩围）</b></td><td>清空重排 704㎡：161 件、10 分区（含红线外备用棚区）、2 动线、1 测距、2 标签；polygon / measure / chip 首测</td><td><code>p9/</code> 全套证据</td></tr>
+    <tr><td><b>P10 收尾（扩围）</b></td><td>66 条应用动作（界面/镜头/图层/帮助/导出窗/缩略图）、蓝图 60 例列表与三重门导出、星球列表与拒绝路径、标注进阶 10 类形状/组合/拆分/flood/chip 改移/测距边界、图层与标注锁对抗、内置 DeepSeek 只读与写入任务并撤回</td><td><code>p10/</code> 全套证据</td></tr>
   </table></div>
 
   <h3>基线地图（测试前后必须一致）</h3>
@@ -880,7 +888,10 @@ sites ramp: []</code></pre>
     <li><b>评分器不是验收标准。</b>evaluate_map 是整岛启发式（连空岛都 4/10，局部建成 5 处仍是 4/10），只能当找漏的提示；单件验收看 <code>check_build</code> 与 <code>check()</code> 文本。</li>
     <li><b>主线程会抖。</b>用户本人操作时单次读取可到 4.8s；批量脚本前最好确认标签页空闲或提示用户不要同时操作。</li>
     <li><b>dev 态慢 ≠ 生产慢。</b>本轮所有前端数字来自 Vite dev server；要评真实首屏需做生产构建（本轮未做，避免写上游仓库 dist）。</li>
-    <li><b>未点开的动作：</b>app.new、app.export_json、app.export_image、app.help、app.menu、window.status/open/close、blueprints.*（10 个）、planets.switch/duplicate、keymap.*、share.range_set、export.illustration 等 12+ 个“会开窗/会改持久库/会导出”的动作未实测，避免打扰正在打开标签页的用户；它们的存在与参数由 list_app_actions 返回。</li>
+    <li><b>P10 补测后的动作边界：</b>原先未点开的 app.new、app.export_json、app.export_image、app.help、app.menu、blueprints.*、planets.* 等已在第 17 节补测；但仍有限制——<code>view.fullscreen on=true</code> 被浏览器拒绝（需用户自己按键），<code>app.export_json / app.export_image</code> 只打开“保存与分享”窗、工具调用本身不下载，<code>blueprints.export</code> 有三重人工门，<code>blueprints.save</code> 需先在 Blueprint 模式画框确认，<code>planets.switch</code> 会清撤销史且本轮只验证了拒绝路径；keymap.*、share.range_set 等少数动作仍未实测。</li>
+    <li><b>P10 发现的三个守卫缺口：</b>①<code>view.layer_locked layer=1 locked=true</code> 回“Layer 1 is now locked.”，但随后 <code>run_script put('decoration-urban-trash-can',120,118)</code> 仍成功创建物件（解锁后同一 put 才被 <code>V-PLACE-OVERLAP</code> 拒绝）——层锁定没拦住 Agent 写入，或至少消息与行为不一致；②零长度测距 (96,108.5)-(96,108.5) 被接受并创建标注，清理后才恢复；③非 0.5 步长测距被拒但文案误写成 “At least two valid points are required.”。</li>
+    <li><b>P10 审批与拒绝语义：</b>蓝图导出先出“改动等待批准”，批准后再出“导出前的小提醒”，需等 6 秒倒计时变为“我已了解，导出”并点击，整次调用才返回成功（实测 12,728ms，“1 blueprint written to one file, which the browser downloaded.”）；不点会挂到 30/45/60s 超时。<code>planets.switch</code> 点“拒绝”返回 <b>isError=false</b> + “The user chose not to run this call.”——接入方不能把 isError=false 当执行成功。重复完全相同的失败调用还会被系统拦截（“Not run: this exact call just failed…”），重试必须换参数或换方法。</li>
+    <li><b>P10 内置智能体的监督边界：</b>监督方式为“关键节点”时，只读任务不触发审批；单物件写入（1 步 1 件）也未弹审批直接执行，任务卡片给“撤回到任务开始前”的单步撤回。实测内置模型还会读到历史任务上下文（它自述“之前有一个测试也放在那里，已删除”），说明任务记录/历史会进上下文；内置智能体与外部 MCP 互斥连接，切回外部后本轮已复核回到 161 件 / 15 标注。</li>
     <li><b>活动验收别只看评分：</b>69 件活动物件落成前后 <code>evaluate_map</code> 都是 4/10；<code>check_build</code> 对近似对称的布局会报“85% 像镜像、88 格不同”的误报。请以“逐条脚本回执 + 分区盘点 + 渲染图”为准，不要用村落美化评分来决定活动方案好坏。</li>
     <li><b>失败后的“部分回退”要核对：</b><code>paint_terrain</code> elevation 9 刷山返回 isError=true 但保留了 9 格并提示 PARTIALLY REVERTED + [V-MTN-03]，需 undo 1 才回到基线；别把 isError=true 直接当成“什么都没变”。</li>
     <li><b>谨慎对锁定地标调用 clear_area：</b>一次指向地标的 <code>clear_area</code> 60s 超时并拖住同一标签页后续调用约 9 分钟（live_connect 期间仍回“已连接”，地图未变）。接入时要设短超时、保留恢复等待，并避免把 clear_area 用在拿不准的区域。</li>
@@ -902,13 +913,15 @@ sites ramp: []</code></pre>
     <tr><td><code>p7-window-entries.json</code> · <code>p7-catalog-A/B/items/probe.txt</code></td><td>P7 全部 395 条流水索引；活动向目录盘点原始输出与 print 截断样张（62,217 收 6,155 字节）</td></tr>
     <tr><td><code>p8/p8-grok-build.json</code> · <code>p8-grok-zones.json</code> · <code>p8-grok-annotations.txt</code> · <code>p8-grok-verify.txt</code> · <code>p8-transcript.jsonl</code></td><td>P8 Grok Bot Meetup 100 座：新建平地地图三路基线哈希、三段构建回执、9 分区 + 1 route 全文盘点、146 件物件逐件朝向复核、68 次工具调用流水</td></tr>
     <tr><td><code>p9/p9-build.json</code> · <code>p9-zones.json</code> · <code>p9-annotations.txt</code> · <code>p9-verify.txt</code> · <code>p9-cleared.json</code> · <code>p9-transcript.jsonl</code></td><td>P9 704㎡ 改造：清空 146 件的 remove 回执、三段重建脚本、10 分区 + 2 route + 2 chip + 1 measure 盘点、161 件逐件朝向复核、65 次工具调用流水</td></tr>
+    <tr><td><code>p10/p10-transcript.jsonl</code> · <code>p10-actions.json</code> · <code>p10-blueprints-planets.json</code> · <code>p10-blueprint-export-e2e.json</code> · <code>p10-blueprint-export-success.json</code> · <code>p10-planets.json</code></td><td>P10 动作/蓝图/星球：196 条工具调用流水（24 条预期内错误/审批超时）、66 条动作扫测含截图与回执、60 条蓝图列表与三重门导出全过程、星球列表与拒绝路径</td></tr>
+    <tr><td><code>p10/p10-annotations.json</code> · <code>p10-final-verify.json</code> · <code>p10-builtin-readonly-states.jsonl</code> · <code>p10-builtin-write-states.jsonl</code> · <code>p10-builtin-write-summary.json</code> · <code>p10-builtin-key-states.json</code></td><td>P10 标注进阶（ellipse/ring/band/cut/add/cut/flood/cells/split/route/chip/measure 边界）与清理；收尾复核 165 采样 / 161 去重物件 / 15 标注 / 目标格为空；内置智能体只读与写入逐步状态、撤回记录与摘要</td></tr>
     <tr><td><code>p1_summary.json</code> · <code>p2_summary.json</code> · <code>p3_summary.json</code> · <code>p4_summary.json</code> · <code>p5_summary.json</code></td><td>P1–P5 各阶段结构化摘要与全文回执</td></tr>
     <tr><td><code>p6_summary.json</code> · <code>p6b/c/d_summary.json</code></td><td>前端四轮无头浏览器测量的原始指标（加载、请求、console、按钮、画布）</td></tr>
     <tr><td><code>tools.json</code> · <code>resources-list.json</code> · <code>app-actions.json</code></td><td>42 工具 schema、16 资源清单、64 应用动作全量 JSON</td></tr>
     <tr><td><code>res/*.txt</code></td><td>16 份资源全文（map / rules / traits / catalog / script / skills×11）</td></tr>
     <tr><td><code>p3-*.txt</code> · <code>p3_baseline.json</code> · <code>p4_baseline.json</code> · <code>latency-stats.json</code></td><td>构造器脚本回执、基线快照、时延统计</td></tr>
-    <tr><td><code>img/*.png</code>（节选见图 A/B、图 3/4 与图 2，以及 P7 图 5–10、P8 图 11–13、P9 图 14–16）</td><td>证据目录共 26 张配图：首轮 12 张 + P7 6 张 + P8 4 张（含 2D/3D 实拍）+ P9 4 张（plan 裁剪/全图 + 2D/3D 实拍），全部已上传平台图床</td></tr>
-    <tr><td>评测脚手架（Agent 工作区 <code>eval/pm_live.mjs</code> 与 <code>p1–p8</code> 脚本）</td><td>可复跑的 Node 脚手架：callTool / readResource / 自动写 transcript / 图片落盘；P7 含 <code>p7_event2.mjs</code>、<code>p7_adversarial.mjs</code>、<code>p7_adv2.mjs</code>、<code>p7_stats.mjs</code> 等；P8 含 <code>p8_live.mjs</code>、<code>p8_ui_server.mjs</code>、<code>p8_grok_build.mjs</code>、<code>p8_grok_zones.mjs</code>、<code>p8_grok_verify.mjs</code>；P9 含 <code>p9_live.mjs</code>、<code>p9_probe.mjs</code>、<code>p9_shape_probe.mjs</code>、<code>p9_clear.mjs</code>、<code>p9_build_v2.mjs</code>、<code>p9_zones_v2.mjs</code>、<code>p9_verify.mjs</code>、<code>p9_shots.mjs</code></td></tr>
+    <tr><td><code>img/*.png</code>（节选见图 A/B、图 3/4 与图 2，以及 P7 图 5–10、P8 图 11–13、P9 图 14–16、P10 图 17–25）</td><td>证据目录共 35 张配图：首轮 12 张 + P7 6 张 + P8 4 张（含 2D/3D 实拍）+ P9 4 张（plan 裁剪/全图 + 2D/3D 实拍）+ P10 9 张（界面动作/导出窗/蓝图审批与提醒/换星球/标注探针/内置智能体只读、写入与撤回），全部已上传平台图床</td></tr>
+    <tr><td>评测脚手架（Agent 工作区 <code>eval/pm_live.mjs</code> 与 <code>p1–p10</code> 脚本）</td><td>可复跑的 Node 脚手架：callTool / readResource / 自动写 transcript / 图片落盘；P7 含 <code>p7_event2.mjs</code>、<code>p7_adversarial.mjs</code>、<code>p7_adv2.mjs</code>、<code>p7_stats.mjs</code> 等；P8 含 <code>p8_live.mjs</code>、<code>p8_ui_server.mjs</code>、<code>p8_grok_build.mjs</code>、<code>p8_grok_zones.mjs</code>、<code>p8_grok_verify.mjs</code>；P9 含 <code>p9_live.mjs</code>、<code>p9_probe.mjs</code>、<code>p9_shape_probe.mjs</code>、<code>p9_clear.mjs</code>、<code>p9_build_v2.mjs</code>、<code>p9_zones_v2.mjs</code>、<code>p9_verify.mjs</code>、<code>p9_shots.mjs</code>；P10 含 <code>p10_live.mjs</code>、<code>p10_probe.mjs</code>、<code>p10_actions.mjs</code>、<code>p10_blueprint_flow.mjs</code>、<code>p10_blueprint_export_e2e.mjs</code>、<code>p10_blueprint_export_success.mjs</code>、<code>p10_planets.mjs</code>、<code>p10_annotations.mjs</code>、<code>p10_verify.mjs</code>、<code>p10_verify_regions.mjs</code>、<code>p10_connect_provider.mjs</code>、<code>p10_builtin_readonly.mjs</code>、<code>p10_builtin_write.mjs</code>、<code>p10_pair_back.mjs</code></td></tr>
   </table></div>
 
   <h3>复现要点</h3>
@@ -916,22 +929,137 @@ sites ramp: []</code></pre>
     <li>起前端：在 PetitMaker 仓库执行 <code>npm run dev -- --host 127.0.0.1 --port 5199</code>（本机必须显式绑 127.0.0.1，否则 Vite 只监听 ::1）。</li>
     <li>起 MCP：<code>node node_modules/petitmaker-mcp/petitmaker-mcp.mjs --dev</code>（<code>--dev</code> 放行本机 origin），以 JSON-RPC 走 initialize → tools/list → resources/list。</li>
     <li>连接：调 <code>live_connect</code> 拿配对链接/码，在已打开的 127.0.0.1:5199 标签页里确认；返回 “A PetitMaker tab is connected.” 后即可调工具。</li>
-    <li>评测：依次跑 P1–P9；写测试前后用 <code>get_objects</code> + <code>get_annotations</code> + <code>petitmaker://map</code> 三路哈希核对基线；P1–P7 结束前 <code>undo</code> 并确认注释层 visible=true。重跑 P7 对抗脚本前建议跳过指向锁定地标的 <code>clear_area</code> 用例（会再次触发约 9 分钟阻塞）。P8 另建平地新图：<code>从平地开始</code> → 用 UI 配对码把无头标签页接上桥 → 跑 <code>p8_grok_build.mjs</code>、<code>p8_grok_zones.mjs</code>、<code>p8_grok_verify.mjs</code>。P9 在同一张新图上清空重排：<code>p9_clear.mjs</code> → <code>p9_build_v2.mjs</code> → <code>p9_zones_v2.mjs</code> → <code>p9_verify.mjs</code> → <code>p9_shots.mjs</code>；P9 的 161 件成品与 10 分区保留在独立档案 <code>p8-flat-profile</code>。</li>
+    <li>评测：依次跑 P1–P10；写测试前后用 <code>get_objects</code> + <code>get_annotations</code> + <code>petitmaker://map</code> 三路哈希核对基线；P1–P7 结束前 <code>undo</code> 并确认注释层 visible=true。重跑 P7 对抗脚本前建议跳过指向锁定地标的 <code>clear_area</code> 用例（会再次触发约 9 分钟阻塞）。P8 另建平地新图：<code>从平地开始</code> → 用 UI 配对码把无头标签页接上桥 → 跑 <code>p8_grok_build.mjs</code>、<code>p8_grok_zones.mjs</code>、<code>p8_grok_verify.mjs</code>。P9 在同一张新图上清空重排：<code>p9_clear.mjs</code> → <code>p9_build_v2.mjs</code> → <code>p9_zones_v2.mjs</code> → <code>p9_verify.mjs</code> → <code>p9_shots.mjs</code>；P9 的 161 件成品与 10 分区保留在独立档案 <code>p8-flat-profile</code>。</li>
+    <li>P10：起自建 Playwright UI 控制服务（9493，<code>P8_PROFILE=p8-flat-profile</code>），确保 Vite 5199、桥 9492 与无头标签页已配对；依次跑 <code>p10_actions.mjs</code>、<code>p10_blueprint_flow.mjs</code>、<code>p10_blueprint_export_e2e.mjs</code>、<code>p10_blueprint_export_success.mjs</code>、<code>p10_planets.mjs</code>、<code>p10_annotations.mjs</code>、<code>p10_clean_measure.mjs</code>、<code>p10_verify.mjs</code>、<code>p10_verify_regions.mjs</code>。蓝图导出需人工按提示点“批准→等 6 秒倒计时→我已了解，导出”；星球切换只验证到“拒绝”审批。内置智能体：断开外部 → 在“智能体设置”用 API 密钥连接 OpenRouter 并选 DeepSeek V4.1 Flash 1214 → 跑 <code>p10_builtin_readonly.mjs</code> 与 <code>p10_builtin_write.mjs</code> → 点“撤回到任务开始前”并确认；如要再回外部 MCP，重新用“连接外部智能体”输入当前桥配对码（<code>p10_pair_back.mjs</code>）。</li>
   </ol>
 
   <div class="launch">
     <div class="launch-info">
       <b>本机谷地工坊</b>
-      <span>http://127.0.0.1:5199/ · 真项目真地图 · P1–P7 写入均已撤销、基线地图未动；P8 初版已被 P9 覆盖，P9 改造版（704㎡ · 161 件 · 10 分区 + 2 动线）保留在测试无头档案 p8-flat-profile，不影响原 Chrome 地图</span>
+      <span>http://127.0.0.1:5199/ · 真项目真地图 · P1–P7 写入均已撤销、基线地图未动；P8 初版已被 P9 覆盖；P10 应用动作与标注探针已复原、内置智能体写入已撤回；P9/P10 最终态（704㎡ · 161 件 · 10 分区 + 2 动线 + 1 测距 + 2 标签）保留在测试无头档案 p8-flat-profile，不影响原 Chrome 地图</span>
     </div>
     <a class="launch-btn" href="http://127.0.0.1:5199/" target="_blank" rel="noopener">打开谷地工坊 →</a>
   </div>
 </section>
 
+<!-- ================= 17 ================= -->
+<section class="sec" id="s17">
+  <div class="sec-head"><div class="no">17</div><h2>收尾 P10：导出 / 蓝图 / 星球、标注进阶与内置智能体闭环</h2><div class="kicker">P10 · AGENT RUNTIME</div></div>
+
+  <p>P10 继续在同一张 704㎡ / 161 件 / 15 条标注的测试地图上做，全部真界面、真连接、真回执；不 mock、不写死结果，失败与异常也照单记录。本节分三块：应用动作与蓝图/星球、标注进阶与锁对抗、内置智能体（OpenRouter · DeepSeek V4.1 Flash 1214）只读与写入闭环。收尾复核：<b>161 件物件、15 条标注（10 zone + 2 route + 2 chip + 1 measure）、目标格 (119,117)-(121,119) 无对象</b>，内置智能体写入已撤回。</p>
+
+  <div class="kv">
+    <div><b>66 条</b><span>P10 动作扫测记录（含截图 / 状态探测）</span></div>
+    <div><b>12,728ms</b><span>蓝图导出走完“批准 → 6 秒提醒 → 确认”的实测耗时</span></div>
+    <div><b>0:09 / 0:11</b><span>内置智能体只读盘点 / 单物件写入的界面用时</span></div>
+    <div><b>161 / 15</b><span>收尾物件 / 标注数，与 P9 基线一致</span></div>
+  </div>
+
+  <h3>17.1 应用动作扫测：界面能交给 Agent，但有安全门</h3>
+  <div class="tbl-wrap"><table>
+    <tr><th>组</th><th>实测回执</th><th>判定</th></tr>
+    <tr><td>覆盖层 / 设置</td><td><code>overlay.numbers on/off</code>（96 / 72ms）、<code>overlay.chunks off/on</code>（69 / 67ms）、<code>settings.motion reduced/system</code>（140 / 91ms）、<code>settings.quality_3d lite/auto</code>（1,496 / 4,171ms）、<code>settings.language en/zh</code>（2,035 / 115ms，英文态出现 “Waiting for agent…”）</td><td class="ok-t">生效且可复原</td></tr>
+    <tr><td>镜头 / 界面</td><td><code>app.ui_zoom_in</code>（165ms）、<code>settings.interface_zoom=1</code>、<code>camera.show_place (82,99,32,22)</code>（48ms）、<code>camera.fit</code>（58ms）、<code>view.layer_visible layer1 false/true</code>、<code>view.interface_hidden on/off</code>、<code>app.whats_this on/off</code></td><td class="ok-t">全部生效</td></tr>
+    <tr><td>帮助 / 菜单</td><td><code>help.search</code>（163ms，返回 “export” 相关帮助）、<code>help.key_bindings</code>（79ms，导出快捷键 Ctrl S / Ctrl P）、<code>app.help</code>（299ms）、<code>app.menu</code>（56ms）、<code>app.new</code>（254ms，打开“换一颗星球”窗）</td><td class="ok-t">可用</td></tr>
+    <tr><td>缩略图 / 分享图</td><td><code>export.shot_add</code>（4→5 张）、<code>export.shot_remove index4</code>（5→4 张）、<code>export.illustration original</code>（84ms）</td><td class="ok-t">可用</td></tr>
+    <tr><td>全屏</td><td><code>view.fullscreen on=true</code> → <b>isError=true</b>：<code>The browser did not change fullscreen; it needs a press of the user's own. Nothing was changed.</code></td><td class="warn-t">浏览器安全策略拒绝</td></tr>
+    <tr><td>导出 JSON / 图片</td><td><code>app.export_json</code>（157ms）与 <code>app.export_image</code>（198ms）都只打开“保存与分享”窗，返回 <code>The export window is open for review and confirmation; nothing was downloaded.</code>；窗口列出地图 27.9kB、规划标注 46.9kB、来源记录 555.9kB、操作历史 71.9kB、统计 618B、目录 3.4kB，合计 630.8kB；导出图片标准尺寸还提示“此尺寸无法容纳 PetitGlyph，导出的图片将不能再次导入”。</td><td class="warn-t">只开窗，需人确认才下载</td></tr>
+    <tr><td>非法轮播删除</td><td><code>export.illustration_retire</code> 指向不存在的 take → isError=true，并列出 <code>takes are: none</code></td><td class="ok-t">报错明确</td></tr>
+  </table></div>
+
+  <div class="shots">
+    <figure class="shot">
+      <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/SIYwbpKx0oH380xi7kscWXBTnDd" alt="P10 camera.show_place 到 704㎡ 场地">
+      <figcaption>图 17 · P10 动作扫测中的真实界面：<code>camera.show_place (82,99,32,22)</code> 把镜头拉到 704㎡ 场地；左侧是外部智能体任务面板，背景为 P9 的 161 件方案与分区标注。</figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/ILJsberFqo6lItxj4CVcIlTOnQf" alt="P10 app.export_json 保存与分享窗">
+      <figcaption>图 18 · <code>app.export_json</code> 打开的“保存与分享”窗（并非直接下载）：可看到地图 / 规划标注 / 来源记录 / 操作历史 / 统计 / 目录六类体积；需要人点“导出”才落盘。</figcaption>
+    </figure>
+  </div>
+
+  <h3>17.2 蓝图与星球：列表能读、导出有三重人工门</h3>
+  <div class="tbl-wrap"><table>
+    <tr><th>动作</th><th>实测回执</th><th>结论</th></tr>
+    <tr><td><code>blueprints.list</code></td><td>返回文件夹 <code>" mine"</code>（0）、<code>" examples"</code>（42）、<code>" examples/practical"</code>（28），共 60 条内示例；含 <code>example-open-air-stage</code>“露天剧场”21×19 等</td><td class="ok-t">只读列表正常</td></tr>
+    <tr><td><code>blueprints.save</code></td><td>直接调用被拒：<code>No frame is waiting to be saved; the save step opens once a frame is drawn and confirmed in Blueprint mode. Nothing was changed.</code></td><td class="warn-t">Agent 不能绕过 UI 框选直接保存</td></tr>
+    <tr><td><code>blueprints.export</code></td><td>三重门：①“改动等待批准”卡（批准 / 拒绝）；②“导出前的小提醒”，按钮先显示“请阅读（6 秒）”；③倒计时结束变“我已了解，导出”，点击后整次调用才成功返回 <code>1 blueprint written to one file, which the browser downloaded.</code>（12,728ms）。不点会挂到 30 / 45 / 60 秒超时。</td><td class="ok-t">走完门后真实导出；<span class="warn-t">自动化需人工配合</span></td></tr>
+    <tr><td><code>blueprints.share</code> / <code>rename</code></td><td>share 打开蓝图分享窗（一次 60 秒超时、一次 183ms 返回“窗口已开、未保存”）；rename 指向不存在 id 报 <code>No blueprint has the id missing-blueprint; blueprints.list gives the ids. Nothing was changed.</code></td><td class="ok-t">只开窗 / 报错清晰</td></tr>
+    <tr><td><code>planets.list</code></td><td><code>{"current":"hexia","builtin":[{"id":"hexia","name":"禾夏"},{"id":"tafa","name":"塔法"}],"saved":[]}</code></td><td class="ok-t">可读</td></tr>
+    <tr><td><code>planets.duplicate / rename</code></td><td>对内置 <code>hexia</code> 报 <code>No saved planet has the id hexia; planets.list gives the ids. Nothing was changed.</code></td><td class="ok-t">内置星球不可改名/复制</td></tr>
+    <tr><td><code>planets.switch</code></td><td>触发“改动等待批准”，并标注“会清除撤销记录”。对 <code>hexia</code> 与 <code>missing-planet</code> 都点“拒绝”：返回 <b>isError=false</b> + <code>The user chose not to run this call. Continue without it, or ask what they would prefer.</code> 未真实切换（避免清撤销史与搬移建筑）。</td><td class="warn-t">用户拒绝≠成功；切换风险高</td></tr>
+    <tr><td><code>app.new</code></td><td>打开“换一颗星球”窗：内置星球禾夏、塔法；我的星球 / 新建星球 / 导入星球；显示“禾夏 13 × 12 个区域”，可取消关闭</td><td class="ok-t">可用</td></tr>
+  </table></div>
+
+  <div class="shots">
+    <figure class="shot">
+      <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/K6qzbNVuAoNOgwxE2UicqS7Ynid" alt="P10 蓝图导出的改动等待批准卡">
+      <figcaption>图 19 · 蓝图导出第一重门：“改动等待批准”，卡片写明执行应用操作（导出：“露天剧场”），只能由人点“批准”或“拒绝”；不点则调用挂起。</figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/BeN8bhjrro0Fm3xYDCPcNASLn9g" alt="P10 蓝图导出前的小提醒">
+      <figcaption>图 20 · 蓝图导出第二、三重门：“导出前的小提醒”与 6 秒阅读倒计时，按钮从“请阅读（6 秒）”变为“我已了解，导出”后才可点击。</figcaption>
+    </figure>
+  </div>
+  <div class="shots">
+    <figure class="shot">
+      <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/VX2YbYZeHoWgOlxBc9IcVlDfnOe" alt="P10 换一颗星球窗口">
+      <figcaption>图 21 · <code>app.new</code> 打开的“换一颗星球”窗：内置星球禾夏（13 × 12 个区域）与塔法，另有“我的星球 / 新建星球 / 导入星球”入口。</figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/SETZbdnswo0u6IxOh9EctAOUnEV" alt="P10 标注进阶形状探针">
+      <figcaption>图 22 · 标注进阶探针在 plan 层的渲染（裁切 (132,93)-(151,137)）：椭圆、环、带、矩形减椭圆、“add / cut”二次编辑、flood fill、显式 cells、8×6 拆成两块和远端 route 都真实落成；收尾前全部移除。</figcaption>
+    </figure>
+  </div>
+
+  <h3>17.3 标注进阶与锁对抗：能力很全，边界有 2 个真问题</h3>
+  <ul class="plain">
+    <li><b>形状与布尔运算都能用：</b>ellipse 34 格 (136,96)-(142,101)；ring width=1 得 16 格 / 8 片 (136,102)-(142,108)；band width=2 得 26 格 (136,110)-(145,114)；矩形减 ellipse 得 44 格，同 id <code>mode:"add"</code> 加矩形变 64 格，<code>mode:"cut"</code> 再减变 55 格。每次 200–315ms。</li>
+    <li><b>填充、显式格与拆分：</b><code>type:"fill"</code> 以 (140,122) 为种子、裁切未占用地，得 85 格 (134,118)-(148,126)；显式 cells 建 3 格 zone；<code>split:2, axis:"x"</code> 把一个 8×6 矩形拆成 2 个未命名 district，各 24 格。</li>
+    <li><b>多段分离动线会被统计成多片：</b>远端新建 route 后，<code>get_annotations</code> 显示 <code>Circulation: 69 cells in 2 piece(s)</code>（原 60 格 1 片），并报 7 of 18 other zones 不接动线；chip 也支持只传坐标移动、只传 <code>customTag</code> 改名（同 id 更新），清理后没有新增 Custom tags 残留。</li>
+    <li><b>测距边界：</b>对角线端点被拒（<code>Measurement endpoints must share a row or column.</code>）；非 0.5 步长被拒但文案误写成 <code>At least two valid points are required.</code>；<b>零长度测距 (96,108.5)-(96,108.5) 竟然被接受</b>并创建 <code>anmxsei9zmj82nk</code>，已单独删除（BUG）。</li>
+    <li><b>锁对抗：</b>标注锁 <code>view.annotations_locked on=true</code> 正确拒绝改既有 chip（<code>The annotation layer is locked or hidden…</code>）；但图层锁 <code>view.layer_locked layer=1 locked=true</code> 返回 “Layer 1 is now locked.” 后，<code>run_script put('decoration-urban-trash-can',120,118)</code> 仍成功创建物件 <code>mxsdudhq0uyk4</code>，解锁后同一 put 才被 <code>V-PLACE-OVERLAP</code> 拒绝——<b>层锁定没拦住 Agent 写入</b>（BUG），已用 remove 清理。</li>
+  </ul>
+
+  <h3>17.4 内置智能体闭环：只读盘点与写入—撤回都跑通</h3>
+  <p>断开外部智能体后，在助手面板切到“使用 API 密钥”，粘贴本机已存在的 OpenRouter 密钥（仅保存在无头测试档案，不入库、不写入报告），面板自动识别 OpenRouter；模型选 <b>DeepSeek: DeepSeek V4.1 Flash 1214</b>，监督方式保持“关键节点”，点“完成”。随后连续跑两条真实任务：</p>
+  <div class="tbl-wrap"><table>
+    <tr><th>任务</th><th>提示词</th><th>界面结果</th><th>回执与验证</th></tr>
+    <tr><td>只读盘点</td><td>请只读检查当前地图的规划标注：告诉我现有多少个分区、多少条动线、多少个标签、多少个测距，以及主舞台区的面积。不要修改地图，也不要执行任何写入操作。</td><td><b>已回复 · 0:09</b></td><td>答：分区 10、动线 2、标签 2、测距 1、总计 15 条；主舞台区 75 格（宽 15 格 × 深 5 格）；“地图上没有做任何改动”。未触发写入或审批。</td></tr>
+    <tr><td>单物件写入</td><td>请在 (120,118) 这块空地上放一个垃圾桶（urban-trash-can），只放这一个，不要改别的地方。完成后告诉我放在哪里。</td><td><b>已完成 · 0:11</b><br>1 处改动 / 1 步 / 1 个物品</td><td>回复：“垃圾桶已经放好了，就在 (120,118)，没有动别的地方。那块位置在雨天备用棚区的西南侧外面、主场地东边的空地上……”；<b>未弹“改动等待批准”</b>；过程记录显示它直接放置 2×1 垃圾桶，并提到“之前有一个测试也放在那里，已删除”。</td></tr>
+    <tr><td>单步撤回</td><td>点任务卡“撤回到任务开始前” → 确认弹窗“撤回 1 步？ 下次编辑前，可以用「重做」恢复”</td><td><b>已撤回 · 1 步</b></td><td>界面提示“这个任务的地图改动已撤回。”切回外部 MCP 后复核：165 条采样 / 161 件去重物件、15 条标注（Zones 10, chips 2, routes 2, measures 1）、<code>get_objects (119,117)-(121,119)</code> 返回 <code>No objects match.</code></td></tr>
+  </table></div>
+
+  <div class="shots">
+    <figure class="shot">
+      <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/NTs0bQhy2oAEkXxvgXicFGlinMd" alt="P10 内置智能体只读盘点结果">
+      <figcaption>图 23 · 内置智能体只读盘点（0:09）：正确报出 10 分区 / 2 动线 / 2 标签 / 1 测距、主舞台区 75 格，并明确“地图上没有做任何改动”。</figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/N5Wtbsc1poMPq8xpGoEcirs4nkf" alt="P10 内置智能体单物件写入完成">
+      <figcaption>图 24 · 内置智能体写入任务（0:11）：1 处改动、1 步、1 个物品，未弹审批门；垃圾桶落在 (120,118)，并给出周边位置说明。</figcaption>
+    </figure>
+  </div>
+  <figure class="shot wide" style="margin:14px 0">
+    <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/X1B0bfkthorjlwxXqpRcSDQCntb" alt="P10 内置智能体任务撤回后">
+    <figcaption>图 25 · 点“撤回到任务开始前”并确认后的界面：“已撤回 1 步 · 这个任务的地图改动已撤回。”切回外部 MCP 复核，地图回到 161 件 / 15 条标注，目标格为空。</figcaption>
+  </figure>
+
+  <h3>17.5 P10 新学会的 6 件事</h3>
+  <ul class="plain">
+    <li><b>安全门分层是真的：</b>涉及浏览器权限（全屏）、下载/导出、换星球/清撤销史的动作会被人为拦截；导出 JSON/图片只开窗、不替用户下载。自动化测试必须准备人工确认步骤，不点就超时，这不是桥坏了。</li>
+    <li><b>审批拒绝要按“未执行”处理：</b><code>planets.switch</code> 被拒绝返回 isError=false；重复完全相同的失败调用还会被系统直接拦住（提示 change the arguments or the approach），重试要换参数或换方法。</li>
+    <li><b>蓝图保存必须走 Blueprint 模式 UI：</b>Agent 直接调 <code>blueprints.save</code> 会被拒；但 <code>blueprints.export</code> 走完三道门后真能写出文件（回执 <code>1 blueprint written to one file, which the browser downloaded.</code>）。</li>
+    <li><b>标注能力比 P9 记的强很多：</b>椭圆、环、带、布尔加减、flood fill、显式 cells、拆分 district、分离 route、chip 移动/改名全部可用；但零长度测距会被接受，非 0.5 报错文案也不准确。</li>
+    <li><b>层锁定有缺口：</b><code>view.layer_locked</code> 能锁界面操作，却没拦住 <code>run_script</code> 的 put；如果接入方依赖锁做只读保护，需要额外在脚本/工具层加一层校验。</li>
+    <li><b>内置智能体真的能闭环：</b>DeepSeek V4.1 Flash 1214 9 秒答对标注盘点、11 秒完成单物件写入；但它会读取历史任务上下文（知道自己上次测试放/删过垃圾桶），且“关键节点”监督下单件小写入不弹审批，需要靠任务后的撤回或更严监督方式兜底。</li>
+  </ul>
+</section>
+
 <footer>
-  谷地工坊（PetitMaker）Agent 运行调研报告 · 档案 GG-EVAL-20261218 · 首轮 P1–P6 + 补充轮 P7（活动场景 / 对抗边界）+ P8（Grok Bot Meetup 100 座实搭）+ P9（704㎡ 改造与 polygon / measure / chip 实验）· 生成于 2026-12-18<br>
+  谷地工坊（PetitMaker）Agent 运行调研报告 · 档案 GG-EVAL-20261218 · 首轮 P1–P6 + 补充轮 P7（活动场景 / 对抗边界）+ P8（Grok Bot Meetup 100 座实搭）+ P9（704㎡ 改造与 polygon / measure / chip 实验）+ P10（导出 / 蓝图 / 星球动作、标注进阶、内置智能体只读与写入闭环）· 生成于 2026-12-18<br>
   被测：PetitMaker v2.5.882（main @ b334d02，Apache-2.0）· 本地真项目 + petitmaker-mcp 2.5.882（--dev）live 会话<br>
-  证据目录：docs/run/agent-eval-2026-12-18/（P8 在 <code>p8/</code>，P9 在 <code>p9/</code>）· 配图：docs/figures/eval-2026-12-18/（共 26 张已上传平台图床，HTML 无 base64）<br>
+  证据目录：docs/run/agent-eval-2026-12-18/（P8 在 <code>p8/</code>，P9 在 <code>p9/</code>，P10 在 <code>p10/</code>）· 配图：docs/figures/eval-2026-12-18/（共 35 张已上传平台图床，HTML 无 base64）<br>
   数据口径：全部为本机真机实测；dev 态加载数字不代表生产构建；未部署、未写库、未改上游源码。
 </footer>
 

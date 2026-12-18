@@ -1,0 +1,36 @@
+{
+ "sampled": 165,
+ "unique": 161,
+ "byCat": {
+  "decoration-floradise-stage": 1,
+  "utility-seaside-pa-speaker": 2,
+  "decoration-star-string-lights": 6,
+  "furniture-supermarket-checkout-counter": 2,
+  "decoration-wooden-a-frame-chalkboard": 3,
+  "decoration-this-way-sign": 2,
+  "decoration-urban-trash-can": 3,
+  "decoration-floradise-tent": 1,
+  "furniture-maizeglow-wooden-desk": 1,
+  "furniture-harvestsong-bamboo-chair": 117,
+  "decoration-golden-savanna-tent": 5,
+  "furniture-redcap-grove-display-stand": 2,
+  "decoration-art-studio-landscape-easel": 1,
+  "furniture-marble-square-table": 5,
+  "decoration-emerald-garden-arch": 2,
+  "furniture-mushwood-round-table": 4,
+  "decoration-floradise-dessert-stand": 2,
+  "decoration-sprouting-star-selfie-frame": 1,
+  "furniture-park-bench": 1
+ },
+ "probeCell": "No objects match.",
+ "annotations": 15,
+ "annHead": [
+  "visible=true; locked=false.",
+  "Zones 10, chips 2, routes 2, measures 1.",
+  "Open buildable ground 15800 cells: 5% inside zones, 0% inside two or more.",
+  "Circulation: 60 cells in 1 piece(s); beside no fixed landmark (fixed landmarks: __plaza__, facility-station); 1 of 10 other zones touch no circulation (#10).",
+  "Parcels (zones besides circulation): 10; by label \"主舞台区\" 1, \"观众席\" 1, \"签到接待\" 1, \"咨询展示\" 1, \"茶歇交流\" 1, \"合影打卡\" 1, \"后台设备\" 1, \"站立交流\" 1, \"南入口\" 1, \"雨天备用棚区\" 1; the largest, #2, holds 28% of their cells. Their edges meet other parcels 32%, circulation 0%, coast or fixed ground 0%, open unplanned ground 68%.",
+  "Built: every zone holds something."
+ ],
+ "customTags": "Custom tags: \"主舞台区\", \"观众席\", \"签到接待\", \"南入口\", \"茶歇交流\", \"咨询展示\", \"合影打卡\", \"后台设备\", \"站立交流\", \"P9探针\", \"雨天备用棚区\", \"应急集合点\", \"无障碍通道\"."
+}

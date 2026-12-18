@@ -1,0 +1,58 @@
+[
+  {
+    "file": "28-p10-export-json.png",
+    "ok": true,
+    "url": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/ILJsberFqo6lItxj4CVcIlTOnQf",
+    "token": "ILJsberFqo6lItxj4CVcIlTOnQf",
+    "size": 333008
+  },
+  {
+    "file": "29-p10-blueprint-approval.png",
+    "ok": true,
+    "url": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/K6qzbNVuAoNOgwxE2UicqS7Ynid",
+    "token": "K6qzbNVuAoNOgwxE2UicqS7Ynid",
+    "size": 464995
+  },
+  {
+    "file": "30-p10-blueprint-notice.png",
+    "ok": true,
+    "url": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/BeN8bhjrro0Fm3xYDCPcNASLn9g",
+    "token": "BeN8bhjrro0Fm3xYDCPcNASLn9g",
+    "size": 375016
+  },
+  {
+    "file": "31-p10-planet-new.png",
+    "ok": true,
+    "url": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/VX2YbYZeHoWgOlxBc9IcVlDfnOe",
+    "token": "VX2YbYZeHoWgOlxBc9IcVlDfnOe",
+    "size": 338603
+  },
+  {
+    "file": "32-p10-annotations.png",
+    "ok": true,
+    "url": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/SETZbdnswo0u6IxOh9EctAOUnEV",
+    "token": "SETZbdnswo0u6IxOh9EctAOUnEV",
+    "size": 62426
+  },
+  {
+    "file": "33-p10-builtin-readonly.png",
+    "ok": true,
+    "url": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/NTs0bQhy2oAEkXxvgXicFGlinMd",
+    "token": "NTs0bQhy2oAEkXxvgXicFGlinMd",
+    "size": 497299
+  },
+  {
+    "file": "34-p10-builtin-write.png",
+    "ok": true,
+    "url": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/N5Wtbsc1poMPq8xpGoEcirs4nkf",
+    "token": "N5Wtbsc1poMPq8xpGoEcirs4nkf",
+    "size": 408420
+  },
+  {
+    "file": "35-p10-builtin-reverted.png",
+    "ok": true,
+    "url": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/X1B0bfkthorjlwxXqpRcSDQCntb",
+    "token": "X1B0bfkthorjlwxXqpRcSDQCntb",
+    "size": 444839
+  }
+]

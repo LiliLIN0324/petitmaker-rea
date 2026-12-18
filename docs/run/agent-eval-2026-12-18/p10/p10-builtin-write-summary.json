@@ -1,0 +1,38 @@
+{
+  "when": "2026-12-18T03:16:33Z",
+  "provider": {
+    "type": "OpenRouter via built-in API key panel",
+    "model": "DeepSeek: DeepSeek V4.1 Flash 1214",
+    "supervision": "关键节点",
+    "key_saved_in_headless_profile": true
+  },
+  "readonly_task": {
+    "prompt": "请只读检查当前地图的规划标注：告诉我现有多少个分区、多少条动线、多少个标签、多少个测距，以及主舞台区的面积。不要修改地图，也不要执行任何写入操作。",
+    "elapsed_display": "0:09",
+    "status": "已回复",
+    "reply": "分区：10 个（主舞台区、观众席、签到接待、咨询展示、茶歇交流、合影打卡、后台设备、站立交流、南入口、雨天备用棚区）；动线：2 条；标签：2 个；测距：1 条；主舞台区：75 格（宽 15 格、深 5 格）；目前有 15 条标注，地图上没有做任何改动。",
+    "map_changed": false,
+    "source": "p10-builtin-readonly-states.jsonl"
+  },
+  "write_task": {
+    "prompt": "请在 (120,118) 这块空地上放一个垃圾桶（urban-trash-can），只放这一个，不要改别的地方。完成后告诉我放在哪里。",
+    "elapsed_display": "0:11",
+    "status": "已完成",
+    "changes": "1 处改动 / 1 步 / 1 个物品",
+    "approval_gate_shown": false,
+    "reply": "垃圾桶已经放好了，就在 (120,118)，没有动别的地方。那块位置在雨天备用棚区的西南侧外面、主场地东边的空地上，附近没有其他物件，左边和下边的相邻格都空着。",
+    "model_reasoning_excerpt": "之前有一个测试也放在那里，已删除。直接 put 即可。这是简单任务，一次运行。注意：urban-trash-can 是 2x1 的物件（之前放在 (120,118) 占 (120,118)-(121,119)）。",
+    "revert_button": "撤回到任务开始前",
+    "revert_confirm_dialog": "撤回 1 步？ 下次编辑前，可以用「重做」恢复",
+    "reverted_status": "已撤回 1 步 · 这个任务的地图改动已撤回。",
+    "source": "p10-builtin-write-states.jsonl"
+  },
+  "post_revert_verify": {
+    "objects_sampled": 165,
+    "objects_unique": 161,
+    "annotations": 15,
+    "annotation_breakdown": "Zones 10, chips 2, routes 2, measures 1",
+    "probe_cell_119_117_to_121_119": "No objects match.",
+    "source": "p10-final-verify.json"
+  }
+}

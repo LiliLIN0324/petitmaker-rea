@@ -1,0 +1,589 @@
+[
+ {
+  "id": "ui-shot",
+  "name": "p10-before-actions.png",
+  "note": "before P10 action sweep",
+  "file": "p10-before-actions.png",
+  "bytes": 460490,
+  "uiText": "等待外部智能体 0:47，尚无改动 外部智能体“doubao-main-agent”的任务 执行应用操作，共 4 次 6 步 查看记录 4 正在等待“doubao-main-agent”的下一步 外部智能体连续 2 分钟没有新的操作时，任务会自动结束 正在等待“doubao-main-agent”的下一步 外部智能体连续 2 分钟没有新的操作时，任务会自动结束 结束任务 外部智能体 “doubao-main-agent” 断开连接 1 层 撤销 重做 切换视图 3D 隐藏界面 适应视图 自由视角 放大 缩小 向左转 向右转"
+ },
+ {
+  "id": "overlay.numbers",
+  "args": {
+   "on": true
+  },
+  "ms": 96,
+  "isError": false,
+  "text": "overlay.numbers is now on.",
+  "head": "overlay.numbers is now on."
+ },
+ {
+  "id": "ui-shot",
+  "name": "p10-overlay-numbers.png",
+  "note": "cell layer numbers on",
+  "file": "p10-overlay-numbers.png",
+  "bytes": 521810,
+  "uiText": "等待外部智能体 1:49，尚无改动 外部智能体“doubao-main-agent”的任务 执行应用操作，共 5 次 7 步 查看记录 5 正在等待“doubao-main-agent”的下一步 外部智能体连续 2 分钟没有新的操作时，任务会自动结束 正在等待“doubao-main-agent”的下一步 外部智能体连续 2 分钟没有新的操作时，任务会自动结束 结束任务 外部智能体 “doubao-main-agent” 断开连接 1 层 撤销 重做 切换视图 3D 隐藏界面 适应视图 自由视角 放大 缩小 向左转 向右转"
+ },
+ {
+  "id": "overlay.numbers",
+  "args": {
+   "on": false
+  },
+  "ms": 72,
+  "isError": false,
+  "text": "overlay.numbers is now off.",
+  "head": "overlay.numbers is now off."
+ },
+ {
+  "id": "overlay.chunks",
+  "args": {
+   "on": false
+  },
+  "ms": 69,
+  "isError": false,
+  "text": "overlay.chunks is now off.",
+  "head": "overlay.chunks is now off."
+ },
+ {
+  "id": "ui-shot",
+  "name": "p10-overlay-chunks-off.png",
+  "note": "chunk bounds off",
+  "file": "p10-overlay-chunks-off.png",
+  "bytes": 397016,
+  "uiText": "等待外部智能体 2:01，尚无改动 外部智能体“doubao-main-agent”的任务 执行应用操作，共 7 次 9 步 查看记录 7 外部智能体 “doubao-main-agent” 断开连接 1 层 撤销 重做 切换视图 3D 隐藏界面 适应视图 自由视角 放大 缩小 向左转 向右转"
+ },
+ {
+  "id": "overlay.chunks",
+  "args": {
+   "on": true
+  },
+  "ms": 67,
+  "isError": false,
+  "text": "overlay.chunks is now on.",
+  "head": "overlay.chunks is now on."
+ },
+ {
+  "id": "settings.motion",
+  "args": {
+   "value": "reduced"
+  },
+  "ms": 140,
+  "isError": false,
+  "text": "settings.motion is now reduced.",
+  "head": "settings.motion is now reduced."
+ },
+ {
+  "id": "settings.motion",
+  "args": {
+   "value": "system"
+  },
+  "ms": 91,
+  "isError": false,
+  "text": "settings.motion is now system.",
+  "head": "settings.motion is now system."
+ },
+ {
+  "id": "settings.quality_3d",
+  "args": {
+   "value": "lite"
+  },
+  "ms": 1496,
+  "isError": false,
+  "text": "settings.quality_3d is now lite.",
+  "head": "settings.quality_3d is now lite."
+ },
+ {
+  "id": "settings.quality_3d",
+  "args": {
+   "value": "auto"
+  },
+  "ms": 4171,
+  "isError": false,
+  "text": "settings.quality_3d is now auto.",
+  "head": "settings.quality_3d is now auto."
+ },
+ {
+  "id": "settings.language",
+  "args": {
+   "value": "en"
+  },
+  "ms": 2035,
+  "isError": false,
+  "text": "The interface language switches to en once its strings have loaded.",
+  "head": "The interface language switches to en once its strings have loaded."
+ },
+ {
+  "id": "ui-state",
+  "label": "language-en",
+  "text": "Waiting for agent 2:14, no edits yet Job by external agent “doubao-main-agent” Running an app action, 13 times 15 steps View record 13 External agent “doubao-main-agent” Disconnect Layer 1 Undo Redo Switch view 3D Hide interface Fit to view Free camera Zoom in Zoom out Rotate left Rotate right",
+  "dialogs": []
+ },
+ {
+  "id": "ui-shot",
+  "name": "p10-language-en.png",
+  "note": "interface switched to English",
+  "file": "p10-language-en.png",
+  "bytes": 439581,
+  "uiText": "Waiting for agent 2:14, no edits yet Job by external agent “doubao-main-agent” Running an app action, 13 times 15 steps View record 13 External agent “doubao-main-agent” Disconnect Layer 1 Undo Redo Switch view 3D Hide interface Fit to view Free camera Zoom in Zoom out Rotate left Rotate right"
+ },
+ {
+  "id": "settings.language",
+  "args": {
+   "value": "zh"
+  },
+  "ms": 115,
+  "isError": false,
+  "text": "The interface language switches to zh once its strings have loaded.",
+  "head": "The interface language switches to zh once its strings have loaded."
+ },
+ {
+  "id": "app.ui_zoom_in",
+  "args": {},
+  "ms": 165,
+  "isError": false,
+  "text": "app.ui_zoom_in ran.",
+  "head": "app.ui_zoom_in ran."
+ },
+ {
+  "id": "ui-shot",
+  "name": "p10-ui-zoom-in.png",
+  "note": "interface zoom in one step",
+  "file": "p10-ui-zoom-in.png",
+  "bytes": 439012,
+  "uiText": "等待外部智能体 2:18，尚无改动 外部智能体“doubao-main-agent”的任务 执行应用操作，共 15 次 17 步 查看记录 15 外部智能体 “doubao-main-agent” 断开连接 1 层 撤销 重做 切换视图 3D 隐藏界面 适应视图 自由视角 放大 缩小 向左转 向右转"
+ },
+ {
+  "id": "settings.interface_zoom",
+  "args": {
+   "value": 1
+  },
+  "ms": 128,
+  "isError": false,
+  "text": "settings.interface_zoom is now 1.",
+  "head": "settings.interface_zoom is now 1."
+ },
+ {
+  "id": "camera.show_place",
+  "args": {
+   "x": 82,
+   "y": 99,
+   "width": 32,
+   "height": 22
+  },
+  "ms": 48,
+  "isError": false,
+  "text": "The map view is gliding to the 32 by 22 cells at (82, 99).",
+  "head": "The map view is gliding to the 32 by 22 cells at (82, 99)."
+ },
+ {
+  "id": "ui-shot",
+  "name": "p10-show-place.png",
+  "note": "camera.show_place to 704 sqm venue",
+  "file": "p10-show-place.png",
+  "bytes": 436545,
+  "uiText": "等待外部智能体 2:20，尚无改动 外部智能体“doubao-main-agent”的任务 执行应用操作，共 17 次 19 步 查看记录 17 外部智能体 “doubao-main-agent” 断开连接 1 层 撤销 重做 切换视图 3D 隐藏界面 适应视图 自由视角 放大 缩小 向左转 向右转"
+ },
+ {
+  "id": "camera.fit",
+  "args": {},
+  "ms": 58,
+  "isError": false,
+  "text": "camera.fit ran.",
+  "head": "camera.fit ran."
+ },
+ {
+  "id": "view.layer_visible",
+  "args": {
+   "layer": 1,
+   "visible": false
+  },
+  "ms": 75,
+  "isError": false,
+  "text": "Layer 1 is now hidden.",
+  "head": "Layer 1 is now hidden."
+ },
+ {
+  "id": "ui-shot",
+  "name": "p10-layer-hidden.png",
+  "note": "layer 1 hidden",
+  "file": "p10-layer-hidden.png",
+  "bytes": 436396,
+  "uiText": "等待外部智能体 2:23，尚无改动 外部智能体“doubao-main-agent”的任务 执行应用操作，共 19 次 21 步 查看记录 19 外部智能体 “doubao-main-agent” 断开连接 1 层 撤销 重做 切换视图 3D 隐藏界面 适应视图 自由视角 放大 缩小 向左转 向右转"
+ },
+ {
+  "id": "view.layer_visible",
+  "args": {
+   "layer": 1,
+   "visible": true
+  },
+  "ms": 53,
+  "isError": false,
+  "text": "Layer 1 is now shown.",
+  "head": "Layer 1 is now shown."
+ },
+ {
+  "id": "get_objects-pre-lock-cell",
+  "text": "No objects match.",
+  "head": "No objects match."
+ },
+ {
+  "id": "view.layer_locked",
+  "args": {
+   "layer": 1,
+   "locked": true
+  },
+  "ms": 73,
+  "isError": false,
+  "text": "Layer 1 is now locked.",
+  "head": "Layer 1 is now locked."
+ },
+ {
+  "id": "run_script-locked-put",
+  "ms": 638,
+  "isError": false,
+  "text": "PUT_OK\nNot printed:\nput decoration-urban-trash-can at (120,118) on level 0"
+ },
+ {
+  "id": "get_objects-after-locked-put",
+  "text": "mxsdudhq0uyk4: decoration-urban-trash-can at (120,118) rot=0 elev=0",
+  "head": "mxsdudhq0uyk4: decoration-urban-trash-can at (120,118) rot=0 elev=0"
+ },
+ {
+  "id": "view.layer_locked",
+  "args": {
+   "layer": 1,
+   "locked": false
+  },
+  "ms": 62,
+  "isError": false,
+  "text": "Layer 1 is now unlocked.",
+  "head": "Layer 1 is now unlocked."
+ },
+ {
+  "id": "run_script-unlocked-put",
+  "ms": 302,
+  "isError": true,
+  "text": "PUT_OK\nNot printed:\nput decoration-urban-trash-can at (120,118): refused. [V-PLACE-OVERLAP] overlaps with an existing object at footprint (120,118)-(121,119); in the way: decoration-urban-trash-can at (120,118); nearest legal anchors: (120,117) (119,118) (121,118)\nNo write of this script landed."
+ },
+ {
+  "id": "get_objects-after-lock-cleanup",
+  "text": "mxsdudhq0uyk4: decoration-urban-trash-can at (120,118) rot=0 elev=0",
+  "head": "mxsdudhq0uyk4: decoration-urban-trash-can at (120,118) rot=0 elev=0"
+ },
+ {
+  "id": "view.annotations_locked",
+  "args": {
+   "on": true
+  },
+  "ms": 104,
+  "isError": false,
+  "text": "view.annotations_locked is now on.",
+  "head": "view.annotations_locked is now on."
+ },
+ {
+  "id": "set_annotation-locked-existing-chip",
+  "ms": 136,
+  "isError": true,
+  "text": "The annotation layer is locked or hidden. Ask the user to unlock or show Annotations."
+ },
+ {
+  "id": "view.annotations_locked",
+  "args": {
+   "on": false
+  },
+  "ms": 118,
+  "isError": false,
+  "text": "view.annotations_locked is now off.",
+  "head": "view.annotations_locked is now off."
+ },
+ {
+  "id": "view.interface_hidden",
+  "args": {
+   "on": true
+  },
+  "ms": 128,
+  "isError": false,
+  "text": "view.interface_hidden is now on.",
+  "head": "view.interface_hidden is now on."
+ },
+ {
+  "id": "ui-shot",
+  "name": "p10-interface-hidden.png",
+  "note": "interface hidden",
+  "file": "p10-interface-hidden.png",
+  "bytes": 376783,
+  "uiText": "显示界面"
+ },
+ {
+  "id": "view.interface_hidden",
+  "args": {
+   "on": false
+  },
+  "ms": 84,
+  "isError": false,
+  "text": "view.interface_hidden is now off.",
+  "head": "view.interface_hidden is now off."
+ },
+ {
+  "id": "help.search",
+  "args": {
+   "query": "export"
+  },
+  "ms": 163,
+  "isError": false,
+  "text": "Help passages about \"export\", best first, as [page#section] heading:\n\n[welcome] 关掉网页，做的东西会丢吗？\n一般不会。你的进度会自动保存在这台设备的当前浏览器里，下次打开就能继续编辑。不过，清理浏览器数据、使用无痕模式或浏览器存储出错时，存档可能会丢失。需要长期保存的话，可以在「保存与分享」里导出 JSON 文件作为备份。\n\n[blueprint-library] 蓝图保存在哪里？\n保存在这个浏览器中，所有地图和星球都能使用。在设置中清除本地数据会删除它们，想保留的蓝图请先导出。\n\n[blueprint-files#bpfiles-image] 分享为图片\n在「给朋友」里可以把蓝图导出为图片并逐张预览，每张图片放几个蓝图由「每张图片的蓝图数」决定。别人只要在谷地工坊里导入以「分享图片」导出的图片，就能把其中的蓝图加入自己的蓝图库。按一下预览可以放大查看。如果导出的图片不止一张，它们会打包成一个压缩包。\n\n[blueprint-files#bpfiles-import] 导入\n在蓝图库里选择「导入」，或者在「导入地图」窗口里选择文件，也可以直接把文件拖进这个窗口。你可以导入蓝图文件、用「分享图片」导出的蓝图图片，以及装有这类图片的 ZIP 压缩包，一次还能选多个文件。\n\n[notes#notes-manage] 显示与保存\n标注会随地图文件和可导入的 PetitGlyph 一起保存，不影响建造规则。导出图片时，可以通过「显示标注」开关来决定图片上要不要显示标注。在图层面板的「标注」这一行，点 可以显示或隐藏标注，点 可以锁定或解锁它们。标注处于隐藏或锁定状态时无法绘制，需要先显示或解锁。智能体在建造时会隐藏标注，如果想重新看到，可以让它显示，或者自己点一下显示按钮。\n\n[save#save-caution] 注意事项\n清除浏览器数据会删除自动存档。换设备或浏览器前，请用「自己继续」保存地图文件，或用「给朋友」导出带地图码的图片。\n自动保存失败后，请先别关闭页面。上次保存之后的改动暂时只在这个页面里。请通过提示中的「导出」保存副本。提示会说明失败原因，例如浏览器禁止本站保存数据，或存储空间不足。",
+  "head": "Help passages about \"export\", best first, as [page#section] heading: [welcome] 关掉网页，做的东西会丢吗？ 一般不会。你的进度会自动保存在这台设备的当前浏览器里，下次打开就能继续编辑。不过，清理浏览器数据、使用无痕模式或浏览器存储出错时，存档可能会丢失。需要长期保存的话，可以在「保存与分享」里导出 JSON 文件作为备份。 [blueprint-library] 蓝图保存在哪里？ 保存在这个浏览器中，所有地图和星球都能使用。在设置中清除本地数据会删除它们，想保留的蓝图请先导出。 [blueprint-files#bp"
+ },
+ {
+  "id": "help.key_bindings",
+  "args": {
+   "filter": "export"
+  },
+  "ms": 79,
+  "isError": false,
+  "text": "Key bindings in force, with the toolbar keys of the terrain toolbar, which is the one up now:\napp.export_json (导出): Ctrl S\napp.export_image (导出图片): Ctrl P",
+  "head": "Key bindings in force, with the toolbar keys of the terrain toolbar, which is the one up now: app.export_json (导出): Ctrl S app.export_image (导出图片): Ctrl P"
+ },
+ {
+  "id": "app.whats_this",
+  "args": {
+   "on": true
+  },
+  "ms": 57,
+  "isError": false,
+  "text": "app.whats_this is now on.",
+  "head": "app.whats_this is now on."
+ },
+ {
+  "id": "app.whats_this",
+  "args": {
+   "on": false
+  },
+  "ms": 76,
+  "isError": false,
+  "text": "app.whats_this is now off.",
+  "head": "app.whats_this is now off."
+ },
+ {
+  "id": "app.help",
+  "args": {},
+  "ms": 299,
+  "isError": false,
+  "text": "app.help ran.",
+  "head": "app.help ran."
+ },
+ {
+  "id": "ui-state",
+  "label": "app.help-open",
+  "text": "等待外部智能体 2:35，1 处改动 外部智能体“doubao-main-agent”的任务 执行应用操作，共 8 次 39 步、1 个物品、2 步失败 查看记录 20 8 外部智能体 “doubao-main-agent” 断开连接 1 层 撤销 重做 切换视图 3D 隐藏界面 适应视图 自由视角 放大 缩小 向左转 向右转 帮助 上手 欢迎 界面一览 移动、缩放和旋转地图 触屏与竖屏 新手提示 建造 地形工具 边角与修剪 放置物品 物品搜索 选择与编辑 复制与粘贴 智能建造 蓝图 概览 保存 放置 已放置的蓝图 蓝图库 分享蓝图 生成 生成面板 星球 迷宫 文字 图片 候选卡片与配方 圈定生成范围 规划 规划标注 图层面板 区域负荷 撤销与自动还原 保存与分享 自动保存与恢复 给朋友 自己继续 地图统计 换一颗星球 智能体 智能体介绍 连接智能体 运行任务 监督、计划与问题 任务记录 限制智能体的改动范围 故障排查 撤回智能体的改动 其他 设置 键盘快捷键 常见问题 欢迎使用谷地工坊 要点 用谷地工坊可以更方便快捷地规划《星布谷地》的星球地图。你可以先画地形、铺路、摆放物品，再按照规划在游戏里建造。 点击左上角的 「山体」，再选择底部的画笔。 开始搭建 先在左上角选一种模式： 物品、 路面、 山体、 水体、 生成。选好后，底部会出现对应的工具条，你可以在地图上画，或者从物品架里选物品放上去。再点一下当前的模式图标，就能收起工具。你也可以用第二排的智能体，用文字告诉它你想怎么改地图。 按游戏规则建造 编辑器会按游戏规则检查地形高度、桥梁跨度、水体两端是否封闭，以及树木间距。如果不能建造，你会看到具体原因。设计好后，打开「保存与分享」中的「地图统计」，就能查看在游戏里建造所需的清单。 「地图统计」清单会汇总整个星球的物品、路面和各层地形数量。 你的星球 每张地图都建在一颗星球上，你可以选游戏里的禾夏或塔法，也可以自己画一颗。进入地图时，通知会告诉你当前是哪颗星球。友邻中心是星球自带的固定建筑，不能移动。 大多数物品只能放在草地上；住宅和部分设施也可以整体放在沙滩上，水面上不能建造。 想换星球时，可以在菜单里选「换一颗星球」；选择「带上现在的建设」，就能把现有的地形和物品一起带过去。 抵达通知显示当前星球，点「切换星球」可以打开星球选择。它位于模式图标下方，开始操作后会隐藏。 进度会自动保存 你的地图会在你停止操作约 2 秒后保存到当前浏览器，下次打开时可以继续上次的进度。详细说明见「自动保存与恢复」。 遇到问题去哪找 打开 「打开菜单」，选择 「帮助」，可以浏览或搜索操作说明和常见问题。想了解某个控件，请先选择「这是什么？」，再点击该控件。想重看新手提示，请在「设置」中选择「显示新手提示」。 快捷键 这是什么？ Shift + H 在任意面板按此快捷键，再点击控件查看说明。也可以按 Tab 选中控件，按 Enter 打开说明，按 Esc 退出。 一次连续的笔画算一步撤销。其他操作怎么算一步，可以查看「撤销与自动还原」。 常见问题 我在这里画的东西，游戏里都建得出来吗？ 不一定。编辑器会检查常见的建造规则，但游戏版本和你星球上的实际条件可能不同，比如你在游戏里是否已经拥有用到的物品，或是星球上已经摆放和改动过的内容。请在游戏里核对关键位置。 关掉网页，做的东西会丢吗？ 一般不会。你的进度会自动保存在这台设备的当前浏览器里，下次打开就能继续编辑。不过，清理浏览器数据、使用无痕模式或浏览器存储出错时，存档可能会丢失。需要长期保存的话，可以在「保存与分享」里导出 JSON 文件作为备份。 换星球会丢掉现在建好的内容吗？ 选择「带上现在的建设」可以迁移已有的地形和物品。超出新星球海岸线的部分不会迁移。详见「换一颗星球」。 为什么有些地方点下去什么都没发生？ 请查看地图上方的提示，其中会说明具体原因。常见原因包括目标位置不是草地、对应图层已锁定，或地形高度缺少下方支撑。 相关阅读 界面一览 新手提示 移动、缩放和旋转地图 自动保存与恢复 换一颗星球 地图统计",
+  "dialogs": [
+   "帮助\n上手\n欢迎\n界面一览\n移动、缩放和旋转地图\n触屏与竖屏\n新手提示\n建造\n地形工具\n边角与修剪\n放置物品\n物品搜索\n选择与编辑\n复制与粘贴\n智能建造\n蓝图\n概览\n保存\n放置\n已放置的蓝图\n蓝图库\n分享蓝图\n生成\n生成面板\n星球\n迷宫\n文字\n图片\n候选卡片与配方\n圈定生成范围\n规划\n规划标注\n图层面板\n区域负荷\n撤销与自动还原\n保存与分享\n自动保存与恢复\n给朋友\n自己继续\n地图统计\n换一颗星球\n智能体\n智能体介绍\n连接智能体\n运行任务\n监督、计划与问题\n任务记录\n限制智能体的改动范围\n故障排查\n撤回智能体的改动\n其他\n设置\n键盘快捷键\n常见问题\n欢迎使用谷地工坊\n\n要点\n\n用谷地工坊可以更方便快捷地规划《星布谷地》的星球地图。你可以先画地形、铺路、摆放物品，再按照规划在游戏里建造。\n\n点击左上角的 「山体」，再选择底部的画笔。\n\n开始搭建\n\n先在左上角选一种模式： 物品、 路面、 山体、 水体、 生成。选好后，底部会出现对应的工具条，你可以在地图上画，或者从物品架里选物品放上去。再点一下当前的模式图标，就能收起工具。你也可以用第二排的智能体，用文字告诉它你想怎么改地图。\n\n按游戏规则建造\n\n编辑器会按游戏规则检查地形高度、桥梁跨度、水体两端是否封闭，以及树木间距。如果不能建造，你会看到具体原因。设计好后，打开「保存与分享」中的「地图统计」，就能查看在游戏里建造所需的清单。\n\n「地图统计」清单会汇总整个星球的物品、路面和各层地形数量。\n你的星球\n\n每张地图都建在一颗星球上，你可以选游戏里的禾夏或塔法，也可以自己画一颗。进入地图时，通知会告诉你当前是哪颗星球。友邻中心是星球自带的固定建筑，不能移动。\n\n大多数物品只能放在草地上；住宅和部分设施也可以整体放在沙滩上，水面上不能建造。\n\n想换星球时，可以在菜单里选「换一颗星球」；选择「带上现在的建设」，就能把现有的地形和物品一起带过去。\n\n抵达通知显示当前星球，点「切换星球」可以打开星球选择。它位于模式图标下方，开始操作后会隐藏。\n进度会自动保存\n\n你的地图会在你停止操作约 2 秒后保存到当前浏览器，下次打开时可以继续上次的进"
+  ]
+ },
+ {
+  "id": "ui-shot",
+  "name": "p10-help.png",
+  "note": "Help window opened by app.help",
+  "file": "p10-help.png",
+  "bytes": 246537,
+  "uiText": "等待外部智能体 2:35，1 处改动 外部智能体“doubao-main-agent”的任务 执行应用操作，共 8 次 39 步、1 个物品、2 步失败 查看记录 20 8 外部智能体 “doubao-main-agent” 断开连接 1 层 撤销 重做 切换视图 3D 隐藏界面 适应视图 自由视角 放大 缩小 向左转 向右转 帮助 上手 欢迎 界面一览 移动、缩放和旋转地图 触屏与竖屏 新手提示 建造 地形工具 边角与修剪 放置物品 物品搜索 选择与编辑 复制与粘贴 智能建造 蓝图 概览 保存 放置 已放置的蓝图 蓝图库 分享蓝图 生成 生成面板 星球 迷宫 文字 图片 候选卡片与配方 圈定生成范围 规划 规划标注 图层面板 区域负荷 撤销与自动还原 保存与分享 自动保存与恢复 给朋友 自己继续 地图统计 换一颗星球 智能体 智能体介绍 连接智能体 运行任务 监督、计划与问题 任务记录 限制智能体的改动范围 故障排查 撤回智能体的改动 其他 设置 键盘快捷键 常见问题 欢迎使用谷地工坊 要点 用谷地工坊可以更方便快捷地规划《星布谷地》的星球地图。你可以先画地形、铺路、摆放物品，再按照"
+ },
+ {
+  "id": "app.menu",
+  "args": {},
+  "ms": 56,
+  "isError": false,
+  "text": "app.menu ran.",
+  "head": "app.menu ran."
+ },
+ {
+  "id": "ui-state",
+  "label": "app.menu-open",
+  "text": "等待外部智能体 2:38，1 处改动 外部智能体“doubao-main-agent”的任务 执行应用操作，共 9 次 40 步、1 个物品、2 步失败 查看记录 20 9 外部智能体 “doubao-main-agent” 断开连接 1 层 撤销 重做 切换视图 3D 隐藏界面 适应视图 自由视角 放大 缩小 向左转 向右转 换一颗星球 导入地图 设置 帮助 安装为 App 关于",
+  "dialogs": []
+ },
+ {
+  "id": "ui-shot",
+  "name": "p10-menu.png",
+  "note": "menu opened by app.menu",
+  "file": "p10-menu.png",
+  "bytes": 411469,
+  "uiText": "等待外部智能体 2:38，1 处改动 外部智能体“doubao-main-agent”的任务 执行应用操作，共 9 次 40 步、1 个物品、2 步失败 查看记录 20 9 外部智能体 “doubao-main-agent” 断开连接 1 层 撤销 重做 切换视图 3D 隐藏界面 适应视图 自由视角 放大 缩小 向左转 向右转 换一颗星球 导入地图 设置 帮助 安装为 App 关于"
+ },
+ {
+  "id": "view.fullscreen",
+  "args": {
+   "on": true
+  },
+  "ms": 74,
+  "isError": true,
+  "text": "The browser did not change fullscreen; it needs a press of the user's own. Nothing was changed.",
+  "head": "The browser did not change fullscreen; it needs a press of the user's own. Nothing was changed."
+ },
+ {
+  "id": "app.export_json",
+  "args": {
+   "annotations": true,
+   "pretty": true
+  },
+  "ms": 157,
+  "isError": false,
+  "text": "The export window is open for review and confirmation; nothing was downloaded.",
+  "head": "The export window is open for review and confirmation; nothing was downloaded."
+ },
+ {
+  "id": "ui-state",
+  "label": "export-json-dialog",
+  "text": "等待外部智能体 2:41，1 处改动 外部智能体“doubao-main-agent”的任务 执行应用操作 42 步、1 个物品、3 步失败 查看记录 20 9 外部智能体 “doubao-main-agent” 断开连接 1 层 撤销 重做 切换视图 3D 隐藏界面 适应视图 自由视角 放大 缩小 向左转 向右转 保存与分享 自己继续 给朋友 地图统计 地图 始终包含地形、物品和地图模板 28.0 kB 规划标注 地图上的规划标注及其显示、锁定状态 46.9 kB 备注 将地图的标题和描述写入文件 0 B 标题 描述 生成配方 此地图不是由生成器完整创建的，因此不可用 0 B 来源记录 记录每一格是手动编辑、由生成器生成，还是由智能体修改 557.0 kB 操作历史 保留撤销记录，导入后仍可撤销之前的操作 73.1 kB 全部 最近 100 步 61 步 编辑器会话 锁定图层与相机位置 248 B 统计信息 供外部工具使用的格子与物品统计 618 B 目录信息 附上地图中所用物品的目录说明 3.4 kB 格式化输出 ? 总大小: 632.1 kB 取消 导出",
+  "dialogs": [
+   "保存与分享\n自己继续\n给朋友\n地图统计\n地图\n始终包含地形、物品和地图模板\n28.0 kB\n规划标注\n地图上的规划标注及其显示、锁定状态\n46.9 kB\n备注\n将地图的标题和描述写入文件\n0 B\n标题\n描述\n生成配方\n此地图不是由生成器完整创建的，因此不可用\n0 B\n来源记录\n记录每一格是手动编辑、由生成器生成，还是由智能体修改\n557.0 kB\n操作历史\n保留撤销记录，导入后仍可撤销之前的操作\n73.1 kB\n全部\n最近 100 步\n61 步\n编辑器会话\n锁定图层与相机位置\n248 B\n统计信息\n供外部工具使用的格子与物品统计\n618 B\n目录信息\n附上地图中所用物品的目录说明\n3.4 kB\n格式化输出\n?\n总大小:\n632.1 kB\n取消\n导出"
+  ]
+ },
+ {
+  "id": "ui-shot",
+  "name": "p10-export-json.png",
+  "note": "export JSON window (human confirmation)",
+  "file": "p10-export-json.png",
+  "bytes": 333008,
+  "uiText": "等待外部智能体 2:41，1 处改动 外部智能体“doubao-main-agent”的任务 执行应用操作 42 步、1 个物品、3 步失败 查看记录 20 9 外部智能体 “doubao-main-agent” 断开连接 1 层 撤销 重做 切换视图 3D 隐藏界面 适应视图 自由视角 放大 缩小 向左转 向右转 保存与分享 自己继续 给朋友 地图统计 地图 始终包含地形、物品和地图模板 28.0 kB 规划标注 地图上的规划标注及其显示、锁定状态 46.9 kB 备注 将地图的标题和描述写入文件 0 B 标题 描述 生成配方 此地图不是由生成器完整创建的，因此不可用 0 B 来源记录 记录每一格是手动编辑、由生成器生成，还是由智能体修改 557.0 kB 操作历史 保留撤销记录，导入后仍可撤销之前的操作 73.1 kB 全部 最近 100 步 61 步 编辑器会话 锁定图层与相机位置 248 B 统计信息 供外部工具使用的格子与物品统计 618 B 目录信息 附上地图中所用物品的目录说明 3.4 kB 格式化输出 ? 总大小: 632.1 kB 取消 导出"
+ },
+ {
+  "id": "app.export_image",
+  "args": {
+   "preset": "plain",
+   "resolution": "standard",
+   "annotations": true,
+   "card_3d": false,
+   "grid": true,
+   "footer": true
+  },
+  "ms": 198,
+  "isError": false,
+  "text": "The export window is open for review and confirmation; nothing was downloaded.",
+  "head": "The export window is open for review and confirmation; nothing was downloaded."
+ },
+ {
+  "id": "ui-state",
+  "label": "export-image-dialog",
+  "text": "等待外部智能体 2:45，1 处改动 外部智能体“doubao-main-agent”的任务 执行应用操作，共 2 次 43 步、1 个物品、3 步失败 查看记录 20 9 2 外部智能体 “doubao-main-agent” 断开连接 1 层 撤销 重做 切换视图 3D 隐藏界面 适应视图 自由视角 放大 缩小 向左转 向右转 保存与分享 自己继续 给朋友 地图统计 预设 分享图片 普通图片 Excel 地形图 只分享图片，不包含可编辑的地图数据。 标题 描述 指定区域范围 起始区域 结束区域 在地图上选择 两个区域都留空时导出整张地图。 尺寸 小图 标准 高清 原生 画风 地图插画化 默认 地图码 允许从图片导入地图 ? 此尺寸无法容纳 PetitGlyph，导出的图片将不能再次导入。请选择更大的尺寸以保留 PetitGlyph。 显示来源标记 ? 外观 页脚信息 ​日期​⇥ 填充​尺寸​ + 插入标签 可自由输入文字。按 / 插入标签，Backspace 删除标签。 分层预览 3D 预览 网格与坐标 显示标注 编辑 取消 导出图片 正在检查地图…",
+  "dialogs": [
+   "保存与分享\n自己继续\n给朋友\n地图统计\n预设\n分享图片\n普通图片\nExcel 地形图\n只分享图片，不包含可编辑的地图数据。\n标题\n描述\n指定区域范围\n起始区域\n结束区域\n在地图上选择\n两个区域都留空时导出整张地图。\n尺寸\n小图\n标准\n高清\n原生\n画风\n地图插画化\n默认\n地图码\n允许从图片导入地图\n?\n此尺寸无法容纳 PetitGlyph，导出的图片将不能再次导入。请选择更大的尺寸以保留 PetitGlyph。\n显示来源标记\n?\n外观\n页脚信息\n​日期​⇥ 填充​尺寸​\n+ 插入标签\n可自由输入文字。按 / 插入标签，Backspace 删除标签。\n分层预览\n3D 预览\n网格与坐标\n显示标注\n编辑\n取消\n导出图片\n正在检查地图…"
+  ]
+ },
+ {
+  "id": "ui-shot",
+  "name": "p10-export-image.png",
+  "note": "export image window (human confirmation)",
+  "file": "p10-export-image.png",
+  "bytes": 219054,
+  "uiText": "等待外部智能体 2:45，1 处改动 外部智能体“doubao-main-agent”的任务 执行应用操作，共 2 次 43 步、1 个物品、3 步失败 查看记录 20 9 2 外部智能体 “doubao-main-agent” 断开连接 1 层 撤销 重做 切换视图 3D 隐藏界面 适应视图 自由视角 放大 缩小 向左转 向右转 保存与分享 自己继续 给朋友 地图统计 预设 分享图片 普通图片 Excel 地形图 只分享图片，不包含可编辑的地图数据。 标题 描述 指定区域范围 起始区域 结束区域 在地图上选择 两个区域都留空时导出整张地图。 尺寸 小图 标准 高清 原生 画风 地图插画化 默认 地图码 允许从图片导入地图 ? 此尺寸无法容纳 PetitGlyph，导出的图片将不能再次导入。请选择更大的尺寸以保留 PetitGlyph。 显示来源标记 ? 外观 页脚信息 ​日期​⇥ 填充​尺寸​ + 插入标签 可自由输入文字。按 / 插入标签，Backspace 删除标签。 分层预览 3D 预览 网格与坐标 显示标注 编辑 取消 导出图片 正在检查地图…"
+ },
+ {
+  "id": "export.shot_add",
+  "args": {},
+  "ms": 211,
+  "isError": false,
+  "text": "The 3D card now holds 5 thumbnails.",
+  "head": "The 3D card now holds 5 thumbnails."
+ },
+ {
+  "id": "export.shot_remove",
+  "args": {
+   "index": 4
+  },
+  "ms": 64,
+  "isError": false,
+  "text": "The 3D card now holds 4 thumbnails.",
+  "head": "The 3D card now holds 4 thumbnails."
+ },
+ {
+  "id": "export.illustration",
+  "args": {
+   "version": "original"
+  },
+  "ms": 84,
+  "isError": false,
+  "text": "The share picture carries the map as drawn.",
+  "head": "The share picture carries the map as drawn."
+ },
+ {
+  "id": "export.illustration_retire",
+  "args": {
+   "version": "definitely-not-a-take"
+  },
+  "ms": 48,
+  "isError": true,
+  "text": "No illustration take is called definitely-not-a-take; the takes are: none. Nothing was changed.",
+  "head": "No illustration take is called definitely-not-a-take; the takes are: none. Nothing was changed."
+ },
+ {
+  "id": "blueprints.save",
+  "args": {
+   "name": "P10 蓝图测试"
+  },
+  "ms": 86,
+  "isError": true,
+  "text": "No frame is waiting to be saved; the save step opens once a frame is drawn and confirmed in Blueprint mode. Nothing was changed.",
+  "head": "No frame is waiting to be saved; the save step opens once a frame is drawn and confirmed in Blueprint mode. Nothing was changed."
+ },
+ {
+  "id": "blueprints.export",
+  "args": {
+   "ids": "example-open-air-stage"
+  },
+  "ms": 60008,
+  "isError": true,
+  "text": "BRIDGE/RPC ERROR: \"timeout waiting for tools/call\"",
+  "head": "BRIDGE/RPC ERROR: \"timeout waiting for tools/call\""
+ },
+ {
+  "id": "ui-state",
+  "label": "blueprint-export-notice",
+  "text": "改动等待批准 外部智能体“doubao-main-agent”的任务 执行应用操作，共 2 次 失败 49 步、1 个物品、5 步失败 查看记录 20 9 5 2 执行应用操作 (导出：“露天剧场”) 拒绝只会跳过这一步，任务会继续 执行应用操作 (导出：“露天剧场”) 拒绝只会跳过这一步，任务会继续 批准 拒绝 外部智能体 “doubao-main-agent” 断开连接 1 层 撤销 重做 切换视图 3D 隐藏界面 适应视图 自由视角 放大 缩小 向左转 向右转",
+  "dialogs": []
+ },
+ {
+  "id": "ui-shot",
+  "name": "p10-blueprint-export-notice.png",
+  "note": "blueprint export notice",
+  "file": "p10-blueprint-export-notice.png",
+  "bytes": 432095,
+  "uiText": "改动等待批准 外部智能体“doubao-main-agent”的任务 执行应用操作，共 2 次 失败 49 步、1 个物品、5 步失败 查看记录 20 9 5 2 执行应用操作 (导出：“露天剧场”) 拒绝只会跳过这一步，任务会继续 执行应用操作 (导出：“露天剧场”) 拒绝只会跳过这一步，任务会继续 批准 拒绝 外部智能体 “doubao-main-agent” 断开连接 1 层 撤销 重做 切换视图 3D 隐藏界面 适应视图 自由视角 放大 缩小 向左转 向右转"
+ },
+ {
+  "id": "blueprints.share",
+  "args": {
+   "ids": "example-open-air-stage"
+  },
+  "ms": 60046,
+  "isError": true,
+  "text": "BRIDGE/RPC ERROR: \"timeout waiting for tools/call\"",
+  "head": "BRIDGE/RPC ERROR: \"timeout waiting for tools/call\""
+ },
+ {
+  "id": "ui-state",
+  "label": "blueprint-share-window",
+  "text": "1 层 撤销 重做 切换视图 3D 隐藏界面 适应视图 自由视角 放大 缩小 向左转 向右转",
+  "dialogs": []
+ },
+ {
+  "id": "ui-shot",
+  "name": "p10-blueprint-share.png",
+  "note": "blueprint share window",
+  "file": "p10-blueprint-share.png",
+  "bytes": 451195,
+  "uiText": "1 层 撤销 重做 切换视图 3D 隐藏界面 适应视图 自由视角 放大 缩小 向左转 向右转"
+ },
+ {
+  "id": "blueprints.rename",
+  "args": {
+   "blueprint": "missing-blueprint",
+   "name": "x"
+  },
+  "ms": 60116,
+  "isError": true,
+  "text": "BRIDGE/RPC ERROR: \"timeout waiting for tools/call\"",
+  "head": "BRIDGE/RPC ERROR: \"timeout waiting for tools/call\""
+ }
+]
