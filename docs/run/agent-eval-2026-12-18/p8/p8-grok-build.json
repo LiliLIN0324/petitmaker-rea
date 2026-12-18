@@ -1,0 +1,92 @@
+{
+ "baseline": {
+  "objects": "82c65ac46b40",
+  "annotations": "c44e73c6782d",
+  "map": "72db622d7155"
+ },
+ "steps": [
+  {
+   "label": "evaluate-before",
+   "ms": 292,
+   "isError": false,
+   "text": "MAP QUALITY SCORECARD\nOVERALL: 1.7/10\nconnectivity: 10/10\nterrainInterest: 2/10\n  - Too flat: largest same-elevation expanse is 96% of the land -- break it up with terraces, cliffs, or water.\n  - Only 1 mountain tier(s) in use -- professional maps layer 2-4 elevations.\nwater: 0/10\n  - No water anywhere -- a river or lake adds life (carve_river, paint_terrain water).\nbuildings: 0/10\n  - Missing 12 catalog buildings: building-myhouse, building-bamboo-cabin, building-sunset-cabin, building-wave-cabin, building-fluorite-cabin, ....\ndecoration: 0/10\n  - NW quadrant is barely decorated (0 flora/trees) -- plant it in beds, rows or an orchard lattice.\n  - NE quadrant is barely decorated (0 flora/trees) -- plant it in beds, rows or an orchard lattice.\n  - SW quadrant is barely decorated (0 flora/trees) -- plant it in beds, rows or an orchard lattice.\n  - SE quadrant is barely decorated (0 flora/trees) -- plant it in beds, rows or an orchard lattice.\nroads: 0/10\n  - No buildings yet, so no road network to judge.\nsilhouette: 0/10\nWhole-map aesthetic heuristics, not task requirements. Investigate only findings relevant to the requested work; preserve intentional design choices."
+  },
+  {
+   "label": "evaluate-after-build",
+   "ms": 267,
+   "isError": false,
+   "text": "MAP QUALITY SCORECARD\nOVERALL: 1.7/10\nconnectivity: 10/10\nterrainInterest: 2/10\n  - Too flat: largest same-elevation expanse is 96% of the land -- break it up with terraces, cliffs, or water.\n  - Only 1 mountain tier(s) in use -- professional maps layer 2-4 elevations.\nwater: 0/10\n  - No water anywhere -- a river or lake adds life (carve_river, paint_terrain water).\nbuildings: 0/10\n  - Missing 12 catalog buildings: building-myhouse, building-bamboo-cabin, building-sunset-cabin, building-wave-cabin, building-fluorite-cabin, ....\ndecoration: 0/10\n  - NW quadrant is barely decorated (0 flora/trees) -- plant it in beds, rows or an orchard lattice.\n  - NE quadrant is barely decorated (0 flora/trees) -- plant it in beds, rows or an orchard lattice.\n  - SW quadrant is barely decorated (0 flora/trees) -- plant it in beds, rows or an orchard lattice.\n  - SE quadrant is barely decorated (0 flora/trees) -- plant it in beds, rows or an orchard lattice.\nroads: 0/10\n  - No buildings yet, so no road network to judge.\nsilhouette: 0/10\nWhole-map aesthetic heuristics, not task requirements. Investigate only findings relevant to the requested work; preserve intentional design choices."
+  },
+  {
+   "label": "check-after-build",
+   "ms": 344,
+   "isError": false,
+   "text": "The layout is 76% its own mirror image about the horizontal line axisY 104, so it was meant to match, but 41 cells do not: decoration-star-string-lights on (104,100) has nothing at its mirror cell (104,108); decoration-star-string-lights on (105,100) has nothing at its mirror cell (105,108); decoration-star-string-lights on (106,100) has nothing at its mirror cell (106,108); decoration-star-string-lights on (109,100) has nothing at its mirror cell (109,108); decoration-star-string-lights on (110,100) has nothing at its mirror cell (110,108); decoration-star-string-lights on (111,100) has nothing at its mirror cell (111,108); furniture-supermarket-checkout-counter on (80,115) has nothing at its mirror cell (80,93); decoration-wooden-a-frame-chalkboard on (84,115) has nothing at its mirror cell (84,93); and 33 more."
+  },
+  {
+   "label": "view-crop",
+   "ms": 1031,
+   "isError": false,
+   "images": [
+    {
+     "file": "img/046-view_map.png",
+     "mime": "image/png",
+     "bytes": 290832
+    }
+   ],
+   "head": "Rendered view of region (77,90)-(117,125) attached. Ground here: pieces of ground by land level 0:1435 1:42; by water level none; waterfall pieces 0. view_map layer \"ground\" shows each level in its own colour."
+  },
+  {
+   "label": "view-full",
+   "ms": 885,
+   "isError": false,
+   "images": [
+    {
+     "file": "img/047-view_map.png",
+     "mime": "image/png",
+     "bytes": 88853
+    }
+   ],
+   "head": "Rendered view of the current map attached. Ground here: pieces of ground by land level 0:15752 1:588; by water level none; waterfall pieces 0. view_map layer \"ground\" shows each level in its own colour."
+  }
+ ],
+ "build": [
+  {
+   "name": "A1",
+   "ms": 708,
+   "isError": false,
+   "chars": 450,
+   "refused": 0,
+   "images": [],
+   "head": "A1 done\nNot printed:\nput decoration-floradise-stage at (106,102) facing west on level 0\nput utility-seaside-pa-speaker at (105,102) facing west on level 0\nput utility-seaside-pa-speaker at (105,106) facing west on level 0\nput decoration-star-string-lights at (104,100) on level 0\nput decoration-star-",
+   "tail": "el 0\nput utility-seaside-pa-speaker at (105,106) facing west on level 0\nput decoration-star-string-lights at (104,100) on level 0\nput decoration-star-string-lights at (109,100) on level 0\nput furniture-harvestsong-bamboo-chair at (85,95) facing east on level 0\n  (and 49 more like it, at other cells)"
+  },
+  {
+   "name": "A2",
+   "ms": 885,
+   "isError": false,
+   "chars": 133,
+   "refused": 0,
+   "images": [],
+   "head": "A2 done\nNot printed:\nput furniture-harvestsong-bamboo-chair at (95,95) facing east on level 0\n  (and 49 more like it, at other cells)",
+   "tail": "A2 done\nNot printed:\nput furniture-harvestsong-bamboo-chair at (95,95) facing east on level 0\n  (and 49 more like it, at other cells)"
+  },
+  {
+   "name": "A3",
+   "ms": 1145,
+   "isError": false,
+   "chars": 2650,
+   "refused": 0,
+   "images": [],
+   "head": "A3 done\nNot printed:\nput furniture-supermarket-checkout-counter at (80,115) facing east on level 0\nput furniture-supermarket-checkout-counter at (80,118) facing east on level 0\nput decoration-wooden-a-frame-chalkboard at (84,115) facing south on level 0\nput decoration-wooden-a-frame-chalkboard at (1",
+   "tail": "-park-bench at (109,121) facing south on level 0\nput decoration-floradise-tent at (105,94) facing south on level 0\nput furniture-maizeglow-wooden-desk at (108,94) facing south on level 0\nput furniture-marble-square-table at (81,100) on level 0\nput furniture-marble-square-table at (81,107) on level 0"
+  }
+ ],
+ "annotations": [],
+ "venue": {
+  "ms": 214,
+  "ids": 80,
+  "chars": 6891,
+  "head": "mxsahm5t452ypj: decoration-floradise-stage at (106,102) rot=90 elev=0\nmxsahm7646heu3: utility-seaside-pa-speaker at (105,102) rot=90 elev=0\nmxsahm79478dvf: utility-seaside-pa-speaker at (105,106) rot=90 elev=0\nmxsahm7d48ilu1: decoration-star-string-lights at (104,100) rot=0 elev=0\nmxsahm7g49raf6: decoration-star-string-lights at (109,100) rot=0 elev=0\nmxsahm7i4aqio1: furniture-harvestsong-bamboo-chair at (85,95) rot=270 elev=0\nmxsahm7m4b55s2: furniture-harvestsong-bamboo-chair at (85,97) rot=270 elev=0\nmxsahm7t4c486z: furniture-harvestsong-bamboo-chair at (85,99) rot=270 elev=0\nmxsahm7x4d8vgk: furniture-harvestsong-bamboo-chair at (85,101) rot=270 elev=0\nmxsahm804ewgeu: furniture-harvestsong"
+ }
+}

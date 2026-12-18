@@ -145,6 +145,7 @@
     <p><strong>真正的短板在加载，不在能力。</strong>本机 dev server 首次载入发出 <strong>7,752 个请求</strong>（其中脚本请求 7,555 个），桌面首屏 load 约 24 秒；切进 3D 首次约 3.9 秒。这是开发态（Vite 未打包）的数字，不等于生产构建，但足以解释“打开有点慢”。</p>
     <p>接入方最需要记住一条：<strong>isError=false 不等于全部成功</strong>。脚本里单条被预校验拒绝时整段脚本仍算成功、合法条目照常落地，必须逐条读文本回执（<code>refused</code> / <code>nothing done</code> / <code>No write of this script landed</code>）。</p>
     <p><strong>补充轮 P7 回到我们自己的活动：</strong>一场“草地音乐会 + 周末市集”用 69 件物料在 1.7 秒内搭成、8 个分区上色到 plan 层，一步 undo 即还原；但 <code>evaluate_map</code> 对活动搭建完全无感（建前建后都是 4/10）。51 项对抗测试则挖出 <code>clear_area</code> 指向锁定地标会阻塞约 9 分钟、高 elevation 刷山“部分回退但保留 9 格”、customTag 上限 24 字且移区后残留登记等边界。</p>
+    <p><strong>加试 P8 换成我们自己的活动：</strong>Grok Bot Meetup 100 座在新建平地地图上用 146 件物件、3 段脚本 0 拒绝搭成，9 个分区 + 1 条四点动线全部落地；但 <code>evaluate_map</code> 仍是 1.7/10、<code>check_build</code> 仍误报镜像，且大矩形 <code>toward</code> 批量定向会把远处椅子转错方向，必须显式 <code>rot</code>。</p>
   </div>
 
   <div class="meta">
@@ -153,12 +154,13 @@
     <span><b>实测日期</b> 2026-12-18</span>
     <span><b>基线</b> 169×140 岛 · 2 个锁定地标 · 0 物件 · 0 标注</span>
     <span><b>补充轮 P7</b> 草地音乐会+市集 69 件实搭 · 8 个分区标注 · 51 项对抗/边界用例</span>
+    <span><b>加试 P8</b> Grok Bot Meetup 100 座 · 146 件 · 9 分区 + 1 动线 · 新建平地地图</span>
   </div>
 
   <div class="kpis">
     <div class="kpi"><div class="n">42<small>个工具</small></div><div class="l">16 只读 + 26 写入；协议层、只读层、写入层全部实测</div></div>
     <div class="kpi"><div class="n">16<small>份资源</small></div><div class="l">约 11.3 万字符手册：规则、属性、目录、脚本套件、10 个技能</div></div>
-    <div class="kpi amber"><div class="n">544<small>次调用</small></div><div class="l">首轮 228 次 p50 424ms；P7 增测 312 次 p50 246ms / p90 553ms</div></div>
+    <div class="kpi amber"><div class="n">612<small>次调用</small></div><div class="l">首轮 228 次 p50 424ms；P7 增测 312 次 p50 246ms；P8 增测 68 次 p50 286ms / p90 1045ms</div></div>
     <div class="kpi rose"><div class="n">7,752<small>请求</small></div><div class="l">dev 首载请求数，桌面 load 24.2s；console error 0</div></div>
   </div>
 
@@ -639,7 +641,7 @@ sites ramp: []</code></pre>
 
 <!-- ================= 13 ================= -->
 <section class="sec" id="s13">
-  <div class="sec-head"><div class="no">13</div><h2>活动场景实测（P7）：草地音乐会 + 周末市集</h2><div class="kicker">EVENT BUILD</div></div>
+  <div class="sec-head"><div class="no">13</div><h2>活动场景实测（P7 + P8）：草地音乐会 + 市集 / Grok Bot Meetup 100 座</h2><div class="kicker">EVENT BUILD</div></div>
 
   <p>为了贴近我们自己的活动策划场景，我在岛的南部选了 41×29 的场地 <code>(52,94)-(90,122)</code>（共 1,189 格，其中 1,122 格为空闲草地），用一条 <code>run_script</code> 搭了一场“草地音乐会 + 周末市集”，再在标注层画出 8 个功能分区。69 件物件全部落地、0 条 refused；第二次运行 1,667ms（首次含 <code>check(r); view(r)</code> 为 3,389ms）。收尾 <code>undo 1</code> 用了 593ms，撤回全部 69 条写入，objects 与 map 哈希逐字回到基线。</p>
 
@@ -701,6 +703,56 @@ sites ramp: []</code></pre>
     <li><b>evaluate_map 对活动搭建完全无感：</b>搭前搭后都是 <code>OVERALL 4/10</code>（connectivity 3、terrainInterest 10、water 8、buildings 0、decoration 0、roads 0、silhouette 7）。提示语还是“四个象限几乎没有 flora/trees”“缺 12 个建筑”。它是村落美化评分，不适合拿来验收活动。</li>
     <li><b>check_build 的镜像启发式会误报：</b>活动布局约 85% 关于 x=70 镜像相似，check_build 便认定“本来打算做镜像”，罗列 88 格不对称（实际摊位、餐饮区本来就是单侧布置）。验收活动时应以物件清单 + 分区盘点 + 渲染图为准。</li>
     <li><b>规划层要显式开：</b>想在图上看分区必须传 <code>view_map layer:"plan"</code>；默认 <code>map</code> 层不画标注（同一裁剪下 148,125B vs 153,902B）。移除 8 个 zone 后，<code>get_annotations</code> 的 Custom tags 行仍保留 8 个中文名，annotations 哈希由 <code>57f253987451</code> 变为 <code>b545bb0a1b6a</code>（Zones 0、visible=true）。</li>
+  </ul>
+
+  <h3>P8 加试：用我们自己的活动——Grok Bot Meetup 100 座</h3>
+  <p>P7 的素材偏通用派对。P8 换成我们 11 月 29 日杭州首章新所湖畔草坪 Grok Bot Meetup 的活动 brief 做真机实搭：主题分享 + 开放麦 + 茶歇 + 自由交流，设计口径 100 座（对应 117 件规划物料），场地按 35×30m 排。先在一张“从原有地形开始”的新地图上调 <code>find_flat_areas</code>：35×30 返回 0 个锚点，缩到 33×9 也只有 318 个；于是重新选“从平地开始”新建第二张地图（169×140，可建地 15,800 格，仍带 2 个锁定地标 Neighbor Center 与 Station），35×30 有 5,573 个锚点，最终选 <code>(80,93)-(114,122)</code> 做 35×30m 场地。</p>
+  <p class="muted"><b>口径说明：</b>这张图是“按活动 brief 在谷地工坊里复排”，不是首章新所真实草坪的测绘复刻；真实六点红线约 703㎡，本轮用 35×30m（1,050㎡）的规划尺寸做压力测试。上游目录里没有背景横幅、桁架、铁马和专属签到台模型，本轮用 <code>supermarket-checkout-counter</code> 代签到台、A 字黑板代展板与导视、帐篷 + 展示架代咨询展示、圆桌 + 竹椅代茶歇、花园拱门 + 自拍框代打卡。802 名报名没有拿来反推座位，100 座只是设计口径。</p>
+
+  <div class="kv">
+    <div><b>146</b><span>件物件，3 段脚本 0 refused（708 / 885 / 1,145ms）</span></div>
+    <div><b>9 + 1</b><span>9 个 zone + 1 条四点 circulation route（40 格）</span></div>
+    <div><b>100 / 100</b><span>观众竹椅全部显式 rot=270，面向西侧舞台</span></div>
+    <div><b>1.7/10</b><span>evaluate_map 建前建后同分；check_build 误报 41 格不对称</span></div>
+  </div>
+
+  <div class="tbl-wrap"><table>
+    <tr><th>标注分区（面积 · 色值）</th><th>实际摆放的物件</th><th>实测回执</th></tr>
+    <tr><td><b>1 主舞台区</b><br><small class="src">#FF7BAE · 81 格 · (104,100)-(112,108)</small></td><td>floradise-stage ×1（(106,102)，面西 rot=90）；seaside-pa-speaker ×2（(105,102)、(105,106)）；star-string-lights ×2（(104,100)、(109,100)）</td><td>holds 5 decoration（41%）</td></tr>
+    <tr><td><b>2 观众席</b><br><small class="src">#38BDF8 · 400 格 · (84,94)-(103,113)</small></td><td>harvestsong-bamboo-chair ×100：10 列 × 10 行，x=85…103 每 2 格、y=95…113 每 2 格；全部 <code>{rot:270}</code> 面东</td><td>holds 100 decoration（25%）</td></tr>
+    <tr><td><b>3 签到接待</b><br><small class="src">#FFD84D · 49 格 · (80,114)-(86,120)</small></td><td>supermarket-checkout-counter ×2（(80,115)、(80,118)，rot=270 面东）；A 字黑板（(84,115)）；this-way-sign（(84,120)）；urban-trash-can（(86,114)）</td><td>holds 5 decoration（14%）</td></tr>
+    <tr><td><b>4 南入口</b>（tag=entrance）<br><small class="src">#2FBF9B · 14 格 · (80,121)-(86,122)</small></td><td>仅标注，未放物件</td><td>Built: zones holding nothing #4</td></tr>
+    <tr><td><b>5 茶歇交流</b><br><small class="src">#9BC53D · 136 格 · (87,115)-(103,122)</small></td><td>mushwood-round-table ×3（(90,117)、(95,117)、(100,117)）；每桌 4 把竹椅朝桌（共 12 把）；dessert-stand ×2（(88,116)、(102,116)）；star-string-lights ×2（(89,115)、(99,115)）；urban-trash-can（(103,121)）</td><td>holds 20 decoration（24%）</td></tr>
+    <tr><td><b>6 咨询展示</b><br><small class="src">#FFB347 · 50 格 · (105,109)-(114,113)</small></td><td>golden-savanna-tent ×2（(106,109)、(111,109)）；redcap-grove-display-stand ×2（(106,112)、(111,112)）；landscape-easel ×1（(109,112)）</td><td>holds 5 decoration（26%）</td></tr>
+    <tr><td><b>7 合影打卡</b><br><small class="src">#C969E6 · 90 格 · (105,114)-(114,122)</small></td><td>emerald-garden-arch（(109,115)）；A 字黑板（(112,115)）；sprouting-star-selfie-frame（(106,118)）；park-bench（(109,121)）；star-string-lights（(111,120)）</td><td>holds 5 decoration（11%）</td></tr>
+    <tr><td><b>8 后台设备</b><br><small class="src">#8A9BAE · 63 格 · (104,93)-(112,99)</small></td><td>floradise-tent（(105,94)）；maizeglow-wooden-desk（(108,94)）；harvestsong-bamboo-chair（(110,94)，朝桌 rot=90）</td><td>holds 3 decoration（11%）</td></tr>
+    <tr><td><b>9 站立交流</b><br><small class="src">#A78BFA · 76 格 · (80,94)-(83,112)</small></td><td>marble-square-table ×2（(81,100)、(81,107)）；urban-trash-can（(80,111)）</td><td>holds 3 decoration（4%）</td></tr>
+    <tr><td><b>观众动线</b><br><small class="src">route · #2FBF9B · (83,122)→(83,114)→(104,114)→(104,104)</small></td><td>四点折线：南入口 → 签到东侧 → 茶歇北侧走道 → 东部走道 → 主舞台前</td><td>Circulation 40 格 1 整段；beside no fixed landmark；#8、#9 不接动线</td></tr>
+  </table></div>
+
+  <div class="shots">
+    <figure class="shot">
+      <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/IzDUbDHSiomnoFxviphc82Mrned" alt="P8 Grok Bot Meetup plan 层分区图">
+      <figcaption>图 11 · P8 Grok Bot Meetup 100 座 plan 层（view_map 裁剪 (77,90)-(117,125)，273,366 字节，575ms）：9 个分区色块与编号徽章全部画出，虚线为四点观众动线；这类标注只在 <code>layer:"plan"</code> 出现。</figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/MFXpb5kmVogLijxjlEKcCOAwnOf" alt="谷地工坊前端 2D 实拍：Grok Bot Meetup 布局">
+      <figcaption>图 12 · 同一张新地图的前端 2D 实拍（1440×900，无头 Chromium 实际打开 127.0.0.1:5199）：9 个中文分区标签叠在岛面，观众席是居中的 10×10 竹椅方阵，西侧舞台、南侧签到与茶歇、东侧咨询展示和合影。</figcaption>
+    </figure>
+  </div>
+
+  <figure class="shot wide" style="margin:14px 0">
+    <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Rws6bEXMXoldYIxpe40ch4CxnUh" alt="谷地工坊前端 3D 实拍：Grok Bot Meetup 布局">
+    <figcaption>图 13 · 点击“切换视图”后的 3D 实拍（1440×900）：岛体立起，9 个中文分区标签与 146 件物件同时在 3D 场景里渲染。这张新图保存在独立的无头测试档案 <code>p8-flat-profile</code>，不改动用户自己 Chrome 标签页里的基线地图。</figcaption>
+  </figure>
+
+  <h3>P8 的五条实测结论</h3>
+  <ul class="plain">
+    <li><b>规模与速度过关，但第一次因朝向问题重来过：</b>第一版直接用大矩形 <code>toward:R(84,94,103,113)</code> 给全部竹椅定向，结果右侧远列 x≥99 的 y=95 椅子被吸成朝南、y=113 被吸成朝北（<code>put</code> 自动取最近方向）。<code>undo 3</code> 一次撤回 3 段脚本共 146 条写入（“Undid 3 script run(s), 146 write(s) in all.”），改为观众椅统一显式 <code>{rot:270}</code> 后重建：三段时间 708 / 885 / 1,145ms，<code>isError=false</code>、refused 0。随后 <code>get_objects</code> 分 6 个区域逐条复核并去重，146 件全部对上：113 把竹椅里 100 把观众椅 100% 为 rot=270 面东，茶歇 12 把四向朝桌（各 3 把），后台 1 把 rot=90 朝桌；舞台 rot=90 面西、两只 PA 同样面西、两张签到台 rot=270 面东。批量定向别信大矩形 <code>toward</code>，要么按小目标定向，要么直接写 <code>rot</code>。</li>
+    <li><b>分区账能对上，route 也真的算动线：</b>9 个 zone 单个创建 198–1,025ms 全部成功，共占可建地 6%、重叠 0%；<code>get_annotations</code> 的 holds 数相加 5+100+5+0+20+5+5+3+3 = <b>146</b>，正好等于物件总数，没有一件落在分区外。带 <code>tag:"entrance"</code> 的南入口仍被列为普通 parcel；另加的 <code>kind:"route"</code> 四点折线一次成功，盘点变成 <code>Zones 9, routes 1</code>、<code>Circulation: 40 cells in 1 piece(s)</code>。这回答了 P7 留下的悬念：route 才是动线，entrance 标签不是。代价是两条提示要自己读：<code>beside no fixed landmark</code>（没贴固定地标），以及 #8 后台设备、#9 站立交流不接动线。</li>
+    <li><b>evaluate_map 对 146 件活动搭建完全无感：</b>建前与建后（含 9 分区）都是 <code>OVERALL 1.7/10</code>，分项一模一样：connectivity 10、terrainInterest 2、water 0、buildings 0、decoration 0、roads 0、silhouette 0。理由仍是“96% 地面平坦”“缺 12 个 catalog 建筑”“四个象限 0 棵 flora/trees”。它是村落美化评分，不是活动验收评分。</li>
+    <li><b>check_build 仍是误报制造机：</b>它判定布局“76% 是关于 axisY 104 的镜像”，列出 41 格不对称（例如 (104,100) 的灯串在镜像格 (104,108) 没有对应物）。实际这是单侧有意布置的舞美、咨询与打卡区；验收活动应以物件清单、分区盘点、渲染图与前端截图为准。</li>
+    <li><b>能用，但离专业舞美还有明确缺口：</b><code>find()</code> 搜 banner / canopy / reception 全为 0，没有舞台背景横幅、桁架、铁马和专属签到台，只能用现有田园物件替代（见上表）。所以结论是：<b>活动复盘的“排布—分区—动线—预览”链路能跑通、能出图、能自查；但不应宣称它已能还原真实湖畔场地的舞美与安全围挡，也不能用 802 报名去替代 100 座的设计口径。</b></li>
   </ul>
 </section>
 
@@ -797,13 +849,14 @@ sites ramp: []</code></pre>
     <tr><td><code>p7-event-summary.json</code> · <code>p7-event-build.txt</code></td><td>活动场景 69 件实搭：逐条脚本回执、8 分区创建与盘点全文、前后基线哈希、清理记录</td></tr>
     <tr><td><code>p7-adversarial-part1-transcript.json</code> · <code>p7-adversarial-part2-summary.json</code></td><td>51 项对抗/边界用例：前 41 项 181 条调用流水（含 clear_area 60s 超时）；后 10 项逐项回执与恢复结果</td></tr>
     <tr><td><code>p7-window-entries.json</code> · <code>p7-catalog-A/B/items/probe.txt</code></td><td>P7 全部 395 条流水索引；活动向目录盘点原始输出与 print 截断样张（62,217 收 6,155 字节）</td></tr>
+    <tr><td><code>p8/p8-grok-build.json</code> · <code>p8-grok-zones.json</code> · <code>p8-grok-annotations.txt</code> · <code>p8-grok-verify.txt</code> · <code>p8-transcript.jsonl</code></td><td>P8 Grok Bot Meetup 100 座：新建平地地图三路基线哈希、三段构建回执、9 分区 + 1 route 全文盘点、146 件物件逐件朝向复核、68 次工具调用流水</td></tr>
     <tr><td><code>p1_summary.json</code> · <code>p2_summary.json</code> · <code>p3_summary.json</code> · <code>p4_summary.json</code> · <code>p5_summary.json</code></td><td>P1–P5 各阶段结构化摘要与全文回执</td></tr>
     <tr><td><code>p6_summary.json</code> · <code>p6b/c/d_summary.json</code></td><td>前端四轮无头浏览器测量的原始指标（加载、请求、console、按钮、画布）</td></tr>
     <tr><td><code>tools.json</code> · <code>resources-list.json</code> · <code>app-actions.json</code></td><td>42 工具 schema、16 资源清单、64 应用动作全量 JSON</td></tr>
     <tr><td><code>res/*.txt</code></td><td>16 份资源全文（map / rules / traits / catalog / script / skills×11）</td></tr>
     <tr><td><code>p3-*.txt</code> · <code>p3_baseline.json</code> · <code>p4_baseline.json</code> · <code>latency-stats.json</code></td><td>构造器脚本回执、基线快照、时延统计</td></tr>
-    <tr><td><code>img/*.png</code>（节选见图 A/B、图 3/4 与图 2，以及 P7 图 5–10）</td><td>view_map 渲染 19 张（首轮）+ 7 张（P7，含 plan 层与组合器）、前端截图 5 张</td></tr>
-    <tr><td>评测脚手架（Agent 工作区 <code>eval/pm_live.mjs</code> 与 <code>p1–p7</code> 脚本）</td><td>可复跑的 Node 脚手架：callTool / readResource / 自动写 transcript / 图片落盘；P7 含 <code>p7_event2.mjs</code>、<code>p7_adversarial.mjs</code>、<code>p7_adv2.mjs</code>、<code>p7_stats.mjs</code> 等</td></tr>
+    <tr><td><code>img/*.png</code>（节选见图 A/B、图 3/4 与图 2，以及 P7 图 5–10、P8 图 11–13）</td><td>view_map 渲染 19 张（首轮）+ 7 张（P7，含 plan 层与组合器）+ 4 张（P8，含 plan 层裁剪/全图）、前端截图 7 张（P8 含 2D/3D 实拍）</td></tr>
+    <tr><td>评测脚手架（Agent 工作区 <code>eval/pm_live.mjs</code> 与 <code>p1–p8</code> 脚本）</td><td>可复跑的 Node 脚手架：callTool / readResource / 自动写 transcript / 图片落盘；P7 含 <code>p7_event2.mjs</code>、<code>p7_adversarial.mjs</code>、<code>p7_adv2.mjs</code>、<code>p7_stats.mjs</code> 等；P8 含 <code>p8_live.mjs</code>、<code>p8_ui_server.mjs</code>、<code>p8_grok_build.mjs</code>、<code>p8_grok_zones.mjs</code>、<code>p8_grok_verify.mjs</code></td></tr>
   </table></div>
 
   <h3>复现要点</h3>
@@ -811,22 +864,22 @@ sites ramp: []</code></pre>
     <li>起前端：在 PetitMaker 仓库执行 <code>npm run dev -- --host 127.0.0.1 --port 5199</code>（本机必须显式绑 127.0.0.1，否则 Vite 只监听 ::1）。</li>
     <li>起 MCP：<code>node node_modules/petitmaker-mcp/petitmaker-mcp.mjs --dev</code>（<code>--dev</code> 放行本机 origin），以 JSON-RPC 走 initialize → tools/list → resources/list。</li>
     <li>连接：调 <code>live_connect</code> 拿配对链接/码，在已打开的 127.0.0.1:5199 标签页里确认；返回 “A PetitMaker tab is connected.” 后即可调工具。</li>
-    <li>评测：依次跑 P1–P7；写测试前后用 <code>get_objects</code> + <code>get_annotations</code> + <code>petitmaker://map</code> 三路哈希核对基线；结束前 <code>undo</code> 并确认注释层 visible=true。重跑 P7 对抗脚本前建议跳过指向锁定地标的 <code>clear_area</code> 用例（会再次触发约 9 分钟阻塞）。</li>
+    <li>评测：依次跑 P1–P8；写测试前后用 <code>get_objects</code> + <code>get_annotations</code> + <code>petitmaker://map</code> 三路哈希核对基线；P1–P7 结束前 <code>undo</code> 并确认注释层 visible=true。重跑 P7 对抗脚本前建议跳过指向锁定地标的 <code>clear_area</code> 用例（会再次触发约 9 分钟阻塞）。P8 另建平地新图：<code>从平地开始</code> → 用 UI 配对码把无头标签页接上桥 → 跑 <code>p8_grok_build.mjs</code>、<code>p8_grok_zones.mjs</code>、<code>p8_grok_verify.mjs</code>；其 146 件成品保留在独立档案 <code>p8-flat-profile</code>。</li>
   </ol>
 
   <div class="launch">
     <div class="launch-info">
       <b>本机谷地工坊</b>
-      <span>http://127.0.0.1:5199/ · 真项目真地图 · 本轮所有写入均已撤销，地图回到基线</span>
+      <span>http://127.0.0.1:5199/ · 真项目真地图 · P1–P7 写入均已撤销、基线地图未动；P8 另建平地新图（146 件成品）保留在测试无头档案 p8-flat-profile，不影响原 Chrome 地图</span>
     </div>
     <a class="launch-btn" href="http://127.0.0.1:5199/" target="_blank" rel="noopener">打开谷地工坊 →</a>
   </div>
 </section>
 
 <footer>
-  谷地工坊（PetitMaker）Agent 运行调研报告 · 档案 GG-EVAL-20261218 · 首轮 P1–P6 + 补充轮 P7（活动场景 / 对抗边界）· 生成于 2026-12-18<br>
+  谷地工坊（PetitMaker）Agent 运行调研报告 · 档案 GG-EVAL-20261218 · 首轮 P1–P6 + 补充轮 P7（活动场景 / 对抗边界）+ P8（Grok Bot Meetup 100 座实搭）· 生成于 2026-12-18<br>
   被测：PetitMaker v2.5.882（main @ b334d02，Apache-2.0）· 本地真项目 + petitmaker-mcp 2.5.882（--dev）live 会话<br>
-  证据目录：docs/run/agent-eval-2026-12-18/ · 配图：docs/figures/eval-2026-12-18/（共 18 张已上传平台图床，HTML 无 base64）<br>
+  证据目录：docs/run/agent-eval-2026-12-18/（P8 在 <code>p8/</code>）· 配图：docs/figures/eval-2026-12-18/（共 22 张已上传平台图床，HTML 无 base64）<br>
   数据口径：全部为本机真机实测；dev 态加载数字不代表生产构建；未部署、未写库、未改上游源码。
 </footer>
 

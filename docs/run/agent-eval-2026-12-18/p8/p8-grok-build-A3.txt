@@ -1,0 +1,41 @@
+A3 done
+Not printed:
+put furniture-supermarket-checkout-counter at (80,115) facing east on level 0
+put furniture-supermarket-checkout-counter at (80,118) facing east on level 0
+put decoration-wooden-a-frame-chalkboard at (84,115) facing south on level 0
+put decoration-wooden-a-frame-chalkboard at (112,115) facing south on level 0
+put decoration-this-way-sign at (84,120) facing south on level 0
+put decoration-urban-trash-can at (86,114) on level 0
+put decoration-urban-trash-can at (103,121) on level 0
+put decoration-urban-trash-can at (80,111) on level 0
+put furniture-mushwood-round-table at (90,117) on level 0
+put furniture-mushwood-round-table at (95,117) on level 0
+put furniture-mushwood-round-table at (100,117) on level 0
+put furniture-harvestsong-bamboo-chair at (89,117) facing east on level 0
+put furniture-harvestsong-bamboo-chair at (94,117) facing east on level 0
+put furniture-harvestsong-bamboo-chair at (99,117) facing east on level 0
+put furniture-harvestsong-bamboo-chair at (92,117) facing west on level 0
+  (and 3 more like it, at other cells)
+put furniture-harvestsong-bamboo-chair at (90,116) facing south on level 0
+put furniture-harvestsong-bamboo-chair at (95,116) facing south on level 0
+put furniture-harvestsong-bamboo-chair at (100,116) facing south on level 0
+put furniture-harvestsong-bamboo-chair at (90,119) facing north on level 0
+put furniture-harvestsong-bamboo-chair at (95,119) facing north on level 0
+put furniture-harvestsong-bamboo-chair at (100,119) facing north on level 0
+put decoration-floradise-dessert-stand at (88,116) on level 0
+put decoration-floradise-dessert-stand at (102,116) on level 0
+put decoration-star-string-lights at (89,115) on level 0
+put decoration-star-string-lights at (99,115) on level 0
+put decoration-star-string-lights at (111,120) on level 0
+put decoration-golden-savanna-tent at (106,109) facing south on level 0
+put decoration-golden-savanna-tent at (111,109) facing south on level 0
+put furniture-redcap-grove-display-stand at (106,112) facing south on level 0
+put furniture-redcap-grove-display-stand at (111,112) facing south on level 0
+put decoration-art-studio-landscape-easel at (109,112) on level 0
+put decoration-emerald-garden-arch at (109,115) facing south on level 0
+put decoration-sprouting-star-selfie-frame at (106,118) facing south on level 0
+put furniture-park-bench at (109,121) facing south on level 0
+put decoration-floradise-tent at (105,94) facing south on level 0
+put furniture-maizeglow-wooden-desk at (108,94) facing south on level 0
+put furniture-marble-square-table at (81,100) on level 0
+put furniture-marble-square-table at (81,107) on level 0

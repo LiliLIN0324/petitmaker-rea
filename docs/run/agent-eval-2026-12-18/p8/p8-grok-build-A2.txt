@@ -1,0 +1,4 @@
+A2 done
+Not printed:
+put furniture-harvestsong-bamboo-chair at (95,95) facing east on level 0
+  (and 49 more like it, at other cells)

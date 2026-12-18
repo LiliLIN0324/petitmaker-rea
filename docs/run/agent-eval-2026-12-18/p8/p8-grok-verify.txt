@@ -1,0 +1,306 @@
+## 后台与舞台 {"x1":103,"y1":92,"x2":116,"y2":108} (240ms)
+mxsahm5t452ypj: decoration-floradise-stage at (106,102) rot=90 elev=0
+mxsahm7646heu3: utility-seaside-pa-speaker at (105,102) rot=90 elev=0
+mxsahm79478dvf: utility-seaside-pa-speaker at (105,106) rot=90 elev=0
+mxsahm7d48ilu1: decoration-star-string-lights at (104,100) rot=0 elev=0
+mxsahm7g49raf6: decoration-star-string-lights at (109,100) rot=0 elev=0
+mxsahn0c6sddv4: furniture-harvestsong-bamboo-chair at (103,95) rot=270 elev=0
+mxsahn0e6ti0wb: furniture-harvestsong-bamboo-chair at (103,97) rot=270 elev=0
+mxsahn0h6u6c6v: furniture-harvestsong-bamboo-chair at (103,99) rot=270 elev=0
+mxsahn0t6vvldv: furniture-harvestsong-bamboo-chair at (103,101) rot=270 elev=0
+mxsahn0w6wakym: furniture-harvestsong-bamboo-chair at (103,103) rot=270 elev=0
+mxsahn0z6xt5fb: furniture-harvestsong-bamboo-chair at (103,105) rot=270 elev=0
+mxsahn116ybieo: furniture-harvestsong-bamboo-chair at (103,107) rot=270 elev=0
+mxsahny881e9uk: decoration-floradise-tent at (105,94) rot=0 elev=0
+mxsahnyb824ik3: furniture-maizeglow-wooden-desk at (108,94) rot=0 elev=0
+mxsahnye830dv2: furniture-harvestsong-bamboo-chair at (110,94) rot=90 elev=0
+
+PARSED {"decoration-floradise-stage":{"n":1,"rots":{"90":1}},"utility-seaside-pa-speaker":{"n":2,"rots":{"90":2}},"decoration-star-string-lights":{"n":2,"rots":{"0":2}},"furniture-harvestsong-bamboo-chair":{"n":8,"rots":{"90":1,"270":7}},"decoration-floradise-tent":{"n":1,"rots":{"0":1}},"furniture-maizeglow-wooden-desk":{"n":1,"rots":{"0":1}}}
+
+## 观众席西半 50 座 {"x1":84,"y1":94,"x2":94,"y2":113} (37ms)
+mxsahm7i4aqio1: furniture-harvestsong-bamboo-chair at (85,95) rot=270 elev=0
+mxsahm7m4b55s2: furniture-harvestsong-bamboo-chair at (85,97) rot=270 elev=0
+mxsahm7t4c486z: furniture-harvestsong-bamboo-chair at (85,99) rot=270 elev=0
+mxsahm7x4d8vgk: furniture-harvestsong-bamboo-chair at (85,101) rot=270 elev=0
+mxsahm804ewgeu: furniture-harvestsong-bamboo-chair at (85,103) rot=270 elev=0
+mxsahm824fer30: furniture-harvestsong-bamboo-chair at (85,105) rot=270 elev=0
+mxsahm854gyv8o: furniture-harvestsong-bamboo-chair at (85,107) rot=270 elev=0
+mxsahm874huze9: furniture-harvestsong-bamboo-chair at (85,109) rot=270 elev=0
+mxsahm8b4i8e2l: furniture-harvestsong-bamboo-chair at (85,111) rot=270 elev=0
+mxsahm8e4jy13c: furniture-harvestsong-bamboo-chair at (85,113) rot=270 elev=0
+mxsahm8h4kj1co: furniture-harvestsong-bamboo-chair at (87,95) rot=270 elev=0
+mxsahm8j4ldej0: furniture-harvestsong-bamboo-chair at (87,97) rot=270 elev=0
+mxsahm9j4m193h: furniture-harvestsong-bamboo-chair at (87,99) rot=270 elev=0
+mxsahm9p4ntxbo: furniture-harvestsong-bamboo-chair at (87,101) rot=270 elev=0
+mxsahm9s4oy2d3: furniture-harvestsong-bamboo-chair at (87,103) rot=270 elev=0
+mxsahm9w4pdy2t: furniture-harvestsong-bamboo-chair at (87,105) rot=270 elev=0
+mxsahmam4qrq5u: furniture-harvestsong-bamboo-chair at (87,107) rot=270 elev=0
+mxsahmap4ruv6r: furniture-harvestsong-bamboo-chair at (87,109) rot=270 elev=0
+mxsahmas4st1sa: furniture-harvestsong-bamboo-chair at (87,111) rot=270 elev=0
+mxsahmav4t9pxe: furniture-harvestsong-bamboo-chair at (87,113) rot=270 elev=0
+mxsahmbl4uczdw: furniture-harvestsong-bamboo-chair at (89,95) rot=270 elev=0
+mxsahmbq4vwkou: furniture-harvestsong-bamboo-chair at (89,97) rot=270 elev=0
+mxsahmbt4w23mc: furniture-harvestsong-bamboo-chair at (89,99) rot=270 elev=0
+mxsahmbv4xnkw3: furniture-harvestsong-bamboo-chair at (89,101) rot=270 elev=0
+mxsahmby4ys4oo: furniture-harvestsong-bamboo-chair at (89,103) rot=270 elev=0
+mxsahmc14zbmlo: furniture-harvestsong-bamboo-chair at (89,105) rot=270 elev=0
+mxsahmc350pbph: furniture-harvestsong-bamboo-chair at (89,107) rot=270 elev=0
+mxsahmc651ovko: furniture-harvestsong-bamboo-chair at (89,109) rot=270 elev=0
+mxsahmc852zc67: furniture-harvestsong-bamboo-chair at (89,111) rot=270 elev=0
+mxsahmcc53yqtx: furniture-harvestsong-bamboo-chair at (89,113) rot=270 elev=0
+mxsahmcg547oxe: furniture-harvestsong-bamboo-chair at (91,95) rot=270 elev=0
+mxsahmcj55t069: furniture-harvestsong-bamboo-chair at (91,97) rot=270 elev=0
+mxsahmcl56ou6t: furniture-harvestsong-bamboo-chair at (91,99) rot=270 elev=0
+mxsahmco570zy5: furniture-harvestsong-bamboo-chair at (91,101) rot=270 elev=0
+mxsahmcr58wgw9: furniture-harvestsong-bamboo-chair at (91,103) rot=270 elev=0
+mxsahmct59wmf2: furniture-harvestsong-bamboo-chair at (91,105) rot=270 elev=0
+mxsahmcv5ag46x: furniture-harvestsong-bamboo-chair at (91,107) rot=270 elev=0
+mxsahmcy5b3xbd: furniture-harvestsong-bamboo-chair at (91,109) rot=270 elev=0
+mxsahme05cyl3r: furniture-harvestsong-bamboo-chair at (91,111) rot=270 elev=0
+mxsahme35djtix: furniture-harvestsong-bamboo-chair at (91,113) rot=270 elev=0
+mxsahme55e86e5: furniture-harvestsong-bamboo-chair at (93,95) rot=270 elev=0
+mxsahme85fh8s5: furniture-harvestsong-bamboo-chair at (93,97) rot=270 elev=0
+mxsahmeb5gfnf4: furniture-harvestsong-bamboo-chair at (93,99) rot=270 elev=0
+mxsahmee5h5sow: furniture-harvestsong-bamboo-chair at (93,101) rot=270 elev=0
+mxsahmeh5iml9d: furniture-harvestsong-bamboo-chair at (93,103) rot=270 elev=0
+mxsahmek5jezgl: furniture-harvestsong-bamboo-chair at (93,105) rot=270 elev=0
+mxsahmem5k2jf3: furniture-harvestsong-bamboo-chair at (93,107) rot=270 elev=0
+mxsahmeo5ld095: furniture-harvestsong-bamboo-chair at (93,109) rot=270 elev=0
+mxsahmer5mswj1: furniture-harvestsong-bamboo-chair at (93,111) rot=270 elev=0
+mxsahmew5n08sh: furniture-harvestsong-bamboo-chair at (93,113) rot=270 elev=0
+
+PARSED {"furniture-harvestsong-bamboo-chair":{"n":50,"rots":{"270":50}}}
+
+## 观众席东半 50 座 {"x1":95,"y1":94,"x2":103,"y2":113} (27ms)
+mxsahms45omllx: furniture-harvestsong-bamboo-chair at (95,95) rot=270 elev=0
+mxsahmtk5py3mo: furniture-harvestsong-bamboo-chair at (95,97) rot=270 elev=0
+mxsahmtn5qdo9q: furniture-harvestsong-bamboo-chair at (95,99) rot=270 elev=0
+mxsahmtp5radbj: furniture-harvestsong-bamboo-chair at (95,101) rot=270 elev=0
+mxsahmtv5s4n77: furniture-harvestsong-bamboo-chair at (95,103) rot=270 elev=0
+mxsahmtx5taffo: furniture-harvestsong-bamboo-chair at (95,105) rot=270 elev=0
+mxsahmu35ux1et: furniture-harvestsong-bamboo-chair at (95,107) rot=270 elev=0
+mxsahmue5v2xw8: furniture-harvestsong-bamboo-chair at (95,109) rot=270 elev=0
+mxsahmui5wicw9: furniture-harvestsong-bamboo-chair at (95,111) rot=270 elev=0
+mxsahmul5xpv6e: furniture-harvestsong-bamboo-chair at (95,113) rot=270 elev=0
+mxsahmuo5ydsta: furniture-harvestsong-bamboo-chair at (97,95) rot=270 elev=0
+mxsahmur5zaq2l: furniture-harvestsong-bamboo-chair at (97,97) rot=270 elev=0
+mxsahmw7602rn2: furniture-harvestsong-bamboo-chair at (97,99) rot=270 elev=0
+mxsahmwa61h0t1: furniture-harvestsong-bamboo-chair at (97,101) rot=270 elev=0
+mxsahmwe623koy: furniture-harvestsong-bamboo-chair at (97,103) rot=270 elev=0
+mxsahmwl638kth: furniture-harvestsong-bamboo-chair at (97,105) rot=270 elev=0
+mxsahmxe64a9pg: furniture-harvestsong-bamboo-chair at (97,107) rot=270 elev=0
+mxsahmxh658mzv: furniture-harvestsong-bamboo-chair at (97,109) rot=270 elev=0
+mxsahmxk66ioxy: furniture-harvestsong-bamboo-chair at (97,111) rot=270 elev=0
+mxsahmyq672vmt: furniture-harvestsong-bamboo-chair at (97,113) rot=270 elev=0
+mxsahmyt6888ju: furniture-harvestsong-bamboo-chair at (99,95) rot=270 elev=0
+mxsahmyw690fgv: furniture-harvestsong-bamboo-chair at (99,97) rot=270 elev=0
+mxsahmyy6acugq: furniture-harvestsong-bamboo-chair at (99,99) rot=270 elev=0
+mxsahmz16bojtw: furniture-harvestsong-bamboo-chair at (99,101) rot=270 elev=0
+mxsahmz46c6fh5: furniture-harvestsong-bamboo-chair at (99,103) rot=270 elev=0
+mxsahmz76d51cj: furniture-harvestsong-bamboo-chair at (99,105) rot=270 elev=0
+mxsahmzc6efe52: furniture-harvestsong-bamboo-chair at (99,107) rot=270 elev=0
+mxsahmzg6f8tsy: furniture-harvestsong-bamboo-chair at (99,109) rot=270 elev=0
+mxsahmzi6gn0pk: furniture-harvestsong-bamboo-chair at (99,111) rot=270 elev=0
+mxsahmzl6hl78s: furniture-harvestsong-bamboo-chair at (99,113) rot=270 elev=0
+mxsahmzn6iqeox: furniture-harvestsong-bamboo-chair at (101,95) rot=270 elev=0
+mxsahmzp6jt1p2: furniture-harvestsong-bamboo-chair at (101,97) rot=270 elev=0
+mxsahmzr6klhhg: furniture-harvestsong-bamboo-chair at (101,99) rot=270 elev=0
+mxsahmzt6lbxeo: furniture-harvestsong-bamboo-chair at (101,101) rot=270 elev=0
+mxsahmzw6mgtwq: furniture-harvestsong-bamboo-chair at (101,103) rot=270 elev=0
+mxsahmzy6nou1y: furniture-harvestsong-bamboo-chair at (101,105) rot=270 elev=0
+mxsahn026ozziw: furniture-harvestsong-bamboo-chair at (101,107) rot=270 elev=0
+mxsahn046pf64a: furniture-harvestsong-bamboo-chair at (101,109) rot=270 elev=0
+mxsahn066qtqy5: furniture-harvestsong-bamboo-chair at (101,111) rot=270 elev=0
+mxsahn096r5y7p: furniture-harvestsong-bamboo-chair at (101,113) rot=270 elev=0
+mxsahn0c6sddv4: furniture-harvestsong-bamboo-chair at (103,95) rot=270 elev=0
+mxsahn0e6ti0wb: furniture-harvestsong-bamboo-chair at (103,97) rot=270 elev=0
+mxsahn0h6u6c6v: furniture-harvestsong-bamboo-chair at (103,99) rot=270 elev=0
+mxsahn0t6vvldv: furniture-harvestsong-bamboo-chair at (103,101) rot=270 elev=0
+mxsahn0w6wakym: furniture-harvestsong-bamboo-chair at (103,103) rot=270 elev=0
+mxsahn0z6xt5fb: furniture-harvestsong-bamboo-chair at (103,105) rot=270 elev=0
+mxsahn116ybieo: furniture-harvestsong-bamboo-chair at (103,107) rot=270 elev=0
+mxsahn136zq7l7: furniture-harvestsong-bamboo-chair at (103,109) rot=270 elev=0
+mxsahn1670h7ea: furniture-harvestsong-bamboo-chair at (103,111) rot=270 elev=0
+mxsahn1f71k126: furniture-harvestsong-bamboo-chair at (103,113) rot=270 elev=0
+
+PARSED {"furniture-harvestsong-bamboo-chair":{"n":50,"rots":{"270":50}}}
+
+## 签到茶歇与入口 {"x1":78,"y1":114,"x2":104,"y2":123} (37ms)
+mxsahnjc72vly2: furniture-supermarket-checkout-counter at (80,115) rot=270 elev=0
+mxsahnl9736zxr: furniture-supermarket-checkout-counter at (80,118) rot=270 elev=0
+mxsahnlh74jvcc: decoration-wooden-a-frame-chalkboard at (84,115) rot=0 elev=0
+mxsahnll75vf6y: decoration-this-way-sign at (84,120) rot=0 elev=0
+mxsahnlo76qfqj: decoration-urban-trash-can at (86,114) rot=0 elev=0
+mxsahnlr77nl3g: furniture-mushwood-round-table at (90,117) rot=0 elev=0
+mxsahnlv788rx7: furniture-harvestsong-bamboo-chair at (89,117) rot=270 elev=0
+mxsahnlz793uf9: furniture-harvestsong-bamboo-chair at (92,117) rot=90 elev=0
+mxsahnm27ar14z: furniture-harvestsong-bamboo-chair at (90,116) rot=0 elev=0
+mxsahnm47bt6eo: furniture-harvestsong-bamboo-chair at (90,119) rot=180 elev=0
+mxsahnm77c8l9i: furniture-mushwood-round-table at (95,117) rot=0 elev=0
+mxsahnmb7dk35s: furniture-harvestsong-bamboo-chair at (94,117) rot=270 elev=0
+mxsahnmd7e82gt: furniture-harvestsong-bamboo-chair at (97,117) rot=90 elev=0
+mxsahnmg7fo6wv: furniture-harvestsong-bamboo-chair at (95,116) rot=0 elev=0
+mxsahnmt7g7xo8: furniture-harvestsong-bamboo-chair at (95,119) rot=180 elev=0
+mxsahnmw7hw838: furniture-mushwood-round-table at (100,117) rot=0 elev=0
+mxsahnmz7iaixr: furniture-harvestsong-bamboo-chair at (99,117) rot=270 elev=0
+mxsahnn27j867c: furniture-harvestsong-bamboo-chair at (102,117) rot=90 elev=0
+mxsahnn57k3dc9: furniture-harvestsong-bamboo-chair at (100,116) rot=0 elev=0
+mxsahnn87l2zxi: furniture-harvestsong-bamboo-chair at (100,119) rot=180 elev=0
+mxsahnni7m9xgh: decoration-floradise-dessert-stand at (88,116) rot=0 elev=0
+mxsahnnk7n2dmc: decoration-floradise-dessert-stand at (102,116) rot=0 elev=0
+mxsahnnn7ojmqa: decoration-star-string-lights at (89,115) rot=0 elev=0
+mxsahnnp7ptdyp: decoration-star-string-lights at (99,115) rot=0 elev=0
+mxsahntl7q2vwi: decoration-urban-trash-can at (103,121) rot=0 elev=0
+
+PARSED {"furniture-supermarket-checkout-counter":{"n":2,"rots":{"270":2}},"decoration-wooden-a-frame-chalkboard":{"n":1,"rots":{"0":1}},"decoration-this-way-sign":{"n":1,"rots":{"0":1}},"decoration-urban-trash-can":{"n":2,"rots":{"0":2}},"furniture-mushwood-round-table":{"n":3,"rots":{"0":3}},"furniture-harvestsong-bamboo-chair":{"n":12,"rots":{"0":3,"90":3,"180":3,"270":3}},"decoration-floradise-dessert-stand":{"n":2,"rots":{"0":2}},"decoration-star-string-lights":{"n":2,"rots":{"0":2}}}
+
+## 咨询展示与合影 {"x1":104,"y1":109,"x2":116,"y2":123} (28ms)
+mxsahntn7r4g9v: decoration-golden-savanna-tent at (106,109) rot=0 elev=0
+mxsahnts7sjvd0: decoration-golden-savanna-tent at (111,109) rot=0 elev=0
+mxsahntw7t8dp4: furniture-redcap-grove-display-stand at (106,112) rot=0 elev=0
+mxsahntz7u3hqv: furniture-redcap-grove-display-stand at (111,112) rot=0 elev=0
+mxsahnu27va6i2: decoration-art-studio-landscape-easel at (109,112) rot=0 elev=0
+mxsahnu57wamew: decoration-emerald-garden-arch at (109,115) rot=0 elev=0
+mxsahnu77xsij7: decoration-wooden-a-frame-chalkboard at (112,115) rot=0 elev=0
+mxsahnua7y8cy7: decoration-sprouting-star-selfie-frame at (106,118) rot=0 elev=0
+mxsahnuk7zww2b: furniture-park-bench at (109,121) rot=0 elev=0
+mxsahnux80iw2n: decoration-star-string-lights at (111,120) rot=0 elev=0
+
+PARSED {"decoration-golden-savanna-tent":{"n":2,"rots":{"0":2}},"furniture-redcap-grove-display-stand":{"n":2,"rots":{"0":2}},"decoration-art-studio-landscape-easel":{"n":1,"rots":{"0":1}},"decoration-emerald-garden-arch":{"n":1,"rots":{"0":1}},"decoration-wooden-a-frame-chalkboard":{"n":1,"rots":{"0":1}},"decoration-sprouting-star-selfie-frame":{"n":1,"rots":{"0":1}},"furniture-park-bench":{"n":1,"rots":{"0":1}},"decoration-star-string-lights":{"n":1,"rots":{"0":1}}}
+
+## 站立交流 {"x1":80,"y1":94,"x2":83,"y2":113} (27ms)
+mxsahnyg84187c: furniture-marble-square-table at (81,100) rot=0 elev=0
+mxsahnyi85bmaz: furniture-marble-square-table at (81,107) rot=0 elev=0
+mxsahnyk86yv9k: decoration-urban-trash-can at (80,111) rot=0 elev=0
+
+PARSED {"furniture-marble-square-table":{"n":2,"rots":{"0":2}},"decoration-urban-trash-can":{"n":1,"rots":{"0":1}}}
+
+SUMMARY {
+ "sampled": 153,
+ "unique": 146,
+ "byCat": {
+  "decoration-floradise-stage": {
+   "n": 1,
+   "rots": {
+    "90": 1
+   }
+  },
+  "utility-seaside-pa-speaker": {
+   "n": 2,
+   "rots": {
+    "90": 2
+   }
+  },
+  "decoration-star-string-lights": {
+   "n": 5,
+   "rots": {
+    "0": 5
+   }
+  },
+  "furniture-harvestsong-bamboo-chair": {
+   "n": 113,
+   "rots": {
+    "0": 3,
+    "90": 4,
+    "180": 3,
+    "270": 103
+   }
+  },
+  "decoration-floradise-tent": {
+   "n": 1,
+   "rots": {
+    "0": 1
+   }
+  },
+  "furniture-maizeglow-wooden-desk": {
+   "n": 1,
+   "rots": {
+    "0": 1
+   }
+  },
+  "furniture-supermarket-checkout-counter": {
+   "n": 2,
+   "rots": {
+    "270": 2
+   }
+  },
+  "decoration-wooden-a-frame-chalkboard": {
+   "n": 2,
+   "rots": {
+    "0": 2
+   }
+  },
+  "decoration-this-way-sign": {
+   "n": 1,
+   "rots": {
+    "0": 1
+   }
+  },
+  "decoration-urban-trash-can": {
+   "n": 3,
+   "rots": {
+    "0": 3
+   }
+  },
+  "furniture-mushwood-round-table": {
+   "n": 3,
+   "rots": {
+    "0": 3
+   }
+  },
+  "decoration-floradise-dessert-stand": {
+   "n": 2,
+   "rots": {
+    "0": 2
+   }
+  },
+  "decoration-golden-savanna-tent": {
+   "n": 2,
+   "rots": {
+    "0": 2
+   }
+  },
+  "furniture-redcap-grove-display-stand": {
+   "n": 2,
+   "rots": {
+    "0": 2
+   }
+  },
+  "decoration-art-studio-landscape-easel": {
+   "n": 1,
+   "rots": {
+    "0": 1
+   }
+  },
+  "decoration-emerald-garden-arch": {
+   "n": 1,
+   "rots": {
+    "0": 1
+   }
+  },
+  "decoration-sprouting-star-selfie-frame": {
+   "n": 1,
+   "rots": {
+    "0": 1
+   }
+  },
+  "furniture-park-bench": {
+   "n": 1,
+   "rots": {
+    "0": 1
+   }
+  },
+  "furniture-marble-square-table": {
+   "n": 2,
+   "rots": {
+    "0": 2
+   }
+  }
+ },
+ "chairRects": {
+  "0": 3,
+  "90": 4,
+  "180": 3,
+  "270": 103
+ }
+}

@@ -1,0 +1,37 @@
+{
+ "ann": {
+  "ms": 371,
+  "isError": false,
+  "text": "visible=true; locked=false.\nZones 0, chips 0, routes 0, measures 0.\nOpen buildable ground 15800 cells: 0% inside zones, 0% inside two or more.\nCirculation: none marked (entrance zones or routes).\nLargest unplanned ground: 15800 cells (13,6)-(154,126)."
+ },
+ "objects": {
+  "ms": 108,
+  "isError": false,
+  "text": "Neighbor Center: a landmark the map lays, over (79,64)-(98,90) on level 1 [locked]\nStation: a landmark the map lays, over (26,133)-(42,153) on level 0 [locked]"
+ },
+ "map": {
+  "ms": 85,
+  "isError": false,
+  "bytes": 3510,
+  "hash": "fa03d001f7d1",
+  "text": "Map 169x140. Buildable (grass) bounds: (13,6)-(153,125).\nMountain area, in cells — elev 1: 588. Water area: 0.\nRegional load enforcement: on. Limit per region: 10000. Regions are 16x16 cells from origin (-15,-23). Unknown loads count as 0, not confirmed free capacity.\nRegions are named as in the UI and the game: row letter from the top, column number from the left (B4 is row 2, column 4). Regions at 80% of the limit or more: none. Occupied regions below that share: 15. Empty regions have zero load.\nPlanning annotations: 0; visible=true; locked=false. Annotation edits use the Annotations undo lane; terrain undo and job rewind do not change them.\nUser selection: none (operate anywhere on grass, or ask the user to select a region).\nFixed landmarks (2), already standing. A locked object, such as a landmark a map comes with, is permanent: it cannot be moved or removed, and nothing can be built over it. A place that reaches or adjoins one is built about it and makes use of it: paths lead to its sides, what stands near it turns toward it, and nothing is planned on its cells.\n- Neighbor Center (友邻中心 to the user): 20x27 over (79,64)-(98,90) on level 1; the ground about it is 1 level lower behind a step one cell wide on every side; stair(ledge) on that step sets the stair that leads onto it.\n- Station (车站 to the user): 16x20 over (26,133)-(42,153) on level 0; the ground about it is the shore on every side.\nNothing else stands on the map.\nClicked block: none.\nThis connection has VISION: view_map returns a rendered picture of the map, and view_map with x1,y1,x2,y2 returns a close-up crop of that region.\nInterface language: zh. Preset annotation tags show in it; write custom tag names in it too.\nWhole-map overview — 1 char summarizes a 5x5 block (dominant terrain only; objects are listed by inspect_region, so read it before painting or placing near objects):\n   0 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n   5 ~~~~..........................~~~~\n  10 ~~~............................~~~\n  15 ~~~............................~~~\n  20 ~~~............................~~~\n  25 ~~~............................~~~\n  30 ~~~............................~~~\n  35 ~~~............................~~~\n  40 ~~~............................~~~\n  45 ~~~............................~~~\n  50 ~~~............................~~~\n  55 ~~~...........................~~~~\n  60 ~~~...........................~~~~\n  65 ~~~.............1111..........~~~~\n  70 ~~~.............1111..........~~~~\n  75 ~~~.............1111...........~~~\n  80 ~~~.............1111...........~~~\n  85 ~~~.............1111...........~~~\n  90 ~~~............................~~~\n  95 ~~~............................~~~\n 100 ~~~............................~~~\n 105 ~~~............................~~~\n 110 ~~~............................~~~\n 115 ~~~............................~~~\n 120 ~~~...........................~~~~\n 125 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n 130 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n 135 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\nRo"
+ },
+ "planets": {
+  "ms": 286,
+  "isError": false,
+  "text": "{\"current\":\"hexia\",\"builtin\":[{\"id\":\"hexia\",\"name\":\"禾夏\"},{\"id\":\"tafa\",\"name\":\"塔法\"}],\"saved\":[]}"
+ },
+ "view": {
+  "ms": 322,
+  "isError": false,
+  "chars": 202,
+  "images": [
+   {
+    "file": "img/015-view_map.png",
+    "mime": "image/png",
+    "bytes": 64002
+   }
+  ],
+  "head": "Rendered view of the current map attached. Ground here: pieces of ground by land level 0:15752 1:588; by water level none; waterfall pieces 0. view_map layer \"ground\" shows each level in its own colour."
+ }
+}

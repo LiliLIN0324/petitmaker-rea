@@ -1,0 +1,9 @@
+A1 done
+Not printed:
+put decoration-floradise-stage at (106,102) facing west on level 0
+put utility-seaside-pa-speaker at (105,102) facing west on level 0
+put utility-seaside-pa-speaker at (105,106) facing west on level 0
+put decoration-star-string-lights at (104,100) on level 0
+put decoration-star-string-lights at (109,100) on level 0
+put furniture-harvestsong-bamboo-chair at (85,95) facing east on level 0
+  (and 49 more like it, at other cells)

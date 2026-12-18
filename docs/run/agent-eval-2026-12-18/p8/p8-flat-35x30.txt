@@ -1,0 +1,1 @@
+No flat spot for a 35x30 footprint at elevation 0. Try a smaller footprint, another rotation or elevation, or flatten an area first.

@@ -1,0 +1,1 @@
+318 anchor(s) fit a 33x9 footprint at elevation 0. Nearest (spread apart): (80,112) (46,110)

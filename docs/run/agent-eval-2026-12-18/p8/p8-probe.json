@@ -1,0 +1,37 @@
+{
+ "ann": {
+  "ms": 1045,
+  "isError": false,
+  "text": "visible=true; locked=false.\nZones 0, chips 0, routes 0, measures 0.\nOpen buildable ground 15800 cells: 0% inside zones, 0% inside two or more.\nCirculation: none marked (entrance zones or routes).\nLargest unplanned ground: 15800 cells (13,6)-(154,126)."
+ },
+ "objects": {
+  "ms": 47,
+  "isError": false,
+  "text": "Neighbor Center: a landmark the map lays, over (79,64)-(98,90) on level 1 [locked]\nStation: a landmark the map lays, over (26,133)-(42,153) on level 0 [locked]"
+ },
+ "map": {
+  "ms": 92,
+  "isError": false,
+  "bytes": 3504,
+  "hash": "7ab8e1b58520",
+  "head": "Map 169x140. Buildable (grass) bounds: (13,6)-(153,125).\nMountain area, in cells — elev 1: 4201, elev 2: 3043, elev 3: 1642, elev 4: 1295, elev 5: 830, elev 6: 23, elev 7: 136. Water area: 872.\nRegional load enforcement: on. Limit per region: 10000. Regions are 16x16 cells from origin (-15,-23). Unknown loads count as 0, not confirmed free capacity.\nRegions are named as in the UI and the game: row letter from the top, column number from the left (B4 is row 2, column 4). Regions at 80% of the limit or more: none. Occupied regions below that share: 15. Empty regions have zero load.\nPlanning annotations: 0; visible=true; locked=false. Annotation edits use the Annotations undo lane; terrain undo"
+ },
+ "planets": {
+  "ms": 82,
+  "isError": false,
+  "text": "{\"current\":\"hexia\",\"builtin\":[{\"id\":\"hexia\",\"name\":\"禾夏\"},{\"id\":\"tafa\",\"name\":\"塔法\"}],\"saved\":[]}"
+ },
+ "view": {
+  "ms": 586,
+  "isError": false,
+  "chars": 266,
+  "images": [
+   {
+    "file": "img/005-view_map.png",
+    "mime": "image/png",
+    "bytes": 37745
+   }
+  ],
+  "head": "Rendered view of the current map attached. Ground here: pieces of ground by land level 0:4391 1:4198 2:3100 3:1578 4:1272 5:778 6:21 7:130; by water level 0:86 1:615 2:2 3:25 4:3 5:141; waterfall pieces 19. view_map layer \"ground\" shows each level in its own colour."
+ }
+}
