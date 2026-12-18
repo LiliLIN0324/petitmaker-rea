@@ -1,0 +1,5 @@
+cascade built
+Not printed:
+cascade (14,86)-(34,104) 21x19: nothing done. It wants 20 across and 18 toward the fall on level ground; on less, stand a pond with a fall on a terrace above another pond
+check (14,86)-(34,104) 21x19: nothing new. 1 finding named by an earlier check still stands: 1 place with nothing to do in it.
+view (14,86)-(34,104) 21x19: picture attached to this result. Rendered view of region (14,86)-(34,104) attached. Ground here: pieces of ground by land level 0:435; by water level 0:5; waterfall pieces 0.

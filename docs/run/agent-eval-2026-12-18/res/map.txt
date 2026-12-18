@@ -1,0 +1,43 @@
+Map 169x140. Buildable (grass) bounds: (13,6)-(153,125).
+Mountain area, in cells — elev 1: 4201, elev 2: 3043, elev 3: 1642, elev 4: 1295, elev 5: 830, elev 6: 23, elev 7: 136. Water area: 872.
+Regional load enforcement: on. Limit per region: 10000. Regions are 16x16 cells from origin (-15,-23). Unknown loads count as 0, not confirmed free capacity.
+Regions are named as in the UI and the game: row letter from the top, column number from the left (B4 is row 2, column 4). Regions at 80% of the limit or more: none. Occupied regions below that share: 15. Empty regions have zero load.
+Planning annotations: 0; visible=true; locked=false. Annotation edits use the Annotations undo lane; terrain undo and job rewind do not change them.
+User selection: none (operate anywhere on grass, or ask the user to select a region).
+Fixed landmarks (2), already standing. A locked object, such as a landmark a map comes with, is permanent: it cannot be moved or removed, and nothing can be built over it. A place that reaches or adjoins one is built about it and makes use of it: paths lead to its sides, what stands near it turns toward it, and nothing is planned on its cells.
+- Neighbor Center (友邻中心 to the user): 20x27 over (79,64)-(98,90) on level 1; the ground about it is level with it on every side.
+- Station (车站 to the user): 16x20 over (26,133)-(42,153) on level 0; the ground about it is the shore on every side.
+Nothing else stands on the map.
+Clicked block: none.
+This connection has VISION: view_map returns a rendered picture of the map, and view_map with x1,y1,x2,y2 returns a close-up crop of that region.
+Interface language: zh. Preset annotation tags show in it; write custom tag names in it too.
+Whole-map overview — 1 char summarizes a 5x5 block (dominant terrain only; objects are listed by inspect_region, so read it before painting or placing near objects):
+   0 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   5 ~~~~..........................~~~~
+  10 ~~~..112222222.2~21..22..221...~~~
+  15 ~~~..1344444432222222233222211.~~~
+  20 ~~~.12444444444442257645555321.~~~
+  25 ~~~.12444444455552577776555521.~~~
+  30 ~~~.12444444455552257776555551.~~~
+  35 ~~~.1244444444455222555355555..~~~
+  40 ~~~..244444422232333332234552..~~~
+  45 ~~~.22444442222322333322233322.~~~
+  50 ~~~.2244434222BBBBBB3555532222.~~~
+  55 ~~~.224434432B11111125FFF52222~~~~
+  60 ~~~.22342333B111111115FFF53221~~~~
+  65 ~~~.2233223BB1111111125F553221~~~~
+  70 ~~~.222222BB11111111111BD44322~~~~
+  75 ~~~...222B1111111111111B333332.~~~
+  80 ~~~...111B1111111111111B333332.~~~
+  85 ~~~.....1B1111111111111B33333..~~~
+  90 ~~~....AAB111111111111BB333331.~~~
+  95 ~~~....AAB11111111111BB3333331.~~~
+ 100 ~~~.....1B1111111111111333333..~~~
+ 105 ~~~.....11111111111111133333~..~~~
+ 110 ~~~....................133331..~~~
+ 115 ~~~......................111...~~~
+ 120 ~~~...........................~~~~
+ 125 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+ 130 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+ 135 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Row prefix = the block-row's starting y. Column i starts at x=i*5. Legend: each token is what an object on that cell stands on: 1-9 mountain at that elevation; A-J water at elevation 0-9 (A=0); = bank (part of its ground is water); ^ step (its ground is at two heights); only bridges and ramps go on = and ^, so flat-ground items need one other token under the whole footprint; painting terrain under cells of a token gives exactly the terrain read; . grass (buildable); ~ sea; : beach; # boundary (unbuildable).

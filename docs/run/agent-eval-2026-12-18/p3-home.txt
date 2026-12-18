@@ -1,0 +1,7 @@
+home built
+Not printed:
+home (14,86)-(34,106) 21x21: building-myhouse on raised ground (16,88)-(32,95) 17x8 at level 1, facing south, its door joined by a stair to a court below (16,98)-(32,104) 17x7 with the way in from the south and a fence along the sides where open level ground lies beyond; .yards are the ground beside the house, .centre the middle of the court; skipped 2 (kept for the stair between level 1 and level 0: (34,89) (34,90))
+centred (24,101)-(24,101) 1x1: put outdoor-vaulting-grace-fountain at (24,101) on level 0
+pair (16,98)-(32,104) 17x7: furniture-park-bench at (22,100.5) and (26,100.5), either side of the centre and facing it
+check (14,86)-(34,106) 21x21: nothing new. 1 finding named by an earlier check still stands: 1 place with nothing to do in it.
+view (14,86)-(34,106) 21x21: picture attached to this result. Rendered view of region (14,86)-(34,106) attached. Ground here: pieces of ground by land level 0:317 1:162; by water level 0:5; waterfall pieces 0.

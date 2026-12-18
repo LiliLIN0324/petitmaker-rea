@@ -1,0 +1,11 @@
+shelter chosen: furniture-bus-shelter
+stop built
+Not printed:
+stop (17,77)-(29,88) 13x12: a through road (17,79)-(29,81) 13x3 with a bay (20,82)-(26,83) 7x2 on its south side, a walk past it and a platform (18,84)-(28,87) 11x4 behind; its shelter goes on .centre and seats beside it, facing the road, a stall on either of .ends
+centred (22,87)-(24,87) 3x1: put furniture-bus-shelter at (22.5,87) facing north on level 0; on the exact middle, on a half cell
+pair (18,84)-(28,87) 11x4: furniture-park-bench at (19,87) and (26,87), either side of the centre and facing the road
+check (17,77)-(29,88) 13x12: 1 path end(s) lead nowhere: (29,83)
+Near-symmetry (96% about axisX 23): 5 cells differ, e.g. path-urban-asphalt on (17,79) has nothing at its mirror cell (29,79); path-urban-asphalt on (17,80) has nothing at its mirror cell (29,80); path-urban-asphalt on (17,81) has nothing at its mirror cell (29,81). Ignore unless the two sides were meant to match.
+furniture-bus-shelter at (22.5,87) stands 1 of a cell off the line of the place with nothing to match it across the line: centred() stands it on the line.
+1 finding named by an earlier check still stands: 1 place with nothing to do in it.
+view (17,77)-(29,88) 13x12: picture attached to this result. Rendered view of region (17,77)-(29,88) attached. Ground here: pieces of ground by land level 0:177 1:5; by water level none; waterfall pieces 0.

@@ -1,0 +1,10 @@
+court built
+Not printed:
+court (14,86)-(34,106) 21x21: floor (15,87)-(33,105) 19x19, planted frame with 20 flower-dahlia and 4 tree-plum at the corners, open north 3 wide, south 3 wide; centre (24,96)-(24,96) 1x1; skipped 6 (on a bank (half water): 6 within (34,93)-(34,98) 1x6)
+centred (24,96)-(24,96) 1x1: put outdoor-vaulting-grace-fountain at (24,96) on level 0; 4 flower-daisy at the corners about it, so it stands in a group ({alone: true} leaves it by itself)
+pair (15,87)-(33,105) 19x19: furniture-park-bench at (22,95.5) and (26,95.5), either side of the centre and facing it
+approach (14,86)-(34,106) 21x21: south opening joined to the open ground beyond it along (23,107)-(25,109) 3x3; nothing is selected and no path lies within 12 cells that way, so it ends there: route(from, to) leads it on to where it should arrive
+check (14,86)-(34,106) 21x21: Near-symmetry (99% about axisX 24): 6 cells differ, e.g. path-park-stone on (14,93) has nothing at its mirror cell (34,93); path-park-stone on (14,94) has nothing at its mirror cell (34,94); path-park-stone on (14,95) has nothing at its mirror cell (34,95). Ignore unless the two sides were meant to match.
+Near-symmetry (100% about axisY 96): 1 cells differ, e.g. path-park-stone on (34,99) has nothing at its mirror cell (34,93). Ignore unless the two sides were meant to match.
+No ground of this place has a group people use yet (seats at a table, a swing, a picnic): furnish(g) lays one on a ground, beside what stands there; rows of one plant are not a use.
+view (14,86)-(34,106) 21x21: picture attached to this result. Rendered view of region (14,86)-(34,106) attached. Ground here: pieces of ground by land level 0:479; by water level 0:5; waterfall pieces 0.

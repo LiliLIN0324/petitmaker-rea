@@ -1,0 +1,417 @@
+{
+ "phase": "p1",
+ "resources": [
+  {
+   "uri": "petitmaker://map",
+   "name": "Map",
+   "ms": 38,
+   "isError": false,
+   "chars": 3504,
+   "file": "res/map.txt"
+  },
+  {
+   "uri": "petitmaker://guide/rules",
+   "name": "Building rules",
+   "ms": 21,
+   "isError": false,
+   "chars": 5441,
+   "file": "res/guide-rules.txt"
+  },
+  {
+   "uri": "petitmaker://guide/traits",
+   "name": "Placement traits",
+   "ms": 24,
+   "isError": false,
+   "chars": 4947,
+   "file": "res/guide-traits.txt"
+  },
+  {
+   "uri": "petitmaker://guide/catalog",
+   "name": "Catalogue",
+   "ms": 17,
+   "isError": false,
+   "chars": 21106,
+   "file": "res/guide-catalog.txt"
+  },
+  {
+   "uri": "petitmaker://guide/script",
+   "name": "Script kit",
+   "ms": 18,
+   "isError": false,
+   "chars": 31276,
+   "file": "res/guide-script.txt"
+  },
+  {
+   "uri": "petitmaker://skills",
+   "name": "Skills",
+   "ms": 13,
+   "isError": false,
+   "chars": 1681,
+   "file": "res/skills.txt"
+  },
+  {
+   "uri": "petitmaker://skills/layout-patterns",
+   "name": "Layout Patterns",
+   "ms": 17,
+   "isError": false,
+   "chars": 5961,
+   "file": "res/skills-layout-patterns.txt"
+  },
+  {
+   "uri": "petitmaker://skills/furnishing",
+   "name": "Furnishing",
+   "ms": 14,
+   "isError": false,
+   "chars": 5571,
+   "file": "res/skills-furnishing.txt"
+  },
+  {
+   "uri": "petitmaker://skills/plan-island",
+   "name": "Plan an Island",
+   "ms": 13,
+   "isError": false,
+   "chars": 7214,
+   "file": "res/skills-plan-island.txt"
+  },
+  {
+   "uri": "petitmaker://skills/region-kinds",
+   "name": "Region Kinds",
+   "ms": 14,
+   "isError": false,
+   "chars": 1968,
+   "file": "res/skills-region-kinds.txt"
+  },
+  {
+   "uri": "petitmaker://skills/neighbors",
+   "name": "Neighbors",
+   "ms": 15,
+   "isError": false,
+   "chars": 4231,
+   "file": "res/skills-neighbors.txt"
+  },
+  {
+   "uri": "petitmaker://skills/plan-on-map",
+   "name": "Plan on the Map",
+   "ms": 14,
+   "isError": false,
+   "chars": 5893,
+   "file": "res/skills-plan-on-map.txt"
+  },
+  {
+   "uri": "petitmaker://skills/build-from-plan",
+   "name": "Build from the Plan",
+   "ms": 14,
+   "isError": false,
+   "chars": 2767,
+   "file": "res/skills-build-from-plan.txt"
+  },
+  {
+   "uri": "petitmaker://skills/terrain-shaping",
+   "name": "Terrain Shaping",
+   "ms": 13,
+   "isError": false,
+   "chars": 3710,
+   "file": "res/skills-terrain-shaping.txt"
+  },
+  {
+   "uri": "petitmaker://skills/pro-terraforming",
+   "name": "Pro Terraforming",
+   "ms": 13,
+   "isError": false,
+   "chars": 3761,
+   "file": "res/skills-pro-terraforming.txt"
+  },
+  {
+   "uri": "petitmaker://skills/figure-landscape",
+   "name": "Figure Landscape",
+   "ms": 14,
+   "isError": false,
+   "chars": 3524,
+   "file": "res/skills-figure-landscape.txt"
+  }
+ ],
+ "tools": [
+  {
+   "name": "live_connect",
+   "readOnly": true,
+   "desc": "Say whether a PetitMaker tab is connected to this server, and how to connect one: it gives the pairing code the user types in PetitMaker and a link that opens PetitMaker with the code filled in. Call "
+  },
+  {
+   "name": "get_annotations",
+   "readOnly": true,
+   "desc": "Read the planning annotations. Without id: a compact survey of every zone (number, tag, colour, id, area, bounds, pieces, touching zones), overlaps, how much open buildable ground the zones cover, cir"
+  },
+  {
+   "name": "set_annotation",
+   "readOnly": false,
+   "desc": "Create a planning annotation, or update the supplied id. Leave id out to create one; an id is one get_annotations or the map context lists. Updates preserve omitted fields and cannot change kind: an i"
+  },
+  {
+   "name": "remove_annotation",
+   "readOnly": false,
+   "desc": "Remove one finished planning annotation by its id. Read get_annotations first. Respects the annotation lock and selected region; never removes terrain, objects or an unfinished draft."
+  },
+  {
+   "name": "inspect_region",
+   "readOnly": true,
+   "desc": "Read a rectangle (max 45x45) as rows of runs, each with its x range, of what an object on each cell stands on, then the objects with their anchors. Use this before editing — do not guess current terra"
+  },
+  {
+   "name": "get_objects",
+   "readOnly": true,
+   "desc": "List placed objects (id, catalogId, position, rotation, elevation), at most 80 per call. Pass x1,y1,x2,y2 to list only objects placed in that rectangle, and category to list one catalog category."
+  },
+  {
+   "name": "get_selection",
+   "readOnly": true,
+   "desc": "Get the user's current region selection (bbox + cell count). Call when the user refers to 'here' or 'the selected area'."
+  },
+  {
+   "name": "get_catalog_item",
+   "readOnly": true,
+   "desc": "Catalog details. With id: one item in full (size, traits, display name, maxCount, and for furniture its part in a set and its series). With category and or query instead: every matching item in CATALO"
+  },
+  {
+   "name": "view_map",
+   "readOnly": true,
+   "desc": "See the map as a rendered image (on vision models) or a token grid. Pass x1,y1,x2,y2 to view just that region, close up. Rendered images carry a coordinate ruler so you can map what you see to the cel"
+  },
+  {
+   "name": "evaluate_map",
+   "readOnly": true,
+   "desc": "Inspect whole-map design heuristics and trends. These are suggestions, not game rules or task completion criteria: low scores and REGRESSED trends do not require edits outside the user request. A smal"
+  },
+  {
+   "name": "list_app_actions",
+   "readOnly": true,
+   "desc": "List what you can do in the app outside the map: settings, view options, windows, preparing an export, the blueprint and planet libraries, and reading the app's Help and key bindings. Returns each act"
+  },
+  {
+   "name": "run_app_action",
+   "readOnly": false,
+   "desc": "Run one app action from list_app_actions: its id, and beside the id each of its arguments by the name the listing gives it. Use it only for what the user asked: it changes the app, never the map. An e"
+  },
+  {
+   "name": "paint_terrain",
+   "readOnly": false,
+   "desc": "Paint mountain or water under the cells of a shape given as flat coordinates: shape \"rect\" with x1,y1,x2,y2, \"circle\", or \"picture\" (rows of text) for any outline, such as a terrace with bays and spur"
+  },
+  {
+   "name": "erase_terrain",
+   "readOnly": false,
+   "desc": "Clear the terrain (mountain/water) under cells back to flat ground; like paint_terrain it reaches half a cell past them on every side. Beside ground that stays, the edge steps down only as the rules n"
+  },
+  {
+   "name": "place_object",
+   "readOnly": false,
+   "desc": "Place a catalog item with its top-left anchor at (x,y). Ramps snap automatically — aim at a cliff-edge cell. BRIDGES: aim at a GAP cell (water/void, mid-channel) — use the anchors from find_bridge_sit"
+  },
+  {
+   "name": "remove_object",
+   "readOnly": false,
+   "desc": "Remove objects only, never terrain, in one undo step. Select by objectId, ids, rectangle x1,y1,x2,y2 (objects anchored inside) or all:true (the user's selection, else the whole map); categories and ca"
+  },
+  {
+   "name": "rotate_object",
+   "readOnly": false,
+   "desc": "Rotate an existing rotatable object to an absolute rotation (re-validates placement)."
+  },
+  {
+   "name": "trim_corner",
+   "readOnly": false,
+   "desc": "Cosmetic corner trim on the terrain under cell x,y: corner names which corner of that cell's ground is cut, so the TL corner of a pond painted under x1,y1..x2,y2 is x1,y1 with corner TL and its BR cor"
+  },
+  {
+   "name": "find_flat_areas",
+   "readOnly": true,
+   "desc": "Search the whole map for flat buildable spots where a footprint of minWidth x minHeight fits (grass zone, uniform elevation, no water, no objects; includes the +1 right/bottom margin the flat trait ch"
+  },
+  {
+   "name": "scatter_objects",
+   "readOnly": false,
+   "desc": "Place many items at once in an ordered pattern over a rectangle. \"grid\" (the default) plants a lattice on every step-th cell, an orchard or a bed of evenly spaced plants; \"fill\" covers every cell in r"
+  },
+  {
+   "name": "sculpt_terrace",
+   "readOnly": false,
+   "desc": "Sculpt an organic terraced hill: 1-3 stacked tiers of blob-shaped mountain with rounded edge cuts. Use for irregular hills; paint_terrain can make precise or formal shapes. Same seed = same shape."
+  },
+  {
+   "name": "sculpt_wall",
+   "readOnly": false,
+   "desc": "Raise a banded wall or tall plateau in one call. Bands step up +3 per inset ring, the crest stays flat and pavable, and flood:true sinks a crest pool inside its own rim. Use when the requested scene n"
+  },
+  {
+   "name": "sink_pool",
+   "readOnly": false,
+   "desc": "Sink a POOL COURT in one legal stroke: a narrow bench rim (mountain at `elevation`) along the rectangle's edge holding water at the bench's own height — the containment the water rules demand, so it c"
+  },
+  {
+   "name": "raise_platform",
+   "readOnly": false,
+   "desc": "Raise a rectangle of ground x1,y1,x2,y2 to an elevation and place a ramp up to it on one side, in one step: a terrace behind buildings, a platform under a court or pool, a step of a stepped garden. ac"
+  },
+  {
+   "name": "copy_area",
+   "readOnly": false,
+   "desc": "Repeat a finished motif: copy the terrain and objects inside the source rectangle x1,y1,x2,y2 (at most 64 cells a side) to each place in copies, in one step. Build one unit well (a framed bed, a house"
+  },
+  {
+   "name": "replace_objects",
+   "readOnly": false,
+   "desc": "Replace every object of one catalog id inside the rectangle x1,y1,x2,y2 with another id of the same footprint, each at the same cell and rotation, in one step. Use it after copy_area so that copies of"
+  },
+  {
+   "name": "mirror_area",
+   "readOnly": false,
+   "desc": "Make two sides match: build ONE side of an entrance, a path, a court or a pond, then mirror the rectangle x1,y1,x2,y2 across a line, in one step. The tool computes where the mirror image lands, so the"
+  },
+  {
+   "name": "place_set",
+   "readOnly": false,
+   "desc": "Lay one furniture set in one step, composed for you: a focal piece (a table, a fountain, a farm piece), the seats facing it, what stands on its tables, lights, a rug under it, planters and a canopy, m"
+  },
+  {
+   "name": "check_build",
+   "readOnly": true,
+   "desc": "Check what stands in the rectangle x1,y1,x2,y2 for faults a careful builder would fix, found by computation, not by looking: a door with no path, a path cut off or leading nowhere, water left in two p"
+  },
+  {
+   "name": "carve_river",
+   "readOnly": false,
+   "desc": "Carve a MEANDERING river through waypoints (a smooth curve through every waypoint, constant width, rounded banks): Smart Build's river. It runs downhill from its higher end, drops over a terrace step "
+  },
+  {
+   "name": "clear_area",
+   "readOnly": false,
+   "desc": "Make room: in ONE step, remove every (non-locked) object touching the given cells AND erase the terrain under them back to flat grass (stepping down at an edge where the ground beyond needs holding up"
+  },
+  {
+   "name": "find_speckle",
+   "readOnly": true,
+   "desc": "Find candidate planting patterns for optional review. Findings are aesthetic heuristics, not errors. Inspect relevant patches before deciding whether a local adjustment serves the request. Intentional"
+  },
+  {
+   "name": "find_bridge_sites",
+   "readOnly": true,
+   "desc": "Search for spots where a bridge can legally be placed (a straight gap of water/void/lower ground within the bridge's waterSpan, with flat EQUAL-height banks). Returns anchor cells you can pass directl"
+  },
+  {
+   "name": "find_ramp_sites",
+   "readOnly": true,
+   "desc": "Scan for validated ramp placements connecting elevation tiers (the ramp equivalent of find_bridge_sites). Returns anchor cells, the catalog ramp item whose heightDrop matches each cliff, and which ele"
+  },
+  {
+   "name": "build_road",
+   "readOnly": false,
+   "desc": "Lay a road in one call: places one road tile per cell along a line given as flat x1,y1,x2,y2 (or explicit cells), skipping illegal cells. End-caps and bends are auto-trimmed like the manual road brush"
+  },
+  {
+   "name": "lay_route",
+   "readOnly": false,
+   "desc": "Lay one path from (x1,y1) to (x2,y2) across whatever lies between, in one step: it climbs each change of level with a stair or ramp, crosses water with a bridge, goes round what stands in the way and "
+  },
+  {
+   "name": "draw_area",
+   "readOnly": false,
+   "desc": "Build a whole place from a drawing: rows of text, one character per cell, top-left at (x,y), or layers of shapes filled with those characters. Built-in marks: \".\" leaves the cell as it is, \"~\" water, "
+  },
+  {
+   "name": "list_skills",
+   "readOnly": true,
+   "desc": "List the available build playbooks (proven multi-step recipes for villages, hills, rivers…). Cheap — call it when the user asks for a composite scene."
+  },
+  {
+   "name": "load_skill",
+   "readOnly": true,
+   "desc": "Load a technique or style reference from list_skills when relevant. Apply the parts that help the requested result; examples and optional features do not expand the task. Do not reload an already load"
+  },
+  {
+   "name": "run_script",
+   "readOnly": false,
+   "desc": "Run JavaScript against the live map: the one way to read and build. The code is the body of an async function with the kit of ACTING BY SCRIPT in scope (region, R, look, at, fits, find, raise, pool, f"
+  },
+  {
+   "name": "undo",
+   "readOnly": false,
+   "desc": "Undo the last N steps (default 1). One step is everything one run_script call wrote; inside a script, undo(n) takes back single writes of that script. An edit the user made by hand is never undone: un"
+  },
+  {
+   "name": "redo",
+   "readOnly": false,
+   "desc": "Redo the last N steps your own undo took back (default 1). A step the user undid is never redone: redo stops at it."
+  }
+ ],
+ "misc": [
+  {
+   "name": "list_skills",
+   "args": {},
+   "ms": 64,
+   "isError": false,
+   "text": "Available skills:\nMETHOD skills (transferable craft, compose with any request):\n- layout-patterns: Design and build any place the request leaves open as a drawing: idea, parts, ground, paving, planting; mirror and repeat; composition devices.\n- furnishing: Furnish a place or a whole area: where places, house sets, benches and lamps go and how many, each a focal piece with seats facing it, laid with place_set.\n- plan-island: Design a whole island: its idea, levels, main route and four to six districts, each handed to a lead of its own, then joined and finished.\n- region-kinds: Choose what each district or place is: kinds of place by group, each resident's home themed for its owner, taste examples.\n- neighbors: Who lives in each house of the catalogue and what they love, from the game's own profiles, to dress each home for its owner.\n- plan-on-map: Design one district or several areas: idea, ground as one drawing, paths, places drawn as annotations, each place handed to a helper, halves mirrored.\n- build-from-plan: Build what annotations describe, an approved plan or the user's drawing: read each zone, build it inside its cells, roads on paths, report gaps.\n- terrain-shaping: Build the landform: near-low-far-high grading, terraces as walkable floors, a water shape vocabulary, legal ponds and waterfall lips.\n- pro-terraforming: Advanced terrain moves: backing walls above 3 tiers, terraced cascades, sunk ponds, coves, and the waterfall patterns that pass validation.\n- figure-landscape: Shape land and water into the design of a place with a drawing: terraces, a stage, pools with an outline, islands, channels, figures.\nUse load_skill to get the full playbook."
+  },
+  {
+   "name": "list_app_actions",
+   "args": {},
+   "ms": 52,
+   "isError": false,
+   "text": "[{\"id\":\"camera.zoom_in\",\"effect\":\"change\",\"description\":\"Zooms the map view in one step; in the photo view of the 3D map it is the next longer lens, and the play view has no zoom.\",\"args\":{}},{\"id\":\"camera.zoom_out\",\"effect\":\"change\",\"description\":\"Zooms the map view out one step; in the photo view of the 3D map it is the next wider lens, and the play view has no zoom.\",\"args\":{}},{\"id\":\"camera.fit\",\"effect\":\"change\",\"description\":\"Sets the camera straight without changing the view: fits the whole map in the 2D view and the free view of the 3D map; in the build view returns to the opening distance, tilt and bearing over the same place; in the photo view levels the look and sets the lens to one time; in the play view brings the camera back behind the character.\",\"args\":{}},{\"id\":\"view.toggle\",\"effect\":\"change\",\"description\":\"Which view shows the map: 2D or 3D.\",\"args\":{\"value\":{\"kind\":\"enum\",\"values\":[\"2d\",\"3d\"],\"optional\":true,\"description\":\"The view to show; left out, the command switches to the other one.\"}},\"current\":\"2d\"},{\"id\":\"view.scene_next\",\"effect\":\"change\",\"description\":\"Which view of the 3D map is on: free (the editor's own camera), photo (a camera at eye height that walks the map), play (from behind a character that walks the map) or build (from far above the land). The photo and play views edit nothing.\",\"args\":{\"view\":{\"kind\":\"enum\",\"values\":[\"free\",\"photo\",\"play\",\"build\"],\"optional\":true,\"description\":\"The view to show; left out, the command goes to the next one in order.\"}},\"current\":\"free\"},{\"id\":\"app.new\",\"effect\":\"change\",\"description\":\"Opens the Change planet window.\",\"args\":{}},{\"id\":\"app.export_json\",\"effect\":\"change\",\"description\":\"Opens the save file in the Save and share window, with the given sections set and the others as the window chooses. It never downloads; a section the map has no data for stays off.\",\"args\":{\"annotations\":{\"kind\":\"boolean\",\"optional\":true,\"description\":\"Carry the annotations section.\"},\"notes\":{\"kind\":\"boolean\",\"optional\":true,\"description\":\"Carry the notes section.\"},\"generation\":{\"kind\":\"boolean\",\"optional\":true,\"description\":\"Carry the generation section.\"},\"provenance\":{\"kind\":\"boolean\",\"optional\":true,\"description\":\"Carry the provenance section.\"},\"history\":{\"kind\":\"boolean\",\"optional\":true,\"description\":\"Carry the history section.\"},\"session\":{\"kind\":\"boolean\",\"optional\":true,\"description\":\"Carry the session section.\"},\"stats\":{\"kind\":\"boolean\",\"optional\":true,\"description\":\"Carry the stats section.\"},\"catalog\":{\"kind\":\"boolean\",\"optional\":true,\"description\":\"Carry the catalog section.\"},\"pretty\":{\"kind\":\"boolean\",\"optional\":true,\"description\":\"Write the file indented.\"},\"history_depth\":{\"kind\":\"enum\",\"values\":[\"all\",\"recent\"],\"optional\":true,\"description\":\"How much of the step history the history section carries.\"}}},{\"id\":\"app.export_image\",\"effect\":\"change\",\"description\":\"Opens the share picture in the Save and share window, with the given choices set and the others as they are. It never"
+  },
+  {
+   "name": "get_annotations",
+   "args": {},
+   "ms": 64,
+   "isError": false,
+   "text": "visible=true; locked=false.\nZones 0, chips 0, routes 0, measures 0.\nOpen buildable ground 15800 cells: 0% inside zones, 0% inside two or more.\nCirculation: none marked (entrance zones or routes).\nLargest unplanned ground: 15800 cells (13,6)-(154,126)."
+  },
+  {
+   "name": "get_selection",
+   "args": {},
+   "ms": 102,
+   "isError": false,
+   "text": "User selection: none (operate anywhere on grass, or ask the user to select a region).\nClicked block: none."
+  },
+  {
+   "name": "get_objects",
+   "args": {},
+   "ms": 68,
+   "isError": false,
+   "text": "Neighbor Center: a landmark the map lays, over (79,64)-(98,90) on level 1 [locked]\nStation: a landmark the map lays, over (26,133)-(42,153) on level 0 [locked]"
+  },
+  {
+   "name": "get_objects",
+   "args": {
+    "x1": 70,
+    "y1": 55,
+    "x2": 110,
+    "y2": 100
+   },
+   "ms": 64,
+   "isError": false,
+   "text": "Neighbor Center: a landmark the map lays, over (79,64)-(98,90) on level 1 [locked]"
+  },
+  {
+   "name": "unknown_tool",
+   "ms": 20,
+   "isError": true,
+   "text": "Unknown tool \"definitely_not_a_tool\"."
+  },
+  {
+   "name": "run_script_missing_code",
+   "ms": 65,
+   "isError": true,
+   "text": "Arguments: code is required. Nothing was changed. Example: code: \"print(look(region))\""
+  },
+  {
+   "name": "inspect_region_too_big",
+   "ms": 51,
+   "isError": false,
+   "text": "Region 81x81 too large — max 45x45 per call. Subdivide into smaller inspect_region calls."
+  }
+ ],
+ "live_connect": {
+  "ms": 4,
+  "isError": false,
+  "text": "A PetitMaker tab is connected. The tools and resources in this server's lists work on its map now; your work shows in the tab as a job the user can stop or take back."
+ }
+}

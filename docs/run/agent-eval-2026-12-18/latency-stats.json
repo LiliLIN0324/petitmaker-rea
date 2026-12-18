@@ -1,0 +1,229 @@
+{
+ "rows": [
+  {
+   "tool": "get_objects",
+   "n": 51,
+   "min": 64,
+   "p50": 330,
+   "p90": 613,
+   "max": 1193
+  },
+  {
+   "tool": "get_annotations",
+   "n": 36,
+   "min": 64,
+   "p50": 386,
+   "p90": 660,
+   "max": 723
+  },
+  {
+   "tool": "run_script",
+   "n": 28,
+   "min": 65,
+   "p50": 913,
+   "p90": 2088,
+   "max": 2595
+  },
+  {
+   "tool": "run_app_action",
+   "n": 22,
+   "min": 421,
+   "p50": 627,
+   "p90": 982,
+   "max": 3875
+  },
+  {
+   "tool": "list_app_actions",
+   "n": 19,
+   "min": 52,
+   "p50": 601,
+   "p90": 1053,
+   "max": 1137
+  },
+  {
+   "tool": "view_map",
+   "n": 14,
+   "min": 66,
+   "p50": 736,
+   "p90": 1079,
+   "max": 1100
+  },
+  {
+   "tool": "undo",
+   "n": 11,
+   "min": 194,
+   "p50": 357,
+   "p90": 988,
+   "max": 1250
+  },
+  {
+   "tool": "find_flat_areas",
+   "n": 9,
+   "min": 41,
+   "p50": 49,
+   "p90": 138,
+   "max": 138
+  },
+  {
+   "tool": "place_object",
+   "n": 6,
+   "min": 190,
+   "p50": 287,
+   "p90": 325,
+   "max": 325
+  },
+  {
+   "tool": "remove_object",
+   "n": 6,
+   "min": 341,
+   "p50": 516,
+   "p90": 706,
+   "max": 706
+  },
+  {
+   "tool": "get_catalog_item",
+   "n": 4,
+   "min": 57,
+   "p50": 69,
+   "p90": 79,
+   "max": 79
+  },
+  {
+   "tool": "inspect_region",
+   "n": 3,
+   "min": 51,
+   "p50": 67,
+   "p90": 70,
+   "max": 70
+  },
+  {
+   "tool": "paint_terrain",
+   "n": 3,
+   "min": 240,
+   "p50": 262,
+   "p90": 454,
+   "max": 454
+  },
+  {
+   "tool": "evaluate_map",
+   "n": 2,
+   "min": 125,
+   "p50": 810,
+   "p90": 810,
+   "max": 810
+  },
+  {
+   "tool": "set_annotation",
+   "n": 2,
+   "min": 248,
+   "p50": 432,
+   "p90": 432,
+   "max": 432
+  },
+  {
+   "tool": "live_connect",
+   "n": 1,
+   "min": 4,
+   "p50": 4,
+   "p90": 4,
+   "max": 4
+  },
+  {
+   "tool": "list_skills",
+   "n": 1,
+   "min": 64,
+   "p50": 64,
+   "p90": 64,
+   "max": 64
+  },
+  {
+   "tool": "get_selection",
+   "n": 1,
+   "min": 102,
+   "p50": 102,
+   "p90": 102,
+   "max": 102
+  },
+  {
+   "tool": "definitely_not_a_tool",
+   "n": 1,
+   "min": 20,
+   "p50": 20,
+   "p90": 20,
+   "max": 20
+  },
+  {
+   "tool": "find_speckle",
+   "n": 1,
+   "min": 75,
+   "p50": 75,
+   "p90": 75,
+   "max": 75
+  },
+  {
+   "tool": "find_bridge_sites",
+   "n": 1,
+   "min": 266,
+   "p50": 266,
+   "p90": 266,
+   "max": 266
+  },
+  {
+   "tool": "find_ramp_sites",
+   "n": 1,
+   "min": 176,
+   "p50": 176,
+   "p90": 176,
+   "max": 176
+  },
+  {
+   "tool": "check_build",
+   "n": 1,
+   "min": 317,
+   "p50": 317,
+   "p90": 317,
+   "max": 317
+  },
+  {
+   "tool": "load_skill",
+   "n": 1,
+   "min": 68,
+   "p50": 68,
+   "p90": 68,
+   "max": 68
+  },
+  {
+   "tool": "remove_annotation",
+   "n": 1,
+   "min": 366,
+   "p50": 366,
+   "p90": 366,
+   "max": 366
+  },
+  {
+   "tool": "redo",
+   "n": 1,
+   "min": 657,
+   "p50": 657,
+   "p90": 657,
+   "max": 657
+  },
+  {
+   "tool": "rotate_object",
+   "n": 1,
+   "min": 707,
+   "p50": 707,
+   "p90": 707,
+   "max": 707
+  }
+ ],
+ "all": {
+  "n": 228,
+  "min": 4,
+  "p50": 424,
+  "p90": 945,
+  "max": 3875
+ },
+ "totalToolCalls": 228,
+ "errorCalls": 20
+}

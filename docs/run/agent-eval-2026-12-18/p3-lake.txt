@@ -1,0 +1,10 @@
+lake built
+Not printed:
+lake (15,77)-(32,94) 18x18: a court at the east head (29,78)-(32,93) 4x16, water with a curving bank over 44 cells, 1 planted island, 2 seat bays, half on each side, at (24,78)-(27,79) 4x2, (24,92)-(27,93) 4x2, a walk round it and a fence line down both sides, the way in from the west; skipped 2 (not buildable ground: (13,85) (13,86))
+centred (30,85)-(31,86) 2x2: put outdoor-vaulting-grace-fountain at (30.5,85.5) on level 0; on the exact middle, on a half cell
+pair (24,78)-(27,79) 4x2: furniture-park-bench at (25,79), (25,92), one in each bay and facing the water
+check (15,77)-(32,94) 18x18: Near-symmetry (76% about axisY 85.5): 52 cells differ, e.g. raised1 on (30,77) has nothing at its mirror cell (30,94); raised1 on (31,77) has nothing at its mirror cell (31,94); raised1 on (32,77) has nothing at its mirror cell (32,94). Ignore unless the two sides were meant to match.
+furniture-park-bench at (25,79) stands 1.5 of a cell off the line of the place with nothing to match it across the line: centred() stands it on the line.
+furniture-park-bench at (25,92) stands 1.5 of a cell off the line of the place with nothing to match it across the line: centred() stands it on the line.
+1 finding named by an earlier check still stands: 1 place with nothing to do in it.
+view (15,77)-(32,94) 18x18: picture attached to this result. Rendered view of region (15,77)-(32,94) attached. Ground here: pieces of ground by land level 0:283 1:26; by water level 0:52; waterfall pieces 0.

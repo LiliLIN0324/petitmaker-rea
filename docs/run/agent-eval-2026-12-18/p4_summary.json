@@ -1,0 +1,65 @@
+{
+ "baseline": {
+  "objects": "82c65ac46b40",
+  "annotations": "57f253987451",
+  "map": "7ab8e1b58520"
+ },
+ "tests": [
+  {
+   "id": "A",
+   "label": "run_script 建造后 undo 恢复",
+   "ms": 1758,
+   "isError": false,
+   "text": "cross ok\nNot printed:\ncross (16,77)-(28,89) 13x13: walks 3 and 3 wide from the middle of each side to a floor (20,81)-(24,85) 5x5 at the centre; four quarters alike on planting paving, (18,79)-(19,80) 2x2, (25,79)-(26,80) 2x2, (18,86)-(19,87) 2x2, (25,86)-(26,87) 2x2, for what the place is for (flowers, crops, a pool each): give all four the same call; planting in a group at each corner and a fence where open level ground lies beyond, open at each walk; centre (22,83)-(22,83) 1x1\ncentred (22,83)-(22,83) 1x1: put outdoor-vaulting-grace-fountain at (22,83) on level 0; 4 flower-daisy at the corners about it, so it stands in a group ({alone: true} leaves it by itself)\npair (20,81)-(24,85) 5x5: furniture-park-bench at (20,82.5) and (24,82.5), either side of the centre and facing it\nplant (18,79)-(19,80) 2x2 12 kinds, one every 2 rows (flower-dahlia, flower-daisy, plant-azalea, flower-dahlia-o",
+   "images": [
+    {
+     "file": "img/198-run_script.png",
+     "mime": "image/png",
+     "bytes": 634133
+    }
+   ],
+   "undoText": "Undid 1 script run(s), 21 write(s) in all.",
+   "restored": true
+  },
+  {
+   "id": "mxs7gshvgw174ik",
+   "label": "place_object → rotate_object → remove_object",
+   "place": "Placed mxs7gshvgw174ik: outdoor-vaulting-grace-fountain at (24,88) rot=0 elev=0 (position/rotation may have snapped).",
+   "rot": "Rotated outdoor-vaulting-grace-fountain to 90 degrees.",
+   "after": "mxs7gshvgw174ik: outdoor-vaulting-grace-fountain at (24,88) rot=90 elev=0",
+   "rm": "Removed 1 object: outdoor 1.\noutdoor-vaulting-grace-fountain (mxs7gshvgw174ik)",
+   "restored": true
+  },
+  {
+   "id": "C",
+   "label": "run_script 先合法后违规：整段原子性",
+   "isError": false,
+   "text": "put outdoor-vaulting-grace-fountain at (24,88) on level 0\nput furniture-park-bench at (79,64): refused. [V-PLACE-OVERLAP] overlaps with an existing object at footprint (79,64)-(81,65); nearest legal anchors: (79,63) (78,63) (80,63)",
+   "objectsAfter": "Neighbor Center: a landmark the map lays, over (79,64)-(98,90) on level 1 [locked]\nStation: a landmark the map lays, over (26,133)-(42,153) on level 0 [locked]\nmxs7gvx9gw2mbs6: outdoor-vaulting-grace-fountain at (24,88) rot=0 elev=0",
+   "cleaned": false,
+   "restored": false
+  },
+  {
+   "id": "D",
+   "label": "越界/不可建区域：place_object 拒 vs run_script put",
+   "rawSea": "Placed mxs7gz2vgwa9w5q: outdoor-vaulting-grace-fountain at (5,5) rot=0 elev=0 (position/rotation may have snapped).",
+   "scriptSea": "put outdoor-vaulting-grace-fountain at (5,5): refused. [V-PLACE-OVERLAP] overlaps with an existing object at footprint (5,5)-(6,6); in the way: outdoor-vaulting-grace-fountain at (5,5); nearest legal anchors: (5,4) (4,5) (6,5)\ncheck (0,0)-(12,12) 13x13: nothing new. 1 finding named by an earlier check still stands: 1 place with nothing to do in it.\nNo write of this script landed.",
+   "scriptSeaErr": true,
+   "script12_6": "put outdoor-vaulting-grace-fountain at (12,6) on level 0",
+   "script12_6Err": false,
+   "restored": true
+  },
+  {
+   "id": "E",
+   "label": "run_script put 落在锁定地标",
+   "isError": true,
+   "text": "put furniture-park-bench at (79,64): refused. [V-PLACE-OVERLAP] overlaps with an existing object at footprint (79,64)-(81,65); nearest legal anchors: (79,63) (78,63) (80,63)\nNo write of this script landed.",
+   "restored": true
+  }
+ ],
+ "final": {
+  "objects": "82c65ac46b40",
+  "annotations": "57f253987451",
+  "map": "7ab8e1b58520"
+ }
+}

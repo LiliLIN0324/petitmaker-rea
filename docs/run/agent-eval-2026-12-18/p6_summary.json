@@ -1,0 +1,207 @@
+{
+ "phase": "p6",
+ "runs": [
+  {
+   "ctxLabel": "desktop",
+   "viewport": {
+    "width": 1440,
+    "height": 900
+   },
+   "loadMs": 24191,
+   "reloadMs": 18974,
+   "perf": {
+    "dcl": 24075,
+    "load": 24175,
+    "fcp": 2264
+   },
+   "info": {
+    "title": "PetitMaker - Petit Planet Map Editor & Planet Planner",
+    "canvases": 1,
+    "canvasSizes": [
+     "1440x900"
+    ],
+    "buttons": [
+     "物品",
+     "路面",
+     "山体",
+     "水体",
+     "蓝图",
+     "生成",
+     "智能体",
+     "区域负荷：F7，? / 10,000",
+     "保存与分享",
+     "打开菜单",
+     "图层，当前为1 层",
+     "撤销",
+     "重做",
+     "切换视图，当前为 2D",
+     "隐藏界面",
+     "适应视图",
+     "视角：自由视角",
+     "放大",
+     "缩小",
+     "向左转",
+     "向右转",
+     "放大演示视频",
+     "动手试试",
+     "动手试试",
+     "动手试试",
+     "动手试试",
+     "动手试试",
+     "动手试试",
+     "动手试试",
+     "跳过",
+     "第 1 条提示，共 9 条",
+     "第 2 条提示，共 9 条",
+     "第 3 条提示，共 9 条",
+     "第 4 条提示，共 9 条",
+     "第 5 条提示，共 9 条",
+     "第 6 条提示，共 9 条",
+     "第 7 条提示，共 9 条",
+     "第 8 条提示，共 9 条",
+     "第 9 条提示，共 9 条",
+     "上一步"
+    ],
+    "text": "1 层\n撤销\n重做\n切换视图\n2D\n隐藏界面\n适应视图\n放大\n缩小\n向左转\n向右转\n正在准备素材\n0%\n欢迎使用谷地工坊\n\n用谷地工坊可以更方便快捷地规划《星布谷地》的星球地图。你可以在这里画山、挖池塘和河流、铺路、摆放物品，也可以用「智能建造」顺着地形堆山、开河、铺路，或成片种植花草树木。完成规划后，再按照方案在游戏里建造。\n\n跳过\n下一步",
+    "lang": "zh-CN"
+   },
+   "requests": {
+    "count": 7752,
+    "byType": {
+     "document": 2,
+     "script": 7555,
+     "image": 104,
+     "fetch": 88,
+     "other": 2,
+     "media": 1
+    }
+   },
+   "consoleErrors": [],
+   "consoleWarnings": [
+    "[.WebGL-0x312c06fc9200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "[.WebGL-0x312c06fc9200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
+   ],
+   "pageErrors": [],
+   "failed": [
+    "http://127.0.0.1:5199/src/assets/icons/ui/plaza.png :: net::ERR_ABORTED",
+    "http://127.0.0.1:5199/src/assets/icons/catalog/facility-station.png :: net::ERR_ABORTED",
+    "http://127.0.0.1:5199/src/assets/tour/mouse-land/welcome.mp4?no-inline :: net::ERR_ABORTED",
+    "http://127.0.0.1:5199/src/config/blueprints/index.ts :: net::ERR_ABORTED",
+    "http://127.0.0.1:5199/src/assets/shell/assistant.svg?import&url :: net::ERR_ABORTED",
+    "http://127.0.0.1:5199/src/assets/shell/assistant/roundrect-1.svg?import&url :: net::ERR_ABORTED",
+    "http://127.0.0.1:5199/src/assets/shell/assistant/roundrect-2.svg?import&url :: net::ERR_ABORTED",
+    "http://127.0.0.1:5199/src/assets/shell/assistant/roundrect-3.svg?import&url :: net::ERR_ABORTED",
+    "http://127.0.0.1:5199/src/assets/shell/cell-brush/ellipse-1.svg?import&url :: net::ERR_ABORTED",
+    "http://127.0.0.1:5199/src/assets/shell/cell-brush/ellipse-2.svg?import&url :: net::ERR_ABORTED"
+   ],
+   "shots": {
+    "initial": "img/fe-desktop-01-2d.png",
+    "threeD": null,
+    "reload": "img/fe-desktop-03-reload.png"
+   },
+   "clicked3d": false
+  },
+  {
+   "ctxLabel": "mobile",
+   "viewport": {
+    "width": 390,
+    "height": 844
+   },
+   "loadMs": 10123,
+   "reloadMs": 13722,
+   "perf": {
+    "dcl": 10039,
+    "load": 10106,
+    "fcp": 924
+   },
+   "info": {
+    "title": "PetitMaker - Petit Planet Map Editor & Planet Planner",
+    "canvases": 1,
+    "canvasSizes": [
+     "390x844"
+    ],
+    "buttons": [
+     "物品",
+     "路面",
+     "山体",
+     "水体",
+     "蓝图",
+     "生成",
+     "智能体",
+     "区域负荷：F7，? / 10,000",
+     "保存与分享",
+     "打开菜单",
+     "图层，当前为1 层",
+     "撤销",
+     "重做",
+     "切换视图，当前为 2D",
+     "隐藏界面",
+     "适应视图",
+     "视角：自由视角",
+     "放大",
+     "缩小",
+     "向左转",
+     "向右转",
+     "跳过",
+     "在「山体」中选择「智能建造」",
+     "调大喷涂范围",
+     "按住喷涂，堆出山体",
+     "在「水体」中选择「智能建造」",
+     "从山上拖出一条河流",
+     "选择「智能种植」",
+     "按住拖动，种出一片树林",
+     "旋转视角查看效果",
+     "动手试试",
+     "动手试试",
+     "动手试试",
+     "动手试试",
+     "动手试试",
+     "动手试试",
+     "动手试试",
+     "第 1 条提示，共 9 条",
+     "第 2 条提示，共 9 条",
+     "第 3 条提示，共 9 条"
+    ],
+    "text": "1 层\n撤销\n重做\n切换视图\n2D\n隐藏界面\n适应视图\n放大\n缩小\n向左转\n向右转\n正在准备素材\n0%\n跳过\n在「山体」中选择「智能建造」\n欢迎使用谷地工坊\n\n用谷地工坊可以更方便快捷地规划《星布谷地》的星球地图。你可以在这里画山、挖池塘和河流、铺路、摆放物品，也可以用「智能建造」顺着地形堆山、开河、铺路，或成片种植花草树木。完成规划后，再按照方案在游戏里建造。\n\n下一步",
+    "lang": "zh-CN"
+   },
+   "requests": {
+    "count": 7337,
+    "byType": {
+     "document": 2,
+     "script": 7265,
+     "image": 40,
+     "fetch": 27,
+     "other": 2,
+     "media": 1
+    }
+   },
+   "consoleErrors": [],
+   "consoleWarnings": [
+    "[.WebGL-0x2cbc01763400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "[.WebGL-0x2cbc049bf800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "[.WebGL-0x2cbc049bf800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "[.WebGL-0x2cbc049bf800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
+   ],
+   "pageErrors": [],
+   "failed": [
+    "http://127.0.0.1:5199/src/assets/shell/shelf-generate/roundrect-7.svg?import&url :: net::ERR_ABORTED",
+    "http://127.0.0.1:5199/src/assets/shell/shelf-generate/slider-max-layer/ellipse-1.svg?import&url :: net::ERR_ABORTED",
+    "http://127.0.0.1:5199/src/assets/shell/shelf-generate/slider-max-layer/ellipse-2.svg?import&url :: net::ERR_ABORTED",
+    "http://127.0.0.1:5199/src/assets/shell/shelf-generate/slider-max-layer/roundrect.svg?import&url :: net::ERR_ABORTED",
+    "http://127.0.0.1:5199/src/assets/shell/shelf-generate/slider-max-layer/ticks.svg?import&url :: net::ERR_ABORTED",
+    "http://127.0.0.1:5199/src/assets/shell/shelf-generate/slider-max-layer/ticks/ellipse-1.svg?import&url :: net::ERR_ABORTED",
+    "http://127.0.0.1:5199/src/assets/shell/shelf-generate/slider-max-layer/ticks/ellipse-2.svg?import&url :: net::ERR_ABORTED",
+    "http://127.0.0.1:5199/src/assets/shell/shelf-generate/slider-max-layer/ticks/ellipse-3.svg?import&url :: net::ERR_ABORTED",
+    "http://127.0.0.1:5199/src/assets/shell/shelf-generate/slider-naturalness/ellipse-1.svg?import&url :: net::ERR_ABORTED",
+    "http://127.0.0.1:5199/src/assets/shell/shelf-generate/slider-naturalness/ellipse-2.svg?import&url :: net::ERR_ABORTED"
+   ],
+   "shots": {
+    "initial": "img/fe-mobile-01-2d.png",
+    "threeD": null,
+    "reload": "img/fe-mobile-03-reload.png"
+   },
+   "clicked3d": false
+  }
+ ]
+}

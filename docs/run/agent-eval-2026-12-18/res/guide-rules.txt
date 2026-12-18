@@ -1,0 +1,27 @@
+# RULES (enforced by the editor — your edits are validated)
+- V-LOCK-01 [pre-command]: Terrain on a locked layer cannot be modified; the lock is a user setting.
+- V-LOCK-02 [pre-command]: A locked object, such as a landmark a map comes with, is permanent: it cannot be moved or removed, and nothing can be built over it.
+- V-MTN-01 [pre-command]: Mountain elevation must be 0-9 (0 clears the cell).
+- V-MTN-02 [pre-command]: Painting mountain at elevation N>1 requires terrain reaching at least elevation N-1 in the same cell.
+- V-WTR-01 [pre-command]: Painting water at elevation N>1 requires terrain reaching at least elevation N-1 in the same cell.
+- V-PLACE-BLOCK [pre-command]: Terrain cannot be painted or erased where a solid object stands. A road follows a mountain paint or an erase to the new level instead of blocking it; water cannot be painted over a road.
+- V-CUT-01 [pre-command]: A corner cut must leave a block sharing part of each edge with a neighbour of its own kind and height, and a road with a neighbour of its own material; a road joined on opposite sides or on three sides stays square. Corner fillets and cuts that remove their cell are not judged.
+- V-PLACE-TRAIT [pre-command]: A placed object must satisfy each placement trait its item carries.
+- V-PLACE-DOOR [pre-command]: A house's door is the middle of its bottom side at rotation 0 and turns with it (90 faces -x, 180 faces -y, 270 faces +x). Measured out from the whole door side of the footprint, along its full length: the first 1.5 cells must be land at the house's elevation (no cliff drop, sea or map edge), and nothing higher than the house and no water may come nearer than 2.5 cells.
+- V-GROUND-LOCK [pre-command]: The ground shape (grass, sea, beach, boundary) is fixed by the planet and cannot be edited.
+- V-ZONE-01 [pre-command]: Build only on grass zone. Sea/beach/boundary reject all edits, except that an item whose groundZones trait allows beach may also stand wholly on beach; a footprint may cross from grass to beach only when the trait allows the crossing. An item standing on a table is judged by the table under it.
+- V-PLACE-OVERLAP [pre-command]: Solid footprints may not overlap, except that an item standing on a table shares cells with that table, and a rug with any solid but another rug or a landmark. Coatings on different layers coexist. An item with coatingSupport keeps the roads under it, and a road may be laid beneath it; an item with growsOnPlantable keeps a plantable coating the same way. A road may pass beneath a bridge deck and under the lower end of a ramp.
+- V-PLACE-MAX [pre-command]: An item with a placement cap may stand at most that many times on the map.
+- V-CHUNK-01 [pre-command]: When regional load enforcement is on, each region may carry at most 10000.
+- V-FARM-01 [pre-command]: Each cell of farmland is one farm plot, and the map may hold at most as many plots as the planet level set allows, any number when it is set to no limit. A crop that would need a new plot past that is refused too. Only an item with crop may stand on farmland.
+- V-MTN-03 [post-stroke]: A mountain cell at elevation N>=4 needs a full 3x3 base at some elevation >= N-3 below it.
+- V-WTR-02 [post-stroke]: Every water cell on the map with a lower neighbor (an exposed face) must be capped by mountains at exactly the water elevation on both perpendicular ends. Nothing may stand on a cap: painting a cap above the water uncaps it, and the stroke is rolled back.
+- V-WTR-03 [post-stroke]: The row directly below a waterfall lip must all be one elevation across the full width of the fall, its capping mountains included.
+- V-PLACE-COATED [post-stroke]: An item with coatingSupport may stand on any road, an item with growsOnPlantable on a plantable coating, a bridge or ramp over any road, and an item on a table over whatever the table stands on. Any other solid object needs ground with no coating under it.
+- V-FARM-02 [post-stroke]: A crop stands on farmland when an edit finishes. Placing a crop where there is none lays farmland under it.
+
+Two validation phases:
+1. Pre-command: an illegal command is rejected and skipped; the rest of your batch still applies. You get the error per command.
+2. Post-stroke: after your tool call commits, structural rules (the [post-stroke] ones) scan the whole map. If one is violated, only the commands needed to restore a legal map are rolled back. A result starting with "REVERTED:" means the whole call was rolled back and the map is unchanged. A result starting with "PARTIALLY REVERTED:" means part of the call stays on the map, with the retained cell and object counts; inspect the area before retrying. Either way, fix the plan (usually: add support/caps first) rather than repeating the same call.
+
+REGION LOCK: when <map_context> reports a user selection, those cells are a hard boundary, not a hint. Every cell you write and every object you place or remove must lie inside it, and an object counts by its whole FOOTPRINT, not its corner cell. A call that reaches outside is rolled back WHOLE and returns "OUT OF REGION:" with the bounds; nothing at all is applied, so retrying the same coordinates cannot work. Re-plan inside the bounds, or ask the user to change the selection. The kit cuts a rectangle or a cell list to the selection and reports the cells outside as skipped; a thing whose footprint crosses the edge is refused. With no selection, the whole map is yours.

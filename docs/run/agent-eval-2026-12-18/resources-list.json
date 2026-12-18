@@ -1,0 +1,98 @@
+[
+ {
+  "uri": "petitmaker://map",
+  "name": "Map",
+  "description": "The open map as the assistant reads it before an order: its size, load, notes and an overview.",
+  "mimeType": "text/plain"
+ },
+ {
+  "uri": "petitmaker://guide/rules",
+  "name": "Building rules",
+  "description": "Every rule an edit is judged by, and how a refusal reads.",
+  "mimeType": "text/markdown"
+ },
+ {
+  "uri": "petitmaker://guide/traits",
+  "name": "Placement traits",
+  "description": "What each trait the catalogue names requires of the ground an item stands on.",
+  "mimeType": "text/markdown"
+ },
+ {
+  "uri": "petitmaker://guide/catalog",
+  "name": "Catalogue",
+  "description": "Every item by category with its id, footprint, traits and load.",
+  "mimeType": "text/markdown"
+ },
+ {
+  "uri": "petitmaker://guide/script",
+  "name": "Script kit",
+  "description": "The functions a run_script program has in scope.",
+  "mimeType": "text/markdown"
+ },
+ {
+  "uri": "petitmaker://skills",
+  "name": "Skills",
+  "description": "The build playbooks by name.",
+  "mimeType": "text/plain"
+ },
+ {
+  "uri": "petitmaker://skills/layout-patterns",
+  "name": "Layout Patterns",
+  "description": "Design and build any place the request leaves open as a drawing: idea, parts, ground, paving, planting; mirror and repeat; composition devices.",
+  "mimeType": "text/markdown"
+ },
+ {
+  "uri": "petitmaker://skills/furnishing",
+  "name": "Furnishing",
+  "description": "Furnish a place or a whole area: where places, house sets, benches and lamps go and how many, each a focal piece with seats facing it, laid with place_set.",
+  "mimeType": "text/markdown"
+ },
+ {
+  "uri": "petitmaker://skills/plan-island",
+  "name": "Plan an Island",
+  "description": "Design a whole island: its idea, levels, main route and four to six districts, each handed to a lead of its own, then joined and finished.",
+  "mimeType": "text/markdown"
+ },
+ {
+  "uri": "petitmaker://skills/region-kinds",
+  "name": "Region Kinds",
+  "description": "Choose what each district or place is: kinds of place by group, each resident's home themed for its owner, taste examples.",
+  "mimeType": "text/markdown"
+ },
+ {
+  "uri": "petitmaker://skills/neighbors",
+  "name": "Neighbors",
+  "description": "Who lives in each house of the catalogue and what they love, from the game's own profiles, to dress each home for its owner.",
+  "mimeType": "text/markdown"
+ },
+ {
+  "uri": "petitmaker://skills/plan-on-map",
+  "name": "Plan on the Map",
+  "description": "Design one district or several areas: idea, ground as one drawing, paths, places drawn as annotations, each place handed to a helper, halves mirrored.",
+  "mimeType": "text/markdown"
+ },
+ {
+  "uri": "petitmaker://skills/build-from-plan",
+  "name": "Build from the Plan",
+  "description": "Build what annotations describe, an approved plan or the user's drawing: read each zone, build it inside its cells, roads on paths, report gaps.",
+  "mimeType": "text/markdown"
+ },
+ {
+  "uri": "petitmaker://skills/terrain-shaping",
+  "name": "Terrain Shaping",
+  "description": "Build the landform: near-low-far-high grading, terraces as walkable floors, a water shape vocabulary, legal ponds and waterfall lips.",
+  "mimeType": "text/markdown"
+ },
+ {
+  "uri": "petitmaker://skills/pro-terraforming",
+  "name": "Pro Terraforming",
+  "description": "Advanced terrain moves: backing walls above 3 tiers, terraced cascades, sunk ponds, coves, and the waterfall patterns that pass validation.",
+  "mimeType": "text/markdown"
+ },
+ {
+  "uri": "petitmaker://skills/figure-landscape",
+  "name": "Figure Landscape",
+  "description": "Shape land and water into the design of a place with a drawing: terraces, a stage, pools with an outline, islands, channels, figures.",
+  "mimeType": "text/markdown"
+ }
+]

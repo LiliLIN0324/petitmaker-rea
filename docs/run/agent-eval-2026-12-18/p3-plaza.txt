@@ -1,0 +1,9 @@
+plaza built
+Not printed:
+plaza (56,106)-(70,120) 15x15: a round floor over 152 cells, a border and a ring in the second paving, flower-dahlia about its rim; centre (63,113)-(63,113) 1x1
+centred (63,113)-(63,113) 1x1: put outdoor-vaulting-grace-fountain at (63,113) on level 0; 4 flower-daisy at the corners about it, so it stands in a group ({alone: true} leaves it by itself)
+pair (58,108)-(68,118) 11x11: furniture-park-bench at (61,112.5) and (65,112.5), either side of the centre and facing it
+check (56,106)-(70,120) 15x15: Near-symmetry (99% about axisX 63): 2 cells differ, e.g. raised1 on (56,107) has nothing at its mirror cell (70,107); raised1 on (57,107) has nothing at its mirror cell (69,107). Ignore unless the two sides were meant to match.
+Near-symmetry (77% about axisY 113): 40 cells differ, e.g. raised1 on (56,106) has nothing at its mirror cell (56,120); raised1 on (57,106) has nothing at its mirror cell (57,120); raised1 on (58,106) has nothing at its mirror cell (58,120). Ignore unless the two sides were meant to match.
+1 finding named by an earlier check still stands: 1 place with nothing to do in it.
+view (56,106)-(70,120) 15x15: picture attached to this result. Rendered view of region (56,106)-(70,120) attached. Ground here: pieces of ground by land level 0:222 1:34; by water level none; waterfall pieces 0.

@@ -1,0 +1,26 @@
+region {"x1":13,"y1":6,"x2":154,"y2":126,"w":142,"h":121}
+palette {"main":"path-maizeglow-brick","curb":"path-classic-mosaic-brick","accent":"path-yellow-board","trim":"path-pink-board","bed":"path-overgrown-dirt","fence":"decoration-laneway-iron-fence","rail":"decoration-hedge-fence","trees":["tree-apple","tree-fir","tree-baobab","tree-avocado","tree-dragonblood","tree-mango"],"flowers":["flower-adonis-red","flower-rose-blue","flower-portulaca-yellow","plant-agave","plant-nandina","flower-agapanthus","flower-adonis-white","flower-rose","flower-protea-purple","flower-violet","flower-dahlia","flower-sunflower"],"paving":["path-maizeglow-brick","path-classic-mosaic-brick","path-yellow-board","path-pink-board"],"accents":["path-yellow-board","path-fan-shaped-brick","path-herringbone-clay-brick","path-green-board"]}
+free cells: 12284
+fountain: [{"id":"decoration-sprouting-star-fountain","name":"Sprouting Star Fountain / 露芽星喷泉","names":["Sprouting Star Fountain","露芽星喷泉"],"w":2,"h":2,"category":"outdoor","load":100,"traits":"halfStep+flat+coatingSupport+groundZones"},{"id":"outdoor-vaulting-grace-fountain","name":"Fish Fountain / 鱼涌喷泉","names":["Fish Fountain","鱼涌喷泉"],"w":1,"h":1,"category":"outdoor","load":200,"traits":"halfStep+flat+coatingSupport+groundZones"}]
+look center:
+Ground of (75,61)-(92,70) by row: xA-B t is cells A to B of token t; xA tuv spells out cells A, A+1 and on, four at most.
+y61-70: x75-92 1
+Objects:
+Neighbor Center 20x27 elev1 locked: (79,64)
+Legend: each token is what an object on that cell stands on: 1-9 mountain at that elevation; A-J water at elevation 0-9 (A=0); = bank (part of its ground is water); ^ step (its ground is at two heights); only bridges and ramps go on = and ^, so flat-ground items need one other token under the whole footprint; painting terrain under cells of a token gives exactly the terrain read; . grass (buildable); ~ sea; : beach; # boundary (unbuildable).
+Objects: catalogId, WxH when larger than 1x1, elevation, anchors (top-left footprint cell); a-b is every value from a to b, "step s" every s-th, in x and in y. Footprint cells are occupied: placing there is refused, and terrain painted under them or beside them leaves the object's ground out. locked: Neighbor Center or permanent, nothing is placed or painted on its footprint.
+levels center:
+Levels of (69,54)-(98,77) 30x24, one character a cell, rows alike written once: a digit is the level (a is 10), ~ water, = a bank, ^ a step between two levels.
+x       7         8         9        
+       901234567890123456789012345678
+y54    ~~~~~~~=======111111111=======
+y55    ~~~~~===1111111111111111111111
+y56    ~~====111111111111111111111111
+y57    ~==111111111111111111111111111
+y58    ==1111111111111111111111111111
+y59-61 =11111111111111111111111111111
+y62-77 111111111111111111111111111111
+level 1: 677 cells within (69,54)-(98,77) 30x24
+ledges(top2): [{"high":1,"low":0,"drop":1,"down":"north","rect":{"x1":33,"y1":9,"x2":51,"y2":9},"length":19,"mid":{"x":42,"y":9},"stairs":[],"text":"level 1 down to 0 going north, along y=9, x 33 to 51 (19 cells), no stair"},{"high":1,"low":0,"drop":1,"down":"south","rect":{"x1":59,"y1":107,"x2":76,"y2":107},"length":18,"mid":{"x":67.5,"y":107},"stairs":[],"text":"level 1 down to 0 going south, along y=107, x 59 to 76 (18 cells), no stair"}]
+sites ramp: []
+help set: set(kind, r, {facing, theme, series}) lays one furniture group whole. Kinds: dining: a table with a chair either side facing it, a piece on the table, lamps at the open corners, planters at the far co

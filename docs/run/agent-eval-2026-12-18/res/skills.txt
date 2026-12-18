@@ -1,0 +1,13 @@
+Available skills:
+METHOD skills (transferable craft, compose with any request):
+- layout-patterns: Design and build any place the request leaves open as a drawing: idea, parts, ground, paving, planting; mirror and repeat; composition devices.
+- furnishing: Furnish a place or a whole area: where places, house sets, benches and lamps go and how many, each a focal piece with seats facing it, laid with place_set.
+- plan-island: Design a whole island: its idea, levels, main route and four to six districts, each handed to a lead of its own, then joined and finished.
+- region-kinds: Choose what each district or place is: kinds of place by group, each resident's home themed for its owner, taste examples.
+- neighbors: Who lives in each house of the catalogue and what they love, from the game's own profiles, to dress each home for its owner.
+- plan-on-map: Design one district or several areas: idea, ground as one drawing, paths, places drawn as annotations, each place handed to a helper, halves mirrored.
+- build-from-plan: Build what annotations describe, an approved plan or the user's drawing: read each zone, build it inside its cells, roads on paths, report gaps.
+- terrain-shaping: Build the landform: near-low-far-high grading, terraces as walkable floors, a water shape vocabulary, legal ponds and waterfall lips.
+- pro-terraforming: Advanced terrain moves: backing walls above 3 tiers, terraced cascades, sunk ponds, coves, and the waterfall patterns that pass validation.
+- figure-landscape: Shape land and water into the design of a place with a drawing: terraces, a stage, pools with an outline, islands, channels, figures.
+Use load_skill to get the full playbook.

@@ -1,0 +1,506 @@
+{
+ "phase": "p2",
+ "calls": [
+  {
+   "name": "inspect_region",
+   "ms": 67,
+   "isError": false,
+   "chars": 1016,
+   "note": "landmark 20x27",
+   "text": "Ground of (79,64)-(98,90) by row: xA-B t is cells A to B of token t; xA tuv spells out cells A, A+1 and on, four at most.\ny64-90: x79-98 1\nObjects:\nNeighbor Center 20x27 elev1 locked: (79,64)\nLegend: each token is what an object on that cell stands on: 1-9 mountain at that elevation; A-J water at elevation 0-9 (A=0); = bank (part of its ground is water); ^ step (its ground is at two heights); only bridges and ramps go on = and ^, so flat-ground items need one other token under the whole footprint; painting terrain under cells of a token gives exactly the terrain read; . grass (buildable); ~ sea; : beach; # boundary (unbuildable).\nObjects: catalogId, WxH when larger than 1x1, elevation, anchors (top-left footprint cell); a-b is every value from a to b, \"step s\" every s-th, in x and in y. Footprint cells are occupied: placing there is refused, and terrain painted under them or beside them leaves the object's ground out. locked: Neighbor Center or permanent, nothing is placed or painted on its footprint."
+  },
+  {
+   "name": "inspect_region",
+   "ms": 70,
+   "isError": false,
+   "chars": 705,
+   "note": "sea corner 15x15",
+   "text": "Ground of (0,0)-(14,14) by row: xA-B t is cells A to B of token t; xA tuv spells out cells A, A+1 and on, four at most.\ny0: x0-4 ~ x5-14 :\ny1-2: x0-3 ~ x4-14 :\ny3-7: x0-2 ~ x3-14 :\ny8: x0-1 ~ x2-14 :\ny9-11: x0-2 ~ x3-14 :\ny12-14: x0-1 ~ x2-14 :\nObjects: none.\nLegend: each token is what an object on that cell stands on: 1-9 mountain at that elevation; A-J water at elevation 0-9 (A=0); = bank (part of its ground is water); ^ step (its ground is at two heights); only bridges and ramps go on = and ^, so flat-ground items need one other token under the whole footprint; painting terrain under cells of a token gives exactly the terrain read; . grass (buildable); ~ sea; : beach; # boundary (unbuildable)."
+  },
+  {
+   "name": "evaluate_map",
+   "ms": 125,
+   "isError": false,
+   "chars": 1041,
+   "note": "",
+   "text": "MAP QUALITY SCORECARD\nOVERALL: 4/10\nconnectivity: 3/10\n  - 10590 walkable cells are cut off from the main landmass (largest isolated piece near (40,12)) -- add a ramp or bridge to join them.\nterrainInterest: 10/10\nwater: 8/10\nbuildings: 0/10\n  - Missing 12 catalog buildings: building-myhouse, building-bamboo-cabin, building-sunset-cabin, building-wave-cabin, building-fluorite-cabin, ....\ndecoration: 0/10\n  - NW quadrant is barely decorated (0 flora/trees) -- plant it in beds, rows or an orchard lattice.\n  - NE quadrant is barely decorated (0 flora/trees) -- plant it in beds, rows or an orchard lattice.\n  - SW quadrant is barely decorated (0 flora/trees) -- plant it in beds, rows or an orchard lattice.\n  - SE quadrant is barely decorated (0 flora/trees) -- plant it in beds, rows or an orchard lattice.\nroads: 0/10\n  - No buildings yet, so no road network to judge.\nsilhouette: 7/10\nWhole-map aesthetic heuristics, not task requirements. Investigate only findings relevant to the requested work; preserve intentional design choices."
+  },
+  {
+   "name": "find_flat_areas",
+   "ms": 110,
+   "isError": false,
+   "chars": 82,
+   "note": "20x20",
+   "text": "24 anchor(s) fit a 20x20 footprint at elevation 0. Nearest (spread apart): (14,86)"
+  },
+  {
+   "name": "find_flat_areas",
+   "ms": 117,
+   "isError": false,
+   "chars": 91,
+   "note": "14x18",
+   "text": "172 anchor(s) fit a 14x18 footprint at elevation 0. Nearest (spread apart): (15,77) (20,96)"
+  },
+  {
+   "name": "find_speckle",
+   "ms": 75,
+   "isError": false,
+   "chars": 45,
+   "note": "",
+   "text": "No planting on the map yet; nothing to sweep."
+  },
+  {
+   "name": "find_bridge_sites",
+   "ms": 266,
+   "isError": false,
+   "chars": 208,
+   "note": "",
+   "text": "Legal bridge-plank anchors (pass x,y straight to place_object):\n(80,51) rot=90 span=5 elev=1\n(79,51) rot=90 span=5 elev=1\n(78,51) rot=90 span=5 elev=1\n(77,51) rot=90 span=5 elev=1\n(90,49) rot=90 span=6 elev=1"
+  },
+  {
+   "name": "find_ramp_sites",
+   "ms": 176,
+   "isError": false,
+   "chars": 318,
+   "note": "",
+   "text": "Validated ramp anchors (aim place_object at the anchor cell — the heightDrop snap will orient the ramp):\n(110,67) ramp-park-steps: elev 2 -> elev 1\n(80,43) ramp-park-steps: elev 3 -> elev 2\n(107,62) ramp-park-steps: elev 2 -> elev 1\n(107,61) ramp-park-steps: elev 2 -> elev 1\n(103,56) ramp-park-steps: elev 2 -> elev 1"
+  },
+  {
+   "name": "check_build",
+   "ms": 317,
+   "isError": false,
+   "chars": 1222,
+   "note": "around landmark",
+   "text": "The layout is 99% its own mirror image about the vertical line axisX 86, so it was meant to match, but 17 cells do not: water1 on (70,55) has nothing at its mirror cell (102,55); water1 on (71,55) has raised1 at its mirror cell (101,55); water1 on (72,55) has raised1 at its mirror cell (100,55); water1 on (73,55) has raised1 at its mirror cell (99,55); raised1 on (96,55) has nothing at its mirror cell (76,55); raised1 on (97,55) has nothing at its mirror cell (75,55); raised1 on (98,55) has nothing at its mirror cell (74,55); raised1 on (99,55) has water1 at its mirror cell (73,55); and 9 more.\nThe layout is 97% its own mirror image about the horizontal line axisY 80.5, so it was meant to match, but 51 cells do not: raised5 on (109,61) has water1 at its mirror cell (109,100); raised2 on (107,62) has nothing at its mirror cell (107,99); raised5 on (109,62) has water1 at its mirror cell (109,99); raised2 on (107,63) has nothing at its mirror cell (107,98); raised5 on (109,63) has water1 at its mirror cell (109,98); raised5 on (110,63) has water1 at its mirror cell (110,98); raised2 on (107,64) has nothing at its mirror cell (107,97); raised5 on (110,64) has water1 at its mirror cell (110,97); and 43 more."
+  },
+  {
+   "name": "get_catalog_item",
+   "ms": 79,
+   "isError": false,
+   "chars": 473,
+   "note": "query=喷泉?",
+   "text": "6 items (WxH, traits, max, rotatable): id=load:\n  (1x1, halfStep+flat+coatingSupport+groundZones grass/sand rotatable): decoration-redcap-grove-cascading-fountain=125 decoration-sunflower-fountain=125 outdoor-vaulting-grace-fountain=200 \"Fish Fountain\" decoration-fluffy-snowhill-fountain=225 \"Fluffy Snowdrift Fountain\"\n  (2x2, halfStep+flat+coatingSupport+groundZones grass/sand rotatable): decoration-floradise-wishing-fountain=250 decoration-sprouting-star-fountain=100"
+  },
+  {
+   "name": "get_catalog_item",
+   "ms": 57,
+   "isError": false,
+   "chars": 836,
+   "note": "query=bench",
+   "text": "14 items (WxH, traits, max, rotatable): id=load:\n  (1x1, halfStep+flat+coatingSupport+groundZones grass/sand rotatable): decoration-greenhouse-growing-bench=100\n  (2x1, halfStep+flat+coatingSupport+groundZones grass/sand rotatable): furniture-park-bench=100 furniture-grainharvesters-bench=100 \"Grainharvester's Bench\" furniture-ginkgo-leaf-bench=150 furniture-laneway-iron-bench=150 furniture-stone-garden-bench=100 furniture-nelumbra-bench=100 furniture-radiant-star-bench=125 furniture-peach-grove-master-bench=100 furniture-green-pitch-team-bench=200 other-diy-bench=225\n  (3x1, halfStep+flat+coatingSupport+groundZones grass/sand rotatable): furniture-sprouting-star-bench=225 furniture-florium-secret-bench=100\n  (2x1, halfStep+flat+coatingSupport+groundZones grass/sand+tableTop rotatable): furniture-greenhouse-potting-bench=100"
+  },
+  {
+   "name": "get_catalog_item",
+   "ms": 69,
+   "isError": false,
+   "chars": 1509,
+   "note": "query=lamp",
+   "text": "30 items (WxH, traits, max, rotatable): id=load:\n  (1x1, halfStep+flat+coatingSupport+groundZones grass/sand+surfaces rotatable): utility-rainforest-rhapsody-table-lamp=100 utility-soft-glow-vintage-table-lamp=150 utility-glasswing-table-lamp=100 decoration-mushroom-meadow-floor-lamp=100 utility-lush-summer-table-lamp=175 utility-maizeglow-table-lamp=100 utility-laneway-iron-lantern=100 utility-golden-savanna-camping-lantern=100 utility-greenhouse-heat-lamp=100 utility-bazaar-tent-floor-lamp=225 utility-handcrafted-bug-lamp=100\n  (1x0.5, halfStep+flat+coatingSupport+groundZones grass/sand+surfaces rotatable): utility-harborlight-signal-mood-light=100\n  (1x1, halfStep+flat+coatingSupport+groundZones grass/sand rotatable): utility-firefly-night-ground-light=100 utility-stained-glass-floor-lamp=150 utility-golden-orb-floor-lamp=100 utility-redcap-grove-floor-lamp=100 utility-baridi-woven-lamp=100 utility-nelumbra-floor-lamp=100 utility-seaside-serenade-floor-lamp=116 utility-soda-pop-pop-lamp=125 utility-fluffy-snowhill-lantern=100 \"Fluffy Snowdrift Lantern\" decoration-grainharvesters-streetlamp=225 \"Grainharvester's Streetlamp\" decoration-laneway-streetlamp=100 decoration-sunflower-streetlamp=100 decoration-floradise-streetlamp=225 decoration-sprouting-star-floor-lamp=100 decoration-radiant-star-streetlamp=100 decoration-pepper-streetlamp=100 decoration-leisurely-pause-streetlamp=100\n  (1x0.5, halfStep+flat+coatingSupport+groundZones grass/sand rotatable): utility-flashing-tire"
+  },
+  {
+   "name": "get_catalog_item",
+   "ms": 66,
+   "isError": false,
+   "chars": 859,
+   "note": "category=building",
+   "text": "12 items (WxH, traits, max, rotatable): id=load:\n  (5x5, flat+coatingSupport+exclusionRadius 1+groundZones grass/sand max=1 rotatable): building-myhouse=500 \"Cozy Villa\"\n  (4x5, flat+coatingSupport+exclusionRadius 1+groundZones grass/sand max=1 rotatable): building-bamboo-cabin=600 \"Bamboo Harvest House (Yunguo)\" building-sunset-cabin=600 \"Savanna Sunset House (Msafiri)\" building-wave-cabin=600 \"Wavesong House (Nerina)\" building-fluorite-cabin=600 \"Fluorite Wilds House (Rebella)\" building-boat-cabin=600 \"Yakraft House (Dorjelang)\" building-forest-cabin=600 \"Bugsong House (Isaki)\" building-starbay-cabin=600 \"Starhaven House (Harpeno)\" building-plush-cabin=600 \"Fluffnest House (Medowlyn)\" building-pine-cabin=600 \"Timeless Pine House (Heyu)\" building-peach-cabin=600 \"Peach Tassel House (Manna)\" building-orchard-cabin=600 \"Orchard Sprout House (Tika)\""
+  },
+  {
+   "name": "load_skill",
+   "ms": 68,
+   "isError": false,
+   "chars": 3710,
+   "note": "load_skill",
+   "text": "TERRAIN SHAPING\n\nUse these techniques for the landforms the user requested. The site, desired scale and preserved work determine the layout. Reference proportions and example shapes are not targets.\n\nWHEN TO USE: creating hills, terraces, rivers or elevated water, or resolving terrain containment failures.\n\nTHE PLAN OF THE LAND\n- Place higher ground where it supports the requested view and route. A backing ridge is one option; a local garden need not become a whole-map slope.\n- Give usable terraces enough flat ground for their requested buildings, planting and access. A narrow ledge can be scenery, but does not substitute for a walkable floor.\n- For a broad natural landscape, group related hills into coherent masses. Separate small landforms can suit a garden or an explicit arrangement.\n\nTOOL MOVES\n- Hills up to 3 tiers: sculpt_terrace (baseRadius 3-12, tiers 1-3, rounded cliffs). Overlapping calls can form a ridge; paint_terrain gives exact rectangles, circles or explicit cells: stepped rectangles with a stair on the axis are the usual terrace.\n- Taller than sculpt_terrace reaches: paint_terrain mountain with the FINAL elevation (it auto-builds support tiers; the elevation ceiling is in its schema, max 4000 cells per call — split big bands). Legality: V-MTN-03 (its rule hint gives the thresholds) asks a tall mountain cell for a full support window within the rule's reach below it, so a sheer face can drop at most that reach — step taller forms, each band inset 1+ cells insid"
+  },
+  {
+   "name": "view_map",
+   "args": {},
+   "ms": 66,
+   "isError": false,
+   "images": [
+    {
+     "file": "img/044-view_map.png",
+     "mime": "image/png",
+     "bytes": 77781
+    }
+   ],
+   "text": "Rendered view of the current map attached. Ground here: pieces of ground by land level 0:4391 1:4198 2:3100 3:1578 4:1272 5:778 6:21 7:130; by water level 0:86 1:615 2:2 3:25 4:3 5:141; waterfall pieces 19. view_map layer \"ground\" shows each level in its own colour.",
+   "note": "view-full-map"
+  },
+  {
+   "name": "view_map",
+   "args": {
+    "x1": 55,
+    "y1": 45,
+    "x2": 125,
+    "y2": 115
+   },
+   "ms": 299,
+   "isError": false,
+   "images": [
+    {
+     "file": "img/045-view_map.png",
+     "mime": "image/png",
+     "bytes": 120057
+    }
+   ],
+   "text": "Rendered view of region (55,45)-(125,115) attached. Ground here: pieces of ground by land level 0:505 1:2994 2:521 3:410 4:16 5:121; by water level 1:446 2:2 3:25 4:3 5:141; waterfall pieces 16. view_map layer \"ground\" shows each level in its own colour.",
+   "note": "view-crop"
+  },
+  {
+   "name": "view_map",
+   "args": {
+    "layer": "plan"
+   },
+   "ms": 222,
+   "isError": false,
+   "images": [
+    {
+     "file": "img/046-view_map.png",
+     "mime": "image/png",
+     "bytes": 77781
+    }
+   ],
+   "text": "Rendered view of the current map attached. Ground here: pieces of ground by land level 0:4391 1:4198 2:3100 3:1578 4:1272 5:778 6:21 7:130; by water level 0:86 1:615 2:2 3:25 4:3 5:141; waterfall pieces 19. view_map layer \"ground\" shows each level in its own colour.",
+   "note": "view-plan"
+  },
+  {
+   "name": "view_map",
+   "args": {
+    "layer": "ground"
+   },
+   "ms": 251,
+   "isError": false,
+   "images": [
+    {
+     "file": "img/047-view_map.png",
+     "mime": "image/png",
+     "bytes": 18239
+    }
+   ],
+   "text": "Ground view: pieces of ground by land level 0:4391 1:4198 2:3100 3:1578 4:1272 5:778 6:21 7:130; by water level 0:86 1:615 2:2 3:25 4:3 5:141; waterfall pieces 19. Land is one colour per level (0 cream, 1 pale green, 2 green, 3 deep green, 4 yellow, 5 orange, 6 brown, 7 dark red, 8 purple, 9 dark violet), water light to deep blue by its level, sand and the open sea pale; a dark line wherever the level changes, a red tick on each waterfall on the side it falls toward; objects are left out. Each p",
+   "note": "view-ground"
+  },
+  {
+   "name": "run_script",
+   "ms": 945,
+   "isError": false,
+   "chars": 3545,
+   "note": "read-only kit probe",
+   "text": "region {\"x1\":13,\"y1\":6,\"x2\":154,\"y2\":126,\"w\":142,\"h\":121}\npalette {\"main\":\"path-maizeglow-brick\",\"curb\":\"path-classic-mosaic-brick\",\"accent\":\"path-yellow-board\",\"trim\":\"path-pink-board\",\"bed\":\"path-overgrown-dirt\",\"fence\":\"decoration-laneway-iron-fence\",\"rail\":\"decoration-hedge-fence\",\"trees\":[\"tree-apple\",\"tree-fir\",\"tree-baobab\",\"tree-avocado\",\"tree-dragonblood\",\"tree-mango\"],\"flowers\":[\"flower-adonis-red\",\"flower-rose-blue\",\"flower-portulaca-yellow\",\"plant-agave\",\"plant-nandina\",\"flower-agapanthus\",\"flower-adonis-white\",\"flower-rose\",\"flower-protea-purple\",\"flower-violet\",\"flower-dahlia\",\"flower-sunflower\"],\"paving\":[\"path-maizeglow-brick\",\"path-classic-mosaic-brick\",\"path-yellow-board\",\"path-pink-board\"],\"accents\":[\"path-yellow-board\",\"path-fan-shaped-brick\",\"path-herringbone-clay-brick\",\"path-green-board\"]}\nfree cells: 12284\nfountain: [{\"id\":\"decoration-sprouting-star-fountain\",\"name\":\"Sprouting Star Fountain / 露芽星喷泉\",\"names\":[\"Sprouting Star Fountain\",\"露芽星喷泉\"],\"w\":2,\"h\":2,\"category\":\"outdoor\",\"load\":100,\"traits\":\"halfStep+flat+coatingSupport+groundZones\"},{\"id\":\"outdoor-vaulting-grace-fountain\",\"name\":\"Fish Fountain / 鱼涌喷泉\",\"names\":[\"Fish Fountain\",\"鱼涌喷泉\"],\"w\":1,\"h\":1,\"category\":\"outdoor\",\"load\":200,\"traits\":\"halfStep+flat+coatingSupport+groundZones\"}]\nlook center:\nGround of (75,61)-(92,70) by row: xA-B t is cells A to B of token t; xA tuv spells out cells A, A+1 and on, four at most.\ny61-70: x75-92 1\nObjects:\nNeighbor Center 20x27 elev1 locked: (79,64)\nLegend: each tok"
+  },
+  {
+   "name": "run_script",
+   "ms": 108,
+   "isError": true,
+   "chars": 90,
+   "note": "syntax error",
+   "text": "The script did not parse, so nothing ran. SyntaxError: unexpected token in expression: ';'"
+  },
+  {
+   "name": "run_script",
+   "ms": 81,
+   "isError": true,
+   "chars": 142,
+   "note": "runtime error",
+   "text": "Script error at line 1: \"boom-test\"\n  1 | throw new Error(\"boom-test\")\nNothing had been written to the map. S is as it was before this script."
+  },
+  {
+   "name": "run_script",
+   "ms": 90,
+   "isError": true,
+   "chars": 163,
+   "note": "undefined function",
+   "text": "Script error at line 1: \"ReferenceError: 'noSuchKitFn' is not defined\"\n  1 | noSuchKitFn(1)\nNothing had been written to the map. S is as it was before this script."
+  }
+ ],
+ "appActions": [
+  {
+   "id": "camera.zoom_in",
+   "effect": "change"
+  },
+  {
+   "id": "camera.zoom_out",
+   "effect": "change"
+  },
+  {
+   "id": "camera.fit",
+   "effect": "change"
+  },
+  {
+   "id": "view.toggle",
+   "effect": "change",
+   "current": "2d"
+  },
+  {
+   "id": "view.scene_next",
+   "effect": "change",
+   "current": "free"
+  },
+  {
+   "id": "app.new",
+   "effect": "change"
+  },
+  {
+   "id": "app.export_json",
+   "effect": "change"
+  },
+  {
+   "id": "app.export_image",
+   "effect": "change",
+   "current": "preset share, resolution standard, on: badge, layer_preview, grid, footer, annotations, 3D shots: 4"
+  },
+  {
+   "id": "app.whats_this",
+   "effect": "change",
+   "current": false
+  },
+  {
+   "id": "app.help",
+   "effect": "change"
+  },
+  {
+   "id": "app.menu",
+   "effect": "change"
+  },
+  {
+   "id": "app.ui_zoom_in",
+   "effect": "change"
+  },
+  {
+   "id": "app.ui_zoom_out",
+   "effect": "change"
+  },
+  {
+   "id": "overlay.grid",
+   "effect": "change",
+   "current": "auto"
+  },
+  {
+   "id": "overlay.numbers",
+   "effect": "change",
+   "current": false
+  },
+  {
+   "id": "overlay.chunks",
+   "effect": "change",
+   "current": true
+  },
+  {
+   "id": "settings.language",
+   "effect": "change",
+   "current": "zh"
+  },
+  {
+   "id": "settings.interface_zoom",
+   "effect": "change",
+   "current": 1
+  },
+  {
+   "id": "settings.motion",
+   "effect": "change",
+   "current": "system"
+  },
+  {
+   "id": "view.layer_visible",
+   "effect": "change",
+   "current": "every layer is shown"
+  },
+  {
+   "id": "view.layer_locked",
+   "effect": "change",
+   "current": "no layer is locked"
+  },
+  {
+   "id": "view.annotations",
+   "effect": "change",
+   "current": true
+  },
+  {
+   "id": "view.annotations_locked",
+   "effect": "change",
+   "current": false
+  },
+  {
+   "id": "view.interface_hidden",
+   "effect": "change",
+   "current": false
+  },
+  {
+   "id": "camera.show_place",
+   "effect": "change"
+  },
+  {
+   "id": "window.status",
+   "effect": "answer"
+  },
+  {
+   "id": "window.close",
+   "effect": "change"
+  },
+  {
+   "id": "window.open",
+   "effect": "change"
+  },
+  {
+   "id": "blueprints.list",
+   "effect": "answer"
+  },
+  {
+   "id": "blueprints.rename",
+   "effect": "change"
+  },
+  {
+   "id": "blueprints.move",
+   "effect": "change"
+  },
+  {
+   "id": "blueprints.set_aside",
+   "effect": "change"
+  },
+  {
+   "id": "blueprints.reorder",
+   "effect": "change"
+  },
+  {
+   "id": "blueprints.folder_create",
+   "effect": "change"
+  },
+  {
+   "id": "blueprints.folder_rename",
+   "effect": "change"
+  },
+  {
+   "id": "blueprints.export",
+   "effect": "outward"
+  },
+  {
+   "id": "blueprints.share",
+   "effect": "change"
+  },
+  {
+   "id": "blueprints.save",
+   "effect": "change"
+  },
+  {
+   "id": "planets.list",
+   "effect": "answer"
+  },
+  {
+   "id": "planets.rename",
+   "effect": "change"
+  },
+  {
+   "id": "planets.duplicate",
+   "effect": "change"
+  },
+  {
+   "id": "planets.switch",
+   "effect": "outward",
+   "current": "禾夏"
+  },
+  {
+   "id": "help.search",
+   "effect": "answer"
+  },
+  {
+   "id": "help.read",
+   "effect": "answer"
+  },
+  {
+   "id": "help.key_bindings",
+   "effect": "answer"
+  },
+  {
+   "id": "settings.planet_level",
+   "effect": "change",
+   "current": "40"
+  },
+  {
+   "id": "settings.quality_3d",
+   "effect": "change",
+   "current": "auto"
+  },
+  {
+   "id": "settings.new_map_start",
+   "effect": "change",
+   "current": "original"
+  },
+  {
+   "id": "settings.system_cursors",
+   "effect": "change",
+   "current": false
+  },
+  {
+   "id": "planet.review_shown",
+   "effect": "change",
+   "current": true
+  },
+  {
+   "id": "app.assistant",
+   "effect": "change",
+   "current": true
+  },
+  {
+   "id": "assistant.pinned",
+   "effect": "change",
+   "current": false
+  },
+  {
+   "id": "assistant.dock_side",
+   "effect": "change",
+   "current": "left"
+  },
+  {
+   "id": "camera.turn",
+   "effect": "change"
+  },
+  {
+   "id": "view.fullscreen",
+   "effect": "change",
+   "current": false
+  },
+  {
+   "id": "keymap.preset",
+   "effect": "change",
+   "current": "default"
+  },
+  {
+   "id": "keymap.import",
+   "effect": "change"
+  },
+  {
+   "id": "keymap.clear",
+   "effect": "change"
+  },
+  {
+   "id": "keymap.restore",
+   "effect": "change"
+  },
+  {
+   "id": "share.range_set",
+   "effect": "change",
+   "current": "the whole map"
+  },
+  {
+   "id": "export.illustration",
+   "effect": "change",
+   "current": "original"
+  },
+  {
+   "id": "export.illustration_retire",
+   "effect": "change"
+  },
+  {
+   "id": "export.shot_add",
+   "effect": "change",
+   "current": 4
+  },
+  {
+   "id": "export.shot_remove",
+   "effect": "change",
+   "current": 4
+  }
+ ]
+}

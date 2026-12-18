@@ -1,0 +1,355 @@
+{
+ "phase": "p5",
+ "steps": [
+  {
+   "label": "3d",
+   "args": {
+    "id": "view.toggle",
+    "value": "3d"
+   },
+   "ms": 3875,
+   "isError": false,
+   "text": "view.toggle is now 3d.",
+   "stateAfter": {
+    "view.toggle": "3d",
+    "view.scene_next": "free",
+    "overlay.grid": "auto",
+    "settings.language": "zh",
+    "view.annotations": true,
+    "view.interface_hidden": false
+   }
+  },
+  {
+   "label": "scene build",
+   "args": {
+    "id": "view.scene_next",
+    "view": "build"
+   },
+   "ms": 482,
+   "isError": false,
+   "text": "view.scene_next is now build.",
+   "stateAfter": {
+    "view.toggle": "3d",
+    "view.scene_next": "build",
+    "overlay.grid": "auto",
+    "settings.language": "zh",
+    "view.annotations": true,
+    "view.interface_hidden": false
+   }
+  },
+  {
+   "label": "scene photo",
+   "args": {
+    "id": "view.scene_next",
+    "view": "photo"
+   },
+   "ms": 1079,
+   "isError": false,
+   "text": "view.scene_next is now photo.",
+   "stateAfter": {
+    "view.toggle": "3d",
+    "view.scene_next": "photo",
+    "overlay.grid": "auto",
+    "settings.language": "zh",
+    "view.annotations": true,
+    "view.interface_hidden": false
+   }
+  },
+  {
+   "label": "scene play",
+   "args": {
+    "id": "view.scene_next",
+    "view": "play"
+   },
+   "ms": 521,
+   "isError": false,
+   "text": "view.scene_next is now play.",
+   "stateAfter": {
+    "view.toggle": "3d",
+    "view.scene_next": "play",
+    "overlay.grid": "auto",
+    "settings.language": "zh",
+    "view.annotations": true,
+    "view.interface_hidden": false
+   }
+  },
+  {
+   "label": "scene free",
+   "args": {
+    "id": "view.scene_next",
+    "view": "free"
+   },
+   "ms": 982,
+   "isError": false,
+   "text": "view.scene_next is now free.",
+   "stateAfter": {
+    "view.toggle": "3d",
+    "view.scene_next": "free",
+    "overlay.grid": "auto",
+    "settings.language": "zh",
+    "view.annotations": true,
+    "view.interface_hidden": false
+   }
+  },
+  {
+   "label": "2d",
+   "args": {
+    "id": "view.toggle",
+    "value": "2d"
+   },
+   "ms": 482,
+   "isError": false,
+   "text": "view.toggle is now 2d.",
+   "stateAfter": {
+    "view.toggle": "2d",
+    "view.scene_next": "free",
+    "overlay.grid": "auto",
+    "settings.language": "zh",
+    "view.annotations": true,
+    "view.interface_hidden": false
+   }
+  },
+  {
+   "label": "zoom in",
+   "args": {
+    "id": "camera.zoom_in"
+   },
+   "ms": 527,
+   "isError": false,
+   "text": "camera.zoom_in ran.",
+   "stateAfter": {
+    "view.toggle": "2d",
+    "view.scene_next": "free",
+    "overlay.grid": "auto",
+    "settings.language": "zh",
+    "view.annotations": true,
+    "view.interface_hidden": false
+   }
+  },
+  {
+   "label": "zoom out",
+   "args": {
+    "id": "camera.zoom_out"
+   },
+   "ms": 434,
+   "isError": false,
+   "text": "camera.zoom_out ran.",
+   "stateAfter": {
+    "view.toggle": "2d",
+    "view.scene_next": "free",
+    "overlay.grid": "auto",
+    "settings.language": "zh",
+    "view.annotations": true,
+    "view.interface_hidden": false
+   }
+  },
+  {
+   "label": "fit",
+   "args": {
+    "id": "camera.fit"
+   },
+   "ms": 526,
+   "isError": false,
+   "text": "camera.fit ran.",
+   "stateAfter": {
+    "view.toggle": "2d",
+    "view.scene_next": "free",
+    "overlay.grid": "auto",
+    "settings.language": "zh",
+    "view.annotations": true,
+    "view.interface_hidden": false
+   }
+  },
+  {
+   "label": "grid off",
+   "args": {
+    "id": "overlay.grid",
+    "value": "off"
+   },
+   "ms": 430,
+   "isError": false,
+   "text": "overlay.grid is now off.",
+   "stateAfter": {
+    "view.toggle": "2d",
+    "view.scene_next": "free",
+    "overlay.grid": "off",
+    "settings.language": "zh",
+    "view.annotations": true,
+    "view.interface_hidden": false
+   }
+  },
+  {
+   "label": "grid auto",
+   "args": {
+    "id": "overlay.grid",
+    "value": "auto"
+   },
+   "ms": 421,
+   "isError": false,
+   "text": "overlay.grid is now auto.",
+   "stateAfter": {
+    "view.toggle": "2d",
+    "view.scene_next": "free",
+    "overlay.grid": "auto",
+    "settings.language": "zh",
+    "view.annotations": true,
+    "view.interface_hidden": false
+   }
+  },
+  {
+   "label": "lang en",
+   "args": {
+    "id": "settings.language",
+    "value": "en"
+   },
+   "ms": 831,
+   "isError": false,
+   "text": "The interface language switches to en once its strings have loaded.",
+   "stateAfter": {
+    "view.toggle": "2d",
+    "view.scene_next": "free",
+    "overlay.grid": "auto",
+    "settings.language": "en",
+    "view.annotations": true,
+    "view.interface_hidden": false
+   }
+  },
+  {
+   "label": "lang zh",
+   "args": {
+    "id": "settings.language",
+    "value": "zh"
+   },
+   "ms": 671,
+   "isError": false,
+   "text": "The interface language switches to zh once its strings have loaded.",
+   "stateAfter": {
+    "view.toggle": "2d",
+    "view.scene_next": "free",
+    "overlay.grid": "auto",
+    "settings.language": "zh",
+    "view.annotations": true,
+    "view.interface_hidden": false
+   }
+  },
+  {
+   "label": "annotations off",
+   "args": {
+    "id": "view.annotations",
+    "on": false
+   },
+   "ms": 627,
+   "isError": false,
+   "text": "view.annotations is now off.",
+   "stateAfter": {
+    "view.toggle": "2d",
+    "view.scene_next": "free",
+    "overlay.grid": "auto",
+    "settings.language": "zh",
+    "view.annotations": false,
+    "view.interface_hidden": false
+   }
+  },
+  {
+   "label": "annotations on",
+   "args": {
+    "id": "view.annotations",
+    "on": true
+   },
+   "ms": 630,
+   "isError": false,
+   "text": "view.annotations is now on.",
+   "stateAfter": {
+    "view.toggle": "2d",
+    "view.scene_next": "free",
+    "overlay.grid": "auto",
+    "settings.language": "zh",
+    "view.annotations": true,
+    "view.interface_hidden": false
+   }
+  },
+  {
+   "label": "NEG unknown id",
+   "args": {
+    "id": "definitely.not.an.action"
+   },
+   "ms": 480,
+   "isError": true,
+   "text": "No app action is called definitely.not.an.action. Nothing was changed."
+  },
+  {
+   "label": "NEG missing arg",
+   "args": {
+    "id": "settings.language"
+   },
+   "ms": 814,
+   "isError": true,
+   "text": "value is required. Nothing was changed."
+  },
+  {
+   "label": "NEG bad enum",
+   "args": {
+    "id": "settings.language",
+    "value": "xx"
+   },
+   "ms": 717,
+   "isError": true,
+   "text": "value must be one of: zh, en, ja, ko, ru, th, id, fr, vi. Nothing was changed."
+  },
+  {
+   "label": "NEG bad grid",
+   "args": {
+    "id": "overlay.grid",
+    "value": "sparkles"
+   },
+   "ms": 533,
+   "isError": true,
+   "text": "value must be one of: auto, object, terrain, off. Nothing was changed."
+  },
+  {
+   "label": "NEG bad view",
+   "args": {
+    "id": "view.toggle",
+    "value": "4d"
+   },
+   "ms": 685,
+   "isError": true,
+   "text": "value must be one of: 2d, 3d. Nothing was changed."
+  },
+  {
+   "label": "NEG bad scene",
+   "args": {
+    "id": "view.scene_next",
+    "view": "orbit"
+   },
+   "ms": 690,
+   "isError": true,
+   "text": "view must be one of: free, photo, play, build. Nothing was changed."
+  }
+ ],
+ "baseStates": {
+  "view.toggle": "2d",
+  "view.scene_next": "free",
+  "overlay.grid": "auto",
+  "settings.language": "zh",
+  "view.annotations": true,
+  "view.interface_hidden": false
+ },
+ "langEnLine": "Interface language: en. Preset annotation tags show in it; write custom tag names in it too.",
+ "annOff": "visible=false; locked=false.\nZones 0, chips 0, routes 0, measures 0.\nOpen buildable ground 15800 cells: 0% inside zones,",
+ "annOn": "visible=true; locked=false.\nZones 0, chips 0, routes 0, measures 0.\nOpen buildable ground 15800 cells: 0% inside zones, ",
+ "end": {
+  "states": {
+   "view.toggle": "2d",
+   "view.scene_next": "free",
+   "overlay.grid": "auto",
+   "settings.language": "zh",
+   "view.annotations": true,
+   "view.interface_hidden": false
+  },
+  "statesSame": true,
+  "mapSame": true,
+  "objectsSame": true,
+  "annotationsSame": true
+ }
+}

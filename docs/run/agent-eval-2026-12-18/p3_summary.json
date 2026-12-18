@@ -1,0 +1,503 @@
+{
+ "phase": "p3",
+ "pieces": {
+  "court": {
+   "rect": {
+    "x1": 14,
+    "y1": 86,
+    "x2": 34,
+    "y2": 106
+   },
+   "ms": 1781,
+   "isError": false,
+   "text": "court built\nNot printed:\ncourt (14,86)-(34,106) 21x21: floor (15,87)-(33,105) 19x19, planted frame with 20 flower-dahlia and 4 tree-plum at the corners, open north 3 wide, south 3 wide; centre (24,96)-(24,96) 1x1; skipped 6 (on a bank (half water): 6 within (34,93)-(34,98) 1x6)\ncentred (24,96)-(24,96) 1x1: put outdoor-vaulting-grace-fountain at (24,96) on level 0; 4 flower-daisy at the corners about it, so it stands in a group ({alone: true} leaves it by itself)\npair (15,87)-(33,105) 19x19: furniture-park-bench at (22,95.5) and (26,95.5), either side of the centre and facing it\napproach (14,86)-(34,106) 21x21: south opening joined to the open ground beyond it along (23,107)-(25,109) 3x3; nothing is selected and no path lies within 12 cells that way, so it ends there: route(from, to) leads it on to where it should arrive\ncheck (14,86)-(34,106) 21x21: Near-symmetry (99% about axisX 24): 6 cells differ, e.g. path-park-stone on (14,93) has nothing at its mirror cell (34,93); path-park-stone on (14,94) has nothing at its mirror cell (34,94); path-park-stone on (14,95) has nothing at its mirror cell (34,95). Ignore unless the two sides were meant to match.\nNear-symmetry (100% about axisY 96): 1 cells differ, e.g. path-park-stone on (34,99) has nothing at its mirror cell (34,93). Ignore unless the two sides were meant to match.\nNo ground of this place has a group people use yet (seats at a table, a swing, a picnic): furnish(g) lays one on a ground, beside what stands there; rows of one plant are not a use.\nview (14,86)-(34,106) 21x21: picture attached to this result. Rendered view of region (14,86)-(34,106) attached. Ground here: pieces of ground by land level 0:479; by water level 0:5; waterfall pieces 0.",
+   "view": {
+    "ms": 736,
+    "images": [
+     {
+      "file": "img/066-view_map.png",
+      "mime": "image/png",
+      "bytes": 1069460
+     }
+    ],
+    "text": "Rendered view of region (10,82)-(38,110) attached. Ground here: pieces of ground by land level 0:703 1:36; by water level 0:47; waterfall pieces 0. view_map layer \"ground\" shows each level in its own colour."
+   },
+   "objectsInCrop": "mxs7dxce3uyli7z: path-patterned-tile at (16,88) rot=0 elev=0\nmxs7dxce3uzdboe: path-patterned-tile at (17,88) rot=0 elev=0\nmxs7dxce3v01rqw: path-patterned-tile at (18,88) rot=0 elev=0\nmxs7dxcf3v17xb5: path-patterned-tile at (19,88) rot=0 elev=0\nmxs7dxcf3v2aiuy: path-patterned-tile at (20,88) rot=0 elev=0\nmxs7dxcf3v3sw5l: path-patterned-tile at (21,88) rot=0 elev=0\nmxs7dxcf3v48zje: path-patterned-tile at (22,88) rot=0 elev=0\nmxs7dxcf3v5pv6z: path-patterned-tile at (23,88) rot=0 elev=0\nmxs7dxcg3v601li: path-patterned-tile at (24,88) rot=0 elev=0\nmxs7dxcg3v71juh: path-patterned-tile at (25,88) rot=0 elev=0\nmxs7dxcg3v8qifp: path-patterned-tile at (26,88) rot=0 elev=0\nmxs7dxcg3v93i7i: path-patterned-tile at (27,88) rot=0 elev=0\nmxs7dxch3va6mec: path-patterned-tile at (28,88) rot=0 elev=0\nmxs7dxch3vbh3zq: path-patterned-tile at (29,88) rot=0 elev=0\nmxs7dxch3vc1ysu: path-patterned-tile at (30,88) rot=0 elev=0\nmxs7dxch3vduqna: path-patterned-tile at (31,88) rot=0 elev=0\nmxs7dxci3ve6njq: path-patterned-tile at (32,88) rot=0 elev=0\nmxs7dxci3vhyzzx: path-patterned-tile at (16,89) rot=0 elev=0\nmxs7dxcj3vike3z: path-patterned-tile at (17,89) rot=0 elev=0\nmxs7dxcj3vjx4nu: path-patterned-tile at (18,89) rot=0 elev=0\nmxs7dxcj3vkxrkv: path-patterned-tile at (19,89) rot=0 elev=0\nmxs7dxcj3vlchvh: path-patterned-tile at (20,89) rot=0 elev=0\nmxs7dxck3vm98py: path-patterned-tile at (21,89) rot=0 elev=0\nmxs7dxck3vna760: path-patterned-tile at (22,89) rot=0 elev=0\nmxs7dxck3vobscl: path-patterned-tile",
+   "undo": "Undid 1 script run(s), 14 write(s) in all.",
+   "restored": false
+  },
+  "lake": {
+   "rect": {
+    "x1": 15,
+    "y1": 77,
+    "x2": 32,
+    "y2": 94
+   },
+   "ms": 1440,
+   "isError": false,
+   "text": "lake built\nNot printed:\nlake (15,77)-(32,94) 18x18: a court at the east head (29,78)-(32,93) 4x16, water with a curving bank over 44 cells, 1 planted island, 2 seat bays, half on each side, at (24,78)-(27,79) 4x2, (24,92)-(27,93) 4x2, a walk round it and a fence line down both sides, the way in from the west; skipped 2 (not buildable ground: (13,85) (13,86))\ncentred (30,85)-(31,86) 2x2: put outdoor-vaulting-grace-fountain at (30.5,85.5) on level 0; on the exact middle, on a half cell\npair (24,78)-(27,79) 4x2: furniture-park-bench at (25,79), (25,92), one in each bay and facing the water\ncheck (15,77)-(32,94) 18x18: Near-symmetry (76% about axisY 85.5): 52 cells differ, e.g. raised1 on (30,77) has nothing at its mirror cell (30,94); raised1 on (31,77) has nothing at its mirror cell (31,94); raised1 on (32,77) has nothing at its mirror cell (32,94). Ignore unless the two sides were meant to match.\nfurniture-park-bench at (25,79) stands 1.5 of a cell off the line of the place with nothing to match it across the line: centred() stands it on the line.\nfurniture-park-bench at (25,92) stands 1.5 of a cell off the line of the place with nothing to match it across the line: centred() stands it on the line.\n1 finding named by an earlier check still stands: 1 place with nothing to do in it.\nview (15,77)-(32,94) 18x18: picture attached to this result. Rendered view of region (15,77)-(32,94) attached. Ground here: pieces of ground by land level 0:283 1:26; by water level 0:52; waterfall pieces 0.",
+   "view": {
+    "ms": 782,
+    "images": [
+     {
+      "file": "img/073-view_map.png",
+      "mime": "image/png",
+      "bytes": 454075
+     }
+    ],
+    "text": "Rendered view of region (11,73)-(36,98) attached. Ground here: pieces of ground by land level 0:466 1:62 2:58; by water level 0:74; waterfall pieces 0. view_map layer \"ground\" shows each level in its own colour."
+   },
+   "objectsInCrop": "mxs7e05b4aiva6v: flower-dahlia at (22,85) rot=0 elev=0\nmxs7e05b4aj5okb: flower-dahlia at (23,85) rot=0 elev=0\nmxs7e05b4akhzc6: flower-dahlia at (22,86) rot=0 elev=0\nmxs7e05c4alu2yn: flower-dahlia at (23,86) rot=0 elev=0\nmxs7e05m4b1ardb: path-patterned-tile at (30,88) rot=0 elev=0\nmxs7e05m4b2o3lv: path-patterned-tile at (31,88) rot=0 elev=0\nmxs7e05n4b5qz0q: path-patterned-tile at (30,89) rot=0 elev=0\nmxs7e05n4b6flgq: path-patterned-tile at (31,89) rot=0 elev=0\nmxs7e05o4b9cpti: path-patterned-tile at (30,90) rot=0 elev=0\nmxs7e05o4baedg0: path-patterned-tile at (31,90) rot=0 elev=0\nmxs7e05o4bdadzj: path-patterned-tile at (30,91) rot=0 elev=0\nmxs7e05o4benbsb: path-patterned-tile at (31,91) rot=0 elev=0\nmxs7e05p4bhuft1: path-patterned-tile at (30,92) rot=0 elev=0\nmxs7e05p4bi5zrj: path-patterned-tile at (31,92) rot=0 elev=0\nmxs7e05w4bobsao: path-square-brick at (29,83) rot=0 elev=0\nmxs7e05z4bvw4i3: path-square-brick at (29,88) rot=0 elev=0\nmxs7e0604bw8s60: path-square-brick at (32,88) rot=0 elev=0\nmxs7e0604bx8m5f: path-square-brick at (29,89) rot=0 elev=0\nmxs7e0614byqx2x: path-square-brick at (32,89) rot=0 elev=0\nmxs7e0624bzeg61: path-square-brick at (29,90) rot=0 elev=0\nmxs7e0624c0oao9: path-square-brick at (32,90) rot=0 elev=0\nmxs7e0624c1beu1: path-square-brick at (29,91) rot=0 elev=0\nmxs7e0634c2s4jn: path-square-brick at (32,91) rot=0 elev=0\nmxs7e0634c3wvwc: path-square-brick at (29,92) rot=0 elev=0\nmxs7e0644c479v7: path-square-brick at (32,92) rot=0 elev=0\nmxs7e0644c5y0r0: path",
+   "undo": "Undid 1 script run(s), 21 write(s) in all.",
+   "restored": false
+  },
+  "stop": {
+   "rect": {
+    "x1": 17,
+    "y1": 77,
+    "x2": 29,
+    "y2": 88
+   },
+   "ms": 947,
+   "isError": false,
+   "text": "shelter chosen: furniture-bus-shelter\nstop built\nNot printed:\nstop (17,77)-(29,88) 13x12: a through road (17,79)-(29,81) 13x3 with a bay (20,82)-(26,83) 7x2 on its south side, a walk past it and a platform (18,84)-(28,87) 11x4 behind; its shelter goes on .centre and seats beside it, facing the road, a stall on either of .ends\ncentred (22,87)-(24,87) 3x1: put furniture-bus-shelter at (22.5,87) facing north on level 0; on the exact middle, on a half cell\npair (18,84)-(28,87) 11x4: furniture-park-bench at (19,87) and (26,87), either side of the centre and facing the road\ncheck (17,77)-(29,88) 13x12: 1 path end(s) lead nowhere: (29,83)\nNear-symmetry (96% about axisX 23): 5 cells differ, e.g. path-urban-asphalt on (17,79) has nothing at its mirror cell (29,79); path-urban-asphalt on (17,80) has nothing at its mirror cell (29,80); path-urban-asphalt on (17,81) has nothing at its mirror cell (29,81). Ignore unless the two sides were meant to match.\nfurniture-bus-shelter at (22.5,87) stands 1 of a cell off the line of the place with nothing to match it across the line: centred() stands it on the line.\n1 finding named by an earlier check still stands: 1 place with nothing to do in it.\nview (17,77)-(29,88) 13x12: picture attached to this result. Rendered view of region (17,77)-(29,88) attached. Ground here: pieces of ground by land level 0:177 1:5; by water level none; waterfall pieces 0.",
+   "view": {
+    "ms": 725,
+    "images": [
+     {
+      "file": "img/080-view_map.png",
+      "mime": "image/png",
+      "bytes": 515471
+     }
+    ],
+    "text": "Rendered view of region (13,73)-(33,92) attached. Ground here: pieces of ground by land level 0:371 1:40 2:39; by water level none; waterfall pieces 0. view_map layer \"ground\" shows each level in its own colour."
+   },
+   "objectsInCrop": "mxs7e29k4kj7nec: path-urban-asphalt at (17,79) rot=0 elev=0\nmxs7e29l4kkizcc: path-urban-asphalt at (18,79) rot=0 elev=0\nmxs7e29l4kl21l9: path-urban-asphalt at (19,79) rot=0 elev=0\nmxs7e29m4kmttlr: path-urban-asphalt at (20,79) rot=0 elev=0\nmxs7e29m4knr1lf: path-urban-asphalt at (21,79) rot=0 elev=0\nmxs7e29m4ko8wet: path-urban-asphalt at (22,79) rot=0 elev=0\nmxs7e29m4kp0m5e: path-urban-asphalt at (23,79) rot=0 elev=0\nmxs7e29m4kqx2gp: path-urban-asphalt at (24,79) rot=0 elev=0\nmxs7e29m4krw38h: path-urban-asphalt at (25,79) rot=0 elev=0\nmxs7e29n4ksy6nr: path-urban-asphalt at (26,79) rot=0 elev=0\nmxs7e29n4ktogde: path-urban-asphalt at (27,79) rot=0 elev=0\nmxs7e29n4kue96z: path-urban-asphalt at (28,79) rot=0 elev=0\nmxs7e29n4kv9ip5: path-urban-asphalt at (17,80) rot=0 elev=0\nmxs7e29n4kwzg1n: path-urban-asphalt at (18,80) rot=0 elev=0\nmxs7e29n4kxjjsx: path-urban-asphalt at (19,80) rot=0 elev=0\nmxs7e29n4ky5mg3: path-urban-asphalt at (20,80) rot=0 elev=0\nmxs7e29n4kz2b6l: path-urban-asphalt at (21,80) rot=0 elev=0\nmxs7e29n4l0h6nf: path-urban-asphalt at (22,80) rot=0 elev=0\nmxs7e29n4l1etdi: path-urban-asphalt at (23,80) rot=0 elev=0\nmxs7e29n4l2u08n: path-urban-asphalt at (24,80) rot=0 elev=0\nmxs7e29o4l3nyoa: path-urban-asphalt at (25,80) rot=0 elev=0\nmxs7e29o4l4mq0o: path-urban-asphalt at (26,80) rot=0 elev=0\nmxs7e29o4l5wpg8: path-urban-asphalt at (27,80) rot=0 elev=0\nmxs7e29o4l6u49w: path-urban-asphalt at (28,80) rot=0 elev=0\nmxs7e29o4l7dkdu: path-urban-asphalt at (17,81) rot=0 elev=0\n",
+   "undo": "Undid 1 script run(s), 11 write(s) in all.",
+   "restored": false
+  },
+  "cross": {
+   "rect": {
+    "x1": 16,
+    "y1": 77,
+    "x2": 28,
+    "y2": 89
+   },
+   "ms": 1060,
+   "isError": false,
+   "text": "cross built\nNot printed:\ncross (16,77)-(28,89) 13x13: walks 3 and 3 wide from the middle of each side to a floor (20,81)-(24,85) 5x5 at the centre; four quarters alike on planting paving, (18,79)-(19,80) 2x2, (25,79)-(26,80) 2x2, (18,86)-(19,87) 2x2, (25,86)-(26,87) 2x2, for what the place is for (flowers, crops, a pool each): give all four the same call; planting in a group at each corner and a fence where open level ground lies beyond, open at each walk; centre (22,83)-(22,83) 1x1\ncentred (22,83)-(22,83) 1x1: put outdoor-vaulting-grace-fountain at (22,83) on level 0; 4 flower-daisy at the corners about it, so it stands in a group ({alone: true} leaves it by itself)\npair (20,81)-(24,85) 5x5: furniture-park-bench at (20,82.5) and (24,82.5), either side of the centre and facing it\nplant (18,79)-(19,80) 2x2 12 kinds, one every 2 rows (flower-dahlia, flower-daisy, plant-azalea, flower-dahlia-orange, flower-rose, flower-bellflower, flower-agapanthus-white, flower-petunia-red, flower-adonis-red, flower-portulaca-white, plant-gardenia, flower-portulaca-purple) fill: 4/4 placed\n  (and 3 more like it, at other cells)\ncheck (16,77)-(28,89) 13x13: 4 path cells near (18,79) are not joined to the main network; it comes nearest the walk at (18,80), 1 cell short of (18,82), both on one level, so paving the cells between joins them (paths join where paving, a stair or a bridge touch side to side)\n4 path cells near (25,79) are not joined to the main network; it comes nearest the walk at (25,79), 1 cell short of (23,79), both on one level, so paving the cells between joins them (paths join where paving, a stair or a bridge touch side to side)\n4 path cells near (18,86) are not joined to the main network; it comes nearest the walk at (18,86), 1 cell short of (18,84), both on one level, so paving the cells between joins them (paths join where paving, a stair or a bridge touch side to side)\n4 path cells near (25,86) are not joined to the main network; it comes nearest the walk at (25,86), 1 cell short of (23,86), both on one level, so paving the cells between joins them (paths join where paving, a stair or a bridge touch side to side)\nNear-symmetry (94% about axisX 22): 8 cells differ, e.g. decoration-sprouting-star-fence on (17,77) has nothing at its mirror cell (27,77); decoration-sprouting-star-fence on (18,77) has nothing at its mirror cell (26,77); decoration-sprouting-star-fence on (19,77) has nothing at its mirror cell (25,77). Ignore unless the two sides were meant to match.\nNear-symmetry (94% about axisY 83): 8 cells differ, e.g. decoration-sprouting-star-fence on (28,85) has nothing at its mirror cell (28,81); decoration-sprouting-star-fence on (28,86) has nothing at its mirror cell (28,80); decoration-sprouting-star-fence on (28,87) has nothing at its mirror cell (28,79). Ignore unless the two sides were meant to match.\ndecoration-sprouting-star-fence at (25,89) stands 1 of a cell off the line of the place with nothing to match it across the line: centred() stands it on the line.\n1 finding named by an earlier check still stands: 1 place with nothing to do in it.\nview (16,77)-(28,89) 13x13: picture attached to this result. Rendered view of region (16,77)-(28,89) attached. Ground here: pieces of ground by land level 0:196; by water level none; waterfall pieces 0.",
+   "view": {
+    "ms": 1100,
+    "images": [
+     {
+      "file": "img/087-view_map.png",
+      "mime": "image/png",
+      "bytes": 640933
+     }
+    ],
+    "text": "Rendered view of region (12,73)-(32,93) attached. Ground here: pieces of ground by land level 0:384 1:30 2:36; by water level none; waterfall pieces 0. view_map layer \"ground\" shows each level in its own colour."
+   },
+   "objectsInCrop": "mxs7e4dx4owql7v: path-patterned-tile at (21,77) rot=0 elev=0\nmxs7e4dx4oxvwts: path-patterned-tile at (22,77) rot=0 elev=0\nmxs7e4dx4oyuinc: path-patterned-tile at (23,77) rot=0 elev=0\nmxs7e4dx4oz7tcb: path-patterned-tile at (21,78) rot=0 elev=0\nmxs7e4dy4p0wd3c: path-patterned-tile at (22,78) rot=0 elev=0\nmxs7e4dy4p1frlq: path-patterned-tile at (23,78) rot=0 elev=0\nmxs7e4dy4p2dctz: path-patterned-tile at (21,79) rot=0 elev=0\nmxs7e4dy4p3xada: path-patterned-tile at (22,79) rot=0 elev=0\nmxs7e4dy4p4hnv2: path-patterned-tile at (23,79) rot=0 elev=0\nmxs7e4dy4p59tjf: path-patterned-tile at (21,80) rot=0 elev=0\nmxs7e4dy4p6rjr8: path-patterned-tile at (22,80) rot=0 elev=0\nmxs7e4dy4p759j2: path-patterned-tile at (23,80) rot=0 elev=0\nmxs7e4dy4p8w2qy: path-patterned-tile at (21,86) rot=0 elev=0\nmxs7e4dy4p9edje: path-patterned-tile at (22,86) rot=0 elev=0\nmxs7e4dy4pag6jy: path-patterned-tile at (23,86) rot=0 elev=0\nmxs7e4dz4pb8a02: path-patterned-tile at (21,87) rot=0 elev=0\nmxs7e4dz4pczcg3: path-patterned-tile at (22,87) rot=0 elev=0\nmxs7e4dz4pdh7ry: path-patterned-tile at (23,87) rot=0 elev=0\nmxs7e4dz4pegsni: path-patterned-tile at (21,88) rot=0 elev=0\nmxs7e4dz4pfvnbl: path-patterned-tile at (22,88) rot=0 elev=0\nmxs7e4dz4pgm0z9: path-patterned-tile at (23,88) rot=0 elev=0\nmxs7e4dz4phdu76: path-patterned-tile at (21,89) rot=0 elev=0\nmxs7e4dz4piy2i0: path-patterned-tile at (22,89) rot=0 elev=0\nmxs7e4dz4pjdayr: path-patterned-tile at (23,89) rot=0 elev=0\nmxs7e4e04pkjmbn: path-patterned-tile",
+   "undo": "Undid 1 script run(s), 21 write(s) in all.",
+   "restored": false
+  },
+  "home": {
+   "rect": {
+    "x1": 14,
+    "y1": 86,
+    "x2": 34,
+    "y2": 106
+   },
+   "ms": 2088,
+   "isError": false,
+   "text": "home built\nNot printed:\nhome (14,86)-(34,106) 21x21: building-myhouse on raised ground (16,88)-(32,95) 17x8 at level 1, facing south, its door joined by a stair to a court below (16,98)-(32,104) 17x7 with the way in from the south and a fence along the sides where open level ground lies beyond; .yards are the ground beside the house, .centre the middle of the court; skipped 2 (kept for the stair between level 1 and level 0: (34,89) (34,90))\ncentred (24,101)-(24,101) 1x1: put outdoor-vaulting-grace-fountain at (24,101) on level 0\npair (16,98)-(32,104) 17x7: furniture-park-bench at (22,100.5) and (26,100.5), either side of the centre and facing it\ncheck (14,86)-(34,106) 21x21: nothing new. 1 finding named by an earlier check still stands: 1 place with nothing to do in it.\nview (14,86)-(34,106) 21x21: picture attached to this result. Rendered view of region (14,86)-(34,106) attached. Ground here: pieces of ground by land level 0:317 1:162; by water level 0:5; waterfall pieces 0.",
+   "view": {
+    "ms": 938,
+    "images": [
+     {
+      "file": "img/094-view_map.png",
+      "mime": "image/png",
+      "bytes": 694765
+     }
+    ],
+    "text": "Rendered view of region (10,82)-(38,110) attached. Ground here: pieces of ground by land level 0:541 1:198; by water level 0:47; waterfall pieces 0. view_map layer \"ground\" shows each level in its own colour."
+   },
+   "objectsInCrop": "mxs7e7ngf8msgt7: path-patterned-tile at (25,95) rot=0 elev=1\nmxs7e7nhf8py82k: path-patterned-tile at (25,94) rot=0 elev=1\nmxs7e7nqf8qgbcz: ramp-park-steps at (23.5,96) rot=0 elev=1\nmxs7e7suf8rji2n: building-myhouse at (22,89) rot=0 elev=1 door=(24,93) faces south, path ends at (24,94)\nmxs7e7t0f8s83ty: path-patterned-tile at (24,94) rot=0 elev=1\nmxs7e7t0f8twevh: path-patterned-tile at (24,95) rot=0 elev=1\nmxs7e7t1f8u2d8h: path-patterned-tile at (23,94) rot=0 elev=1\nmxs7e7t1f8v9jez: path-patterned-tile at (23,95) rot=0 elev=1\nmxs7e7taf9e3vzf: path-patterned-tile at (17,99) rot=0 elev=0\nmxs7e7taf9forc1: path-patterned-tile at (18,99) rot=0 elev=0\nmxs7e7taf9g6xxs: path-patterned-tile at (19,99) rot=0 elev=0\nmxs7e7taf9hgezi: path-patterned-tile at (20,99) rot=0 elev=0\nmxs7e7taf9if9xl: path-patterned-tile at (21,99) rot=0 elev=0\nmxs7e7taf9jf9be: path-patterned-tile at (22,99) rot=0 elev=0\nmxs7e7tbf9klttp: path-patterned-tile at (23,99) rot=0 elev=0\nmxs7e7tbf9lbhz8: path-patterned-tile at (24,99) rot=0 elev=0\nmxs7e7tbf9mfyhl: path-patterned-tile at (25,99) rot=0 elev=0\nmxs7e7tcf9niu0l: path-patterned-tile at (26,99) rot=0 elev=0\nmxs7e7tcf9o83fq: path-patterned-tile at (27,99) rot=0 elev=0\nmxs7e7tcf9pqvoj: path-patterned-tile at (28,99) rot=0 elev=0\nmxs7e7tcf9qd1jn: path-patterned-tile at (29,99) rot=0 elev=0\nmxs7e7tcf9rsibm: path-patterned-tile at (30,99) rot=0 elev=0\nmxs7e7tcf9sp7xl: path-patterned-tile at (31,99) rot=0 elev=0\nmxs7e7tcf9vv9d8: path-patterned-tile at (17,100) rot=0 ",
+   "undo": "Undid 1 script run(s), 25 write(s) in all.",
+   "restored": false
+  },
+  "cascade": {
+   "rect": {
+    "x1": 14,
+    "y1": 86,
+    "x2": 34,
+    "y2": 104
+   },
+   "ms": 585,
+   "isError": false,
+   "text": "cascade built\nNot printed:\ncascade (14,86)-(34,104) 21x19: nothing done. It wants 20 across and 18 toward the fall on level ground; on less, stand a pond with a fall on a terrace above another pond\ncheck (14,86)-(34,104) 21x19: nothing new. 1 finding named by an earlier check still stands: 1 place with nothing to do in it.\nview (14,86)-(34,104) 21x19: picture attached to this result. Rendered view of region (14,86)-(34,104) attached. Ground here: pieces of ground by land level 0:435; by water level 0:5; waterfall pieces 0.",
+   "view": {
+    "ms": 541,
+    "images": [
+     {
+      "file": "img/101-view_map.png",
+      "mime": "image/png",
+      "bytes": 24545
+     }
+    ],
+    "text": "Rendered view of region (10,82)-(38,108) attached. Ground here: pieces of ground by land level 0:651 1:36; by water level 0:47; waterfall pieces 0. view_map layer \"ground\" shows each level in its own colour."
+   },
+   "objectsInCrop": "No objects match.",
+   "undo": "Undid 0 step(s).",
+   "restored": false
+  },
+  "plaza": {
+   "rect": {
+    "x1": 56,
+    "y1": 106,
+    "x2": 70,
+    "y2": 120
+   },
+   "ms": 961,
+   "isError": false,
+   "text": "plaza built\nNot printed:\nplaza (56,106)-(70,120) 15x15: a round floor over 152 cells, a border and a ring in the second paving, flower-dahlia about its rim; centre (63,113)-(63,113) 1x1\ncentred (63,113)-(63,113) 1x1: put outdoor-vaulting-grace-fountain at (63,113) on level 0; 4 flower-daisy at the corners about it, so it stands in a group ({alone: true} leaves it by itself)\npair (58,108)-(68,118) 11x11: furniture-park-bench at (61,112.5) and (65,112.5), either side of the centre and facing it\ncheck (56,106)-(70,120) 15x15: Near-symmetry (99% about axisX 63): 2 cells differ, e.g. raised1 on (56,107) has nothing at its mirror cell (70,107); raised1 on (57,107) has nothing at its mirror cell (69,107). Ignore unless the two sides were meant to match.\nNear-symmetry (77% about axisY 113): 40 cells differ, e.g. raised1 on (56,106) has nothing at its mirror cell (56,120); raised1 on (57,106) has nothing at its mirror cell (57,120); raised1 on (58,106) has nothing at its mirror cell (58,120). Ignore unless the two sides were meant to match.\n1 finding named by an earlier check still stands: 1 place with nothing to do in it.\nview (56,106)-(70,120) 15x15: picture attached to this result. Rendered view of region (56,106)-(70,120) attached. Ground here: pieces of ground by land level 0:222 1:34; by water level none; waterfall pieces 0.",
+   "view": {
+    "ms": 1079,
+    "images": [
+     {
+      "file": "img/108-view_map.png",
+      "mime": "image/png",
+      "bytes": 558955
+     }
+    ],
+    "text": "Rendered view of region (52,102)-(74,124) attached. Ground here: pieces of ground by land level 0:382 1:151; by water level none; waterfall pieces 0. view_map layer \"ground\" shows each level in its own colour."
+   },
+   "objectsInCrop": "mxs7ecbafiezvhu: path-patterned-tile at (60,109) rot=0 elev=0\nmxs7ecbbfif4wyx: path-patterned-tile at (61,109) rot=0 elev=0\nmxs7ecbbfiguxrd: path-patterned-tile at (65,109) rot=0 elev=0\nmxs7ecbbfihly8l: path-patterned-tile at (66,109) rot=0 elev=0\nmxs7ecbbfiia35h: path-patterned-tile at (59,110) rot=0 elev=0\nmxs7ecbbfijuzja: path-patterned-tile at (60,110) rot=0 elev=0\nmxs7ecbcfik5pos: path-patterned-tile at (62,110) rot=0 elev=0\nmxs7ecbcfilqqbv: path-patterned-tile at (63,110) rot=0 elev=0\nmxs7ecbcfim35dw: path-patterned-tile at (64,110) rot=0 elev=0\nmxs7ecbcfinotjf: path-patterned-tile at (66,110) rot=0 elev=0\nmxs7ecbcfioq6cf: path-patterned-tile at (67,110) rot=0 elev=0\nmxs7ecbcfipobjj: path-patterned-tile at (58,111) rot=0 elev=0\nmxs7ecbcfiqasgy: path-patterned-tile at (59,111) rot=0 elev=0\nmxs7ecbcfir9ki4: path-patterned-tile at (61,111) rot=0 elev=0\nmxs7ecbcfis4q70: path-patterned-tile at (62,111) rot=0 elev=0\nmxs7ecbcfitrzt6: path-patterned-tile at (63,111) rot=0 elev=0\nmxs7ecbcfiu7hzq: path-patterned-tile at (64,111) rot=0 elev=0\nmxs7ecbcfiv2bgy: path-patterned-tile at (65,111) rot=0 elev=0\nmxs7ecbcfiw2veb: path-patterned-tile at (67,111) rot=0 elev=0\nmxs7ecbdfix9w24: path-patterned-tile at (68,111) rot=0 elev=0\nmxs7ecbdfiy9kxk: path-patterned-tile at (58,112) rot=0 elev=0\nmxs7ecbdfizyfrn: path-patterned-tile at (60,112) rot=0 elev=0\nmxs7ecbdfj0ko1p: path-patterned-tile at (61,112) rot=0 elev=0\nmxs7ecbdfj1pj89: path-patterned-tile at (65,112) rot=0 elev=0\nmxs7ecbdfj24",
+   "undo": "Undid 1 script run(s), 9 write(s) in all.",
+   "restored": false
+  }
+ },
+ "raw": [
+  {
+   "label": "place-fountain",
+   "name": "place_object",
+   "args": {
+    "catalogId": "outdoor-vaulting-grace-fountain",
+    "x": 24,
+    "y": 88
+   },
+   "ms": 190,
+   "isError": false,
+   "expectedError": false,
+   "pass": false,
+   "text": "Placed mxs7eez5fn5fs2k: outdoor-vaulting-grace-fountain at (24,88) rot=0 elev=0 (position/rotation may have snapped).",
+   "undo": null,
+   "restored": false
+  },
+  {
+   "label": "list-after-place",
+   "text": "mxs7eez5fn5fs2k: outdoor-vaulting-grace-fountain at (24,88) rot=0 elev=0",
+   "foundId": null
+  },
+  {
+   "label": "restore-after-place-cycle",
+   "restored": false
+  },
+  {
+   "label": "neg-place-on-landmark",
+   "name": "place_object",
+   "args": {
+    "catalogId": "outdoor-vaulting-grace-fountain",
+    "x": 79,
+    "y": 64
+   },
+   "ms": 240,
+   "isError": true,
+   "expectedError": true,
+   "pass": false,
+   "text": "All commands rejected:\n[V-PLACE-OVERLAP] Placement: overlaps with an existing object at footprint (79,64)-(80,65). Hint: Solid footprints may not overlap, except that an item standing on a table shares cells with that table, and a rug with any solid but another rug or a landmark. Coatings on different layers coexist. An item with coatingSupport keeps the roads under it, and a road may be laid beneath it; an item with growsOnPlantable keeps a plantable coating the same way. A road may pass beneath a bridge deck and under the lower end of a ramp.\nIn the way:\nNeighbor Center: a landmark the map lays, over (79,64)-(98,90) on level 1 [locked] — IMMOVABLE, build elsewhere\nNearest legal anchors: (79,63) (78,64) (78,63).",
+   "undo": null,
+   "restored": false
+  },
+  {
+   "label": "neg-place-in-sea",
+   "name": "place_object",
+   "args": {
+    "catalogId": "outdoor-vaulting-grace-fountain",
+    "x": 2,
+    "y": 2
+   },
+   "ms": 215,
+   "isError": true,
+   "expectedError": true,
+   "pass": false,
+   "text": "All commands rejected:\n[V-ZONE-01] Placement: zone is not buildable at (2,2). Hint: Build only on grass zone. Sea/beach/boundary reject all edits, except that an item whose groundZones trait allows beach may also stand wholly on beach; a footprint may cross from grass to beach only when the trait allows the crossing. An item standing on a table is judged by the table under it. Grass reads as token \".\" in a map view, and CATALOG lists groundZones with the grounds an item may take. find_flat_areas given the catalogId searches every ground the item may stand on.\nTarget anchor (2,2) is not on buildable grass (zone token \"~\").\nNearest legal anchors: (3,3) (4,2) (4,1).",
+   "undo": null,
+   "restored": false
+  },
+  {
+   "label": "neg-place-unknown-id",
+   "name": "place_object",
+   "args": {
+    "catalogId": "definitely-no-such-item",
+    "x": 24,
+    "y": 88
+   },
+   "ms": 287,
+   "isError": true,
+   "expectedError": true,
+   "pass": false,
+   "text": "Arguments: unknown catalogId \"definitely-no-such-item\", use ids from the CATALOG section or get_catalog_item.",
+   "undo": null,
+   "restored": false
+  },
+  {
+   "label": "neg-paint-on-landmark",
+   "name": "paint_terrain",
+   "args": {
+    "shape": "rect",
+    "x1": 80,
+    "y1": 65,
+    "x2": 81,
+    "y2": 66,
+    "terrain": "mountain",
+    "elevation": 2
+   },
+   "ms": 262,
+   "isError": true,
+   "expectedError": true,
+   "pass": false,
+   "text": "Arguments: every remaining cell lies under standing objects. Nothing was changed. Inspect the objects; remove them only if the request permits it. Locked objects and the Neighbor Center cannot be removed.",
+   "undo": null,
+   "restored": false
+  },
+  {
+   "label": "neg-paint-sea",
+   "name": "paint_terrain",
+   "args": {
+    "shape": "rect",
+    "x1": 2,
+    "y1": 2,
+    "x2": 4,
+    "y2": 4,
+    "terrain": "mountain",
+    "elevation": 1
+   },
+   "ms": 240,
+   "isError": true,
+   "expectedError": true,
+   "pass": false,
+   "text": "Arguments: every cell lies outside the buildable grass zone (sea, beach or boundary), aim inside it.",
+   "undo": null,
+   "restored": false
+  },
+  {
+   "label": "paint-mountain-then-undo",
+   "name": "paint_terrain",
+   "args": {
+    "shape": "rect",
+    "x1": 40,
+    "y1": 112,
+    "x2": 43,
+    "y2": 115,
+    "terrain": "mountain",
+    "elevation": 1
+   },
+   "ms": 454,
+   "isError": false,
+   "expectedError": false,
+   "pass": false,
+   "text": "Painted mountain elev 1 under 16/16 requested cell(s). The nearest cells where objects stand clear of it are the border of the rectangle (38,110)-(45,117).\nResult (current state of the edited area):\nGround of (38,110)-(45,117) by row: xA-B t is cells A to B of token t; xA tuv spells out cells A, A+1 and on, four at most.\ny110: x38-45 .\ny111: x38 . x39-44 ^ x45 .\ny112-115: x38 .^ x40-43 1 x44 ^.\ny116: x38 . x39-44 ^ x45 .\ny117: x38-45 .\nObjects: none.\nLegend: each token is what an object on that cell stands on: 1-9 mountain at that elevation; A-J water at elevation 0-9 (A=0); = bank (part of its ground is water); ^ step (its ground is at two heights); only bridges and ramps go on = and ^, so flat-ground items need one other token under the whole footprint; painting terrain under cells of a token gives exactly the terrain read; . grass (buildable); ~ sea; : beach; # boundary (unbuildable).",
+   "undo": "Undid 1 step(s).",
+   "restored": false
+  },
+  {
+   "label": "probe-cell-at",
+   "ms": 309,
+   "text": "cell undefined"
+  },
+  {
+   "label": "neg-script-atomic",
+   "name": "run_script",
+   "args": {
+    "code": "put('outdoor-vaulting-grace-fountain', 24, 88);\nput('furniture-park-bench', 79, 64);"
+   },
+   "ms": 649,
+   "isError": true,
+   "expectedError": true,
+   "pass": false,
+   "text": "put outdoor-vaulting-grace-fountain at (24,88): refused. [V-PLACE-OVERLAP] overlaps with an existing object at footprint (24,88)-(25,89); in the way: outdoor-vaulting-grace-fountain at (24,88); nearest legal anchors: (24,87) (23,88) (25,88)\nput furniture-park-bench at (79,64): refused. [V-PLACE-OVERLAP] overlaps with an existing object at footprint (79,64)-(81,65); nearest legal anchors: (79,63) (78,63) (80,63)\nNo write of this script landed.",
+   "undo": null,
+   "restored": false
+  },
+  {
+   "label": "neg-script-out-of-region",
+   "name": "run_script",
+   "args": {
+    "code": "put('outdoor-vaulting-grace-fountain', 5, 5);"
+   },
+   "ms": 636,
+   "isError": false,
+   "expectedError": true,
+   "pass": false,
+   "text": "put outdoor-vaulting-grace-fountain at (5,5) on level 0",
+   "undo": null,
+   "restored": false
+  },
+  {
+   "label": "annotation-cycle",
+   "setText": "Created zone #1 garden #9BC53D id=anmxs7eohwfo5lk1x: 441 cells (14,86)-(34,106).",
+   "annsText": "visible=true; locked=false.\nZones 1, chips 0, routes 0, measures 0.\nOpen buildable ground 15800 cells: 3% inside zones, 0% inside two or more.\nCirculation: none marked (entrance zones or routes).\nParcels (zones besides circulation): 1; by label garden 1; the largest, #1, holds 100% of their cells. Their edges meet other parcels 0%, circulation 0%, coast or fixed ground 18%, open unplanned ground 82%.\nBuilt: zones holding nothing #1; standing on open ground outside every zone: 1 decoration.\n#1 garden #9BC53D id=anmxs7eohwfo5lk1x: 441 cells (14,86)-(34,106)\nLargest unplanned ground: 15353 cells (13,6)-(154,126), 6 cells (13,91)-(13,96).",
+   "annId": "anmxs7eohwfo5lk1x",
+   "planView": [
+    {
+     "file": "img/158-view_map.png",
+     "mime": "image/png",
+     "bytes": 41740
+    }
+   ],
+   "removed": "Removed annotation anmxs7eohwfo5lk1x.",
+   "restored": false
+  },
+  {
+   "label": "neg-annotation-bad-tag",
+   "name": "set_annotation",
+   "args": {
+    "kind": "zone",
+    "tag": "not-a-tag",
+    "shapes": [
+     {
+      "type": "rect",
+      "x1": 14,
+      "y1": 86,
+      "x2": 34,
+      "y2": 106
+     }
+    ]
+   },
+   "ms": 248,
+   "isError": true,
+   "expectedError": true,
+   "pass": false,
+   "text": "Arguments: tag must be one of homes, shops, farm, orchard, garden, forest, plaza, landmark, dock, water, entrance, reserved, null, got \"not-a-tag\". Nothing was changed. Example: kind: \"zone\", tag: \"homes\", shapes: [{ type: \"rect\", x1: 40, y1: 20, x2: 70, y2: 38 }, { type: \"band\", points: [{ x: 40, y: 29 }, { x: 70, y: 29 }], width: 3, cut: true }]",
+   "undo": null,
+   "restored": false
+  }
+ ],
+ "combined": {
+  "steps": [
+   {
+    "label": "scene-court",
+    "rect": {
+     "x1": 20,
+     "y1": 96,
+     "x2": 38,
+     "y2": 114
+    },
+    "ms": 1670,
+    "isError": false,
+    "text": "court ok\nNot printed:\ncourt (20,96)-(38,114) 19x19: floor (21,97)-(37,113) 17x17, planted frame with 14 flower-dahlia and 3 tree-plum at the corners, open west 3 wide; centre (29,105)-(29,105) 1x1; skipped 42 (on a bank (half water): 12 within (34,96)-(38,101) 5x6; on water: 27 within (35,96)-(38,100) 4x5; on a level edge: (38,103) (38,104) (38,105))\ncentred (29,105)-(29,105) 1x1: put outdoor-vaulting-grace-fountain at (29,105) on level 0; 4 flower-daisy at the corners about it, so it stands in a group ({alone: true} leaves it by itself)\npair (21,97)-(37,113) 17x17: furniture-park-bench at (27,104.5) and (31,104.5), either side of the centre and facing it\ncheck (20,96)-(38,114) 19x19: Near-symmetry (86% about axisX 29): 49 cells differ, e.g. water0 on (35,96) has path-park-stone at its mirror cell (23,96); water0 on (36,96) has flower-dahlia at its mirror cell (22,96); water0 on (37,96) has flower-dahlia at its mirror cell (21,96). Ignore unless the two sides were meant to match.\nNear-symmetry (88% about axisY 105): 44 cells differ, e.g. water0 on (35,96) has path-park-stone at its mirror cell (35,114); water0 on (36,96) has flower-dahlia at its mirror cell (36,114); water0 on (37,96) has flower-dahlia at its mirror cell (37,114). Ignore unless the two sides were meant to match.\n1 finding named by an earlier check still stands: 1 place with nothing to do in it.\nview (20,96)-(38,114) 19x19: picture attached to this result. Rendered view of region (20,96)-(38,114) attached. Ground here: pieces of ground by land level 0:372 1:2; by water level 0:26; waterfall pieces 0."
+   },
+   {
+    "label": "scene-lake",
+    "rect": {
+     "x1": 15,
+     "y1": 77,
+     "x2": 28,
+     "y2": 94
+    },
+    "ms": 1995,
+    "isError": false,
+    "text": "lake ok\nNot printed:\npond (15,77)-(28,94) 14x18: pool (17,79)-(26,92) 10x14: 131/140 cells at level 0, corners softened; skipped 9 (beside outdoor-vaulting-grace-fountain, whose ground stays as it is: 8 within (23,87)-(25,89) 3x3; occupied by outdoor-vaulting-grace-fountain: (24,88)); paved bank round it; skipped 9 (beside outdoor-vaulting-grace-fountain, whose ground stays as it is: 8 within (23,87)-(25,89) 3x3; occupied by outdoor-vaulting-grace-fountain: (24,88)); a lake wants 14 across and 18 along, so this is a pond\ncentred (15,77)-(28,94) 14x18: put outdoor-vaulting-grace-fountain at (21,85): refused. [V-PLACE-TRAIT] requires flat ground with no elevation change or water nearby at the ground under cells x 20..22, y 84..86 (4 places); nearest legal anchors: (15,85) (15,84) (15,86)\npair (15,77)-(28,94) 14x18: furniture-park-bench at (15,77) and its mirror image at (27,77), facing south\ncheck (15,77)-(28,94) 14x18: Near-symmetry (95% about axisX 21.5): 10 cells differ, e.g. water0 on (18,87) has nothing at its mirror cell (25,87); water0 on (19,87) has nothing at its mirror cell (24,87); water0 on (20,87) has nothing at its mirror cell (23,87). Ignore unless the two sides were meant to match.\nThe water at (17,79)-(26,92) 10x14 is a plain rectangle: give it an outline with a reason (mere() and lake() draw one, with a planted bank and an island) or it reads as a tank.\n1 finding named by an earlier check still stands: 1 place with nothing to do in it.\nview (15,77)-(28,94) 14x18: picture attached to this result. Rendered view of region (15,77)-(28,94) attached. Ground here: pieces of ground by land level 0:124; by water level 0:161; waterfall pieces 0."
+   },
+   {
+    "label": "scene-cross",
+    "rect": {
+     "x1": 42,
+     "y1": 110,
+     "x2": 54,
+     "y2": 122
+    },
+    "ms": 2235,
+    "isError": false,
+    "text": "cross ok\nNot printed:\ncross (42,110)-(54,122) 13x13: walks 3 and 3 wide from the middle of each side to a floor (46,114)-(50,118) 5x5 at the centre; four quarters alike on planting paving, (44,112)-(45,113) 2x2, (51,112)-(52,113) 2x2, (44,119)-(45,120) 2x2, (51,119)-(52,120) 2x2, for what the place is for (flowers, crops, a pool each): give all four the same call; planting in a group at each corner and a fence where open level ground lies beyond, open at each walk; centre (48,116)-(48,116) 1x1\ncentred (48,116)-(48,116) 1x1: put outdoor-vaulting-grace-fountain at (48,116) on level 0; 4 flower-daisy at the corners about it, so it stands in a group ({alone: true} leaves it by itself)\npair (46,114)-(50,118) 5x5: furniture-park-bench at (46,115.5) and (50,115.5), either side of the centre and facing it\nplant (44,112)-(45,113) 2x2 12 kinds, one every 2 rows (flower-dahlia, flower-daisy, plant-azalea, flower-dahlia-orange, flower-rose, flower-bellflower, flower-agapanthus-white, flower-petunia-red, flower-adonis-red, flower-portulaca-white, plant-gardenia, flower-portulaca-purple) fill: 4/4 placed\n  (and 3 more like it, at other cells)\ncheck (42,110)-(54,122) 13x13: 4 path cells near (44,112) are not joined to the main network; it comes nearest the walk at (44,112), 5 cells short of (38,112), both on one level, so paving the cells between joins them (paths join where paving, a stair or a bridge touch side to side)\n4 path cells near (51,112) are not joined to the main network; it comes nearest the walk at (51,112), 12 cells short of (38,112), both on one level, so paving the cells between joins them (paths join where paving, a stair or a bridge touch side to side)\n4 path cells near (44,119) are not joined to the main network; it comes nearest the walk at (44,119), 10 cells short of (38,114), both on one level, so paving the cells between joins them (paths join where paving, a stair or a bridge touch side to side)\n4 path cells near (51,119) are not joined to the main network; it comes nearest the walk at (51,119), 17 cells short of (38,114), both on one level, so paving the cells between joins them (paths join where paving, a stair or a bridge touch side to side)\nNear-symmetry (99% about axisX 48): 1 cells differ, e.g. decoration-sprouting-star-fence on (53,110) has nothing at its mirror cell (43,110). Ignore unless the two sides were meant to match.\nNear-symmetry (95% about axisY 116): 7 cells differ, e.g. decoration-sprouting-star-fence on (43,122) has nothing at its mirror cell (43,110); decoration-sprouting-star-fence on (44,122) has nothing at its mirror cell (44,110); decoration-sprouting-star-fence on (45,122) has nothing at its mirror cell (45,110). Ignore unless the two sides were meant to match.\n1 finding named by an earlier check still stands: 1 place with nothing to do in it.\nview (42,110)-(54,122) 13x13: picture attached to this result. Rendered view of region (42,110)-(54,122) attached. Ground here: pieces of ground by land level 0:196; by water level none; waterfall pieces 0."
+   },
+   {
+    "label": "scene-plaza",
+    "rect": {
+     "x1": 56,
+     "y1": 106,
+     "x2": 70,
+     "y2": 120
+    },
+    "ms": 2595,
+    "isError": false,
+    "text": "plaza ok\nNot printed:\nplaza (56,106)-(70,120) 15x15: a round floor over 152 cells, a border and a ring in the second paving, flower-dahlia about its rim; centre (63,113)-(63,113) 1x1\ncentred (63,113)-(63,113) 1x1: put outdoor-vaulting-grace-fountain at (63,113) on level 0; 4 flower-daisy at the corners about it, so it stands in a group ({alone: true} leaves it by itself)\npair (58,108)-(68,118) 11x11: furniture-park-bench at (61,112.5) and (65,112.5), either side of the centre and facing it\ncheck (56,106)-(70,120) 15x15: nothing new. 1 finding named by an earlier check still stands: 1 place with nothing to do in it.\nview (56,106)-(70,120) 15x15: picture attached to this result. Rendered view of region (56,106)-(70,120) attached. Ground here: pieces of ground by land level 0:222 1:34; by water level none; waterfall pieces 0."
+   },
+   {
+    "label": "scene-stop",
+    "rect": {
+     "x1": 84,
+     "y1": 109,
+     "x2": 95,
+     "y2": 119
+    },
+    "ms": 1940,
+    "isError": false,
+    "text": "stop ok\nNot printed:\nstop (84,109)-(95,119) 12x11: a through road (84,111)-(95,113) 12x3 with a bay (87,114)-(92,115) 6x2 on its south side, a walk past it and a platform (85,116)-(94,118) 10x3 behind; its shelter goes on .centre and seats beside it, facing the road, a stall on either of .ends\ncentred (88,118)-(91,118) 4x1: put furniture-bus-shelter at (89,118) facing north on level 0\npair (85,116)-(94,118) 10x3: furniture-park-bench at (85,118) and (93,118), either side of the centre and facing the road\ncheck (84,109)-(95,119) 12x11: nothing new. 1 finding named by an earlier check still stands: 1 place with nothing to do in it.\nview (84,109)-(95,119) 12x11: picture attached to this result. Rendered view of region (84,109)-(95,119) attached. Ground here: pieces of ground by land level 0:156; by water level none; waterfall pieces 0."
+   }
+  ],
+  "snapshot": {
+   "okSteps": 5,
+   "objectsText": "Neighbor Center: a landmark the map lays, over (79,64)-(98,90) on level 1 [locked]\nStation: a landmark the map lays, over (26,133)-(42,153) on level 0 [locked]\nmxs7eez5fn5fs2k: outdoor-vaulting-grace-fountain at (24,88) rot=0 elev=0\nmxs7encbfo4uh4b: outdoor-vaulting-grace-fountain at (5,5) rot=0 elev=0\nmxs7er4tfoob2jk: path-patterned-tile at (22,98) rot=0 elev=0\nmxs7er4tfopb47g: path-patterned-tile at (23,98) rot=0 elev=0\nmxs7er4tfoq1lq0: path-patterned-tile at (24,98) rot=0 elev=0\nmxs7er4tfor9r3r: path-patterned-tile at (25,98) rot=0 elev=0\nmxs7er4tfosy5xq: path-patterned-tile at (26,98) rot=0 elev=0\nmxs7er4tfotl2v1: path-patterned-tile at (27,98) rot=0 elev=0\nmxs7er4tfou6ajx: path-patterned-tile at (28,98) rot=0 elev=0\nmxs7er4tfov5abo: path-patterned-tile at (29,98) rot=0 elev=0\nmxs7er4tfow3b25: path-patterned-tile at (30,98) rot=0 elev=0\nmxs7er4tfox234z: path-patterned-tile at (31,98) rot=0 elev=0\nmxs7er4tfoybe2x: path-patterned-tile at (32,98) rot=0 elev=0\nmxs7er4ufozeb80: path-patterned-tile at (33,98) rot=0 elev=0\nmxs7er4ufp5z62l: path-patterned-tile at (22,99) rot=0 elev=0\nmxs7er4ufp6nztn: path-patterned-tile at (23,99) rot=0 elev=0\nmxs7er4ufp7yfst: path-patterned-tile at (24,99) rot=0 elev=0\nmxs7er4ufp8c6od: path-patterned-tile at (25,99) rot=0 elev=0\nmxs7er4ufp9epje: path-patterned-tile at (26,99) rot=0 elev=0\nmxs7er4ufpaysxo: path-patterned-tile at (27,99) rot=0 elev=0\nmxs7er4vfpb49kq: path-patterned-tile at (28,99) rot=0 elev=0\nmxs7er4vfpcr72t: path-patterned-tile at (29,99) rot=0 elev=0\nmxs7er4vfpd3ric: path-patterned-tile at (30,99) rot=0 elev=0\nmxs7er4vfpefguk: path-patterned-tile at (31,99) rot=0 elev=0\nmxs7er4vfpf1lbw: path-patterned-tile at (32,99) rot=0 elev=0\nmxs7er4vfpgwsb7: path-patterned-tile at (33,99) rot=0 elev=0\nmxs7er4vfphqymw: path-patterned-tile at (34,99) rot=0 elev=0\nmxs7er4vfpmewdm: path-patterned-tile at (22,100) rot=0 elev=0\nmxs7er4wfpnnjg6: path-patterned-tile at (23,100) rot=0 elev=0\nmxs7er4wfpooxl1: path-patterned-tile at (24,100) rot=0 elev=0\nmxs7er4wfppg01p: path-patterned-tile at (25,100) rot=0 elev=0\nmxs7er4wfpqn8vb: path-patterned-tile at (26,100) rot=0 elev=0\nmxs7er4wfpr2sti: path-patterned-tile at (27,100) rot=0 elev=0\nmxs7er4wfpszjbe: path-patterned-tile at (28,100) rot=0 elev=0\nmxs7er4wfptyr1p: path-patterned-tile at (29,100) rot=0 elev=0\nmxs7er4wfpufmcj: path-patterned-tile at (30,100) rot=0 elev=0\nmxs7er4wfpvh8zc: path-patterned-tile at (31,100) rot=0 elev=0\nmxs7er4xfpw8nqb: path-patterned-tile at (32,100) rot=0 elev=0\nmxs7er4xfpxmax4: path-patterned-tile at (33,100) rot=0 elev=0\nmxs7er4xfpy2ud8: path-patterned-tile at (34,100) rot=0 elev=0\nmxs7er4xfq3eye4: path-patterned-tile at (22,101) rot=0 elev=0\nmxs7er4xfq456nt: path-patterned-tile at (23,101) rot=0 elev=0\nmxs7er4xfq5ln66: path-patterned-tile at (24,101) rot=0 elev=0\nmxs7er4xfq6w8vl: path-patterned-tile at (25,101) rot=0 elev=0\nmxs7er4xfq73y89: path-patterned-tile at (26,101) rot=0 elev=0\nmxs7er4yfq8vb17: path-patterned-tile at (27,101) rot=0 elev=0\nmxs7er4yfq9y38z: path-patterned-tile at (28,101) rot=0 elev=0\nmxs7er4yfqazlvt: path-patterned-tile at (29,101) rot=0 elev=0\nmxs7er4yfqbyjdf: path-patterned-tile at (30,101) rot=0 elev=0\nmxs7er4yfqc75b5: path-patterned-tile at (31,101) rot=0 elev=0\nmxs7er4yfqdp9qt: path-patterned-tile at (32,101) rot=0 elev=0\nmxs7er4yfqesq92: path-patterned-tile at (33,101) rot=0 elev=0\nmxs7er4yfqfcukx: path-patterned-tile at (34,101) rot=0 elev=0\nmxs7er4yfqgoc9z: path-patterned-tile at (35,101) rot=0 elev=0\nmxs7er4zfqk7676: path-patterned-tile at (22,102) rot=0 elev=0\nmxs7er4zfqllv6w: path-patterned-tile at (23,102) rot=0 elev=0\nmxs7er4zfqmzn76: path-patterned-tile at (24,102) rot=0 elev=0\nmxs7er4zfqnr7dt: path-patterned-tile at (25,102) rot=0 elev=0\nmxs7er4zfqoonai: path-patterned-tile at (26,102) rot=0 elev=0\nmxs7er4zfqp0c1u: path-patterned-tile at (27,102) rot=0 elev=0\nmxs7er4zfqqcm0u: path-patterned-tile at (28,102) rot=0 elev=0\nmxs7er4zfqrugmd: path-patterned-tile at (29,102) rot=0 elev=0\nmxs7er4zfqsygfr: path-patterned-tile at (30,102) rot=0 elev=0\nmxs7er4zfqta7sw: path-patterned-tile at (31,102) rot=0 elev=0\nmxs7er50fquwg9s: path-patterned-tile at (32,102) rot=0 elev=0\nmxs7er50fqvjhns: path-patterned-tile at (33,102) rot=0 elev=0\nmxs7er50fqwfqex: path-patterned-tile at (34,102) rot=0 elev=0\nmxs7er50fqxtd30: path-patterned-tile at (35,102) rot=0 elev=0\nmxs7er50fqyhqiq: path-patterned-tile at (36,102) rot=0 elev=0\nmxs7er51fr1b3be: path-patterned-tile at (22,103) rot=0 elev=0\nmxs7er51fr2qbjs: path-patterned-tile at (23,103) rot=0 elev=0\nmxs7er51fr3fzqk: path-patterned-tile at (24,103) rot=0 elev=0\nmxs7er51fr47d07: path-patterned-tile at (25,103) rot=0 elev=0\nmxs7er51fr5ey44: path-patterned-tile at (26,103) rot=0 elev=0\nmxs7er51fr6l0lm: path-patterned-tile at (27,103) rot=0 elev=0\nmxs7er51fr7lnvg: path-patterned-tile at (28,103) rot=0 elev=0\nmxs7er51fr8t1g6: path-patterned-tile at (29,103) rot=0 elev=0\nmxs7er52fr92hod: path-patterned-tile at (30,103) rot=0 elev=0\n771 more objects are not listed: path-patterned-tile x255, path-square-brick x206, path-park-stone x84, flower-dahlia x52, path-urban-asphalt x48, path-herringbone-clay-brick x31, decoration-sprouting-star-fence x29, path-blue-board x15, flower-daisy x12, decoration-darkwood-fence x10, furniture-park-bench x10, tree-plum x7, path-retro-block x6, outdoor-vaulting-grace-fountain x3, tree-peach x2, furniture-bus-shelter x1. Pass x1,y1,x2,y2 or category to list the ones the next edit needs.",
+   "viewFull": [
+    {
+     "file": "img/173-view_map.png",
+     "mime": "image/png",
+     "bytes": 148953
+    }
+   ],
+   "viewCrop": [
+    {
+     "file": "img/174-view_map.png",
+     "mime": "image/png",
+     "bytes": 262201
+    }
+   ],
+   "evaluate": "MAP QUALITY SCORECARD\nOVERALL: 4/10\nconnectivity: 3/10\n  - 10594 walkable cells are cut off from the main landmass (largest isolated piece near (40,12)) -- add a ramp or bridge to join them.\nterrainInterest: 10/10\nwater: 8/10\nbuildings: 0/10\n  - Missing 12 catalog buildings: building-myhouse, building-bamboo-cabin, building-sunset-cabin, building-wave-cabin, building-fluorite-cabin, ....\ndecoration: 0/10\n  - NW quadrant is barely decorated (0 flora/trees) -- plant it in beds, rows or an orchard lattice.\n  - NE quadrant is barely decorated (0 flora/trees) -- plant it in beds, rows or an orchard lattice.\n  - SW quadrant is barely decorated (71 flora/trees) -- plant it in beds, rows or an orchard lattice.\n  - SE quadrant is barely decorated (2 flora/trees) -- plant it in beds, rows or an orchard lattice.\n  - Noisy planting at (43,111)-(53,121) (scattered (no fill, row or lattice), 3 species mixed) -- clear it or replant as one bed.\n  - Noisy planting at (56,116)-(60,120) (scattered (no fill, row or lattice)) -- clear it or replant as one bed.\n  - Noisy planting at (66,116)-(70,120) (scattered (no fill, row or lattice)) -- clear it or replant as one bed.\nroads: 0/10\n  - No buildings yet, so no road network to judge.\nsilhouette: 7/10\nWhole-map aesthetic heuristics, not task requirements. Investigate only findings relevant to the requested work; preserve intentional design choices."
+  },
+  "undoAll": {
+   "steps": 5,
+   "ms": 988,
+   "isError": false,
+   "text": "Undid 5 script run(s), 57 write(s) in all."
+  },
+  "restored": false,
+  "redoAll": {
+   "ms": 657,
+   "isError": false,
+   "text": "Redid 5 script run(s), 57 write(s) in all.",
+   "objectsLen": 5482
+  },
+  "finalRestored": false
+ },
+ "baseline": {
+  "objects": "82c65ac46b40",
+  "annotations": "57f253987451",
+  "map": "216e0f6a32e8",
+  "nObjects": 0,
+  "objectsPreview": "Neighbor Center: a landmark the map lays, over (79,64)-(98,90) on level 1 [locked]\nStation: a landmark the map lays, over (26,133)-(42,153) on level 0 [locked]"
+ },
+ "siteProbe": {
+  "ms": 244,
+  "isError": false,
+  "chars": 874,
+  "text": "142x121; ground on 8 levels: 0 over (13,6)-(154,126) 142x121 (4845 cells), 1 over (19,10)-(148,119) 130x110 (3681 cells), 2 over (21,12)-(147,99) 127x88 (2490 cells), 3 over (31,17)-(143,111) 113x95 (1240 cells), 4 over (30,17)-(139,72) 110x56 (1106 cells), 5 over (69,20)-(140,68) 72x49 (622 cells), 7 over (98,24)-(114,33) 17x10 (108 cells), 6 over (104,22)-(116,30) 13x9 (6 cells); water over 636 cells within (35,49)-(125,103) 91x55; 1983 cells of level edge; outside to the north: open ground; outside to the south: open ground; outside to the west: open ground; outside to the east: open ground\nNeighbor Center (友邻中心 to the user): 20x27 over (79,64)-(98,90) on level 1; the ground about it is level with it on every side.\nStation (车站 to the user): 16x20 over (26,133)-(42,153) on level 0; the ground about it is the shore on every side.\nNothing else stands on the map."
+ },
+ "partsProbe": {
+  "ms": 98,
+  "isError": false,
+  "chars": 399,
+  "text": "entered from the south; head (14,86)-(34,93) 21x8 across the far end, a ground on the line (17,96)-(31,106) 15x11, the walk up the line (23,94)-(25,106) 3x13; room for 2 grounds only; the head's stair comes down into the ground on the line, so that ground takes a floor, not water; once what stands on the grounds is placed, paths(..., {trunk}) lays the walk and gives each ground a group people use"
+ }
+}

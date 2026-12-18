@@ -1,0 +1,4 @@
+142x121; ground on 8 levels: 0 over (13,6)-(154,126) 142x121 (4845 cells), 1 over (19,10)-(148,119) 130x110 (3681 cells), 2 over (21,12)-(147,99) 127x88 (2490 cells), 3 over (31,17)-(143,111) 113x95 (1240 cells), 4 over (30,17)-(139,72) 110x56 (1106 cells), 5 over (69,20)-(140,68) 72x49 (622 cells), 7 over (98,24)-(114,33) 17x10 (108 cells), 6 over (104,22)-(116,30) 13x9 (6 cells); water over 636 cells within (35,49)-(125,103) 91x55; 1983 cells of level edge; outside to the north: open ground; outside to the south: open ground; outside to the west: open ground; outside to the east: open ground
+Neighbor Center (友邻中心 to the user): 20x27 over (79,64)-(98,90) on level 1; the ground about it is level with it on every side.
+Station (车站 to the user): 16x20 over (26,133)-(42,153) on level 0; the ground about it is the shore on every side.
+Nothing else stands on the map.

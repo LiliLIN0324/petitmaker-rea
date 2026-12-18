@@ -1,0 +1,16 @@
+cross built
+Not printed:
+cross (16,77)-(28,89) 13x13: walks 3 and 3 wide from the middle of each side to a floor (20,81)-(24,85) 5x5 at the centre; four quarters alike on planting paving, (18,79)-(19,80) 2x2, (25,79)-(26,80) 2x2, (18,86)-(19,87) 2x2, (25,86)-(26,87) 2x2, for what the place is for (flowers, crops, a pool each): give all four the same call; planting in a group at each corner and a fence where open level ground lies beyond, open at each walk; centre (22,83)-(22,83) 1x1
+centred (22,83)-(22,83) 1x1: put outdoor-vaulting-grace-fountain at (22,83) on level 0; 4 flower-daisy at the corners about it, so it stands in a group ({alone: true} leaves it by itself)
+pair (20,81)-(24,85) 5x5: furniture-park-bench at (20,82.5) and (24,82.5), either side of the centre and facing it
+plant (18,79)-(19,80) 2x2 12 kinds, one every 2 rows (flower-dahlia, flower-daisy, plant-azalea, flower-dahlia-orange, flower-rose, flower-bellflower, flower-agapanthus-white, flower-petunia-red, flower-adonis-red, flower-portulaca-white, plant-gardenia, flower-portulaca-purple) fill: 4/4 placed
+  (and 3 more like it, at other cells)
+check (16,77)-(28,89) 13x13: 4 path cells near (18,79) are not joined to the main network; it comes nearest the walk at (18,80), 1 cell short of (18,82), both on one level, so paving the cells between joins them (paths join where paving, a stair or a bridge touch side to side)
+4 path cells near (25,79) are not joined to the main network; it comes nearest the walk at (25,79), 1 cell short of (23,79), both on one level, so paving the cells between joins them (paths join where paving, a stair or a bridge touch side to side)
+4 path cells near (18,86) are not joined to the main network; it comes nearest the walk at (18,86), 1 cell short of (18,84), both on one level, so paving the cells between joins them (paths join where paving, a stair or a bridge touch side to side)
+4 path cells near (25,86) are not joined to the main network; it comes nearest the walk at (25,86), 1 cell short of (23,86), both on one level, so paving the cells between joins them (paths join where paving, a stair or a bridge touch side to side)
+Near-symmetry (94% about axisX 22): 8 cells differ, e.g. decoration-sprouting-star-fence on (17,77) has nothing at its mirror cell (27,77); decoration-sprouting-star-fence on (18,77) has nothing at its mirror cell (26,77); decoration-sprouting-star-fence on (19,77) has nothing at its mirror cell (25,77). Ignore unless the two sides were meant to match.
+Near-symmetry (94% about axisY 83): 8 cells differ, e.g. decoration-sprouting-star-fence on (28,85) has nothing at its mirror cell (28,81); decoration-sprouting-star-fence on (28,86) has nothing at its mirror cell (28,80); decoration-sprouting-star-fence on (28,87) has nothing at its mirror cell (28,79). Ignore unless the two sides were meant to match.
+decoration-sprouting-star-fence at (25,89) stands 1 of a cell off the line of the place with nothing to match it across the line: centred() stands it on the line.
+1 finding named by an earlier check still stands: 1 place with nothing to do in it.
+view (16,77)-(28,89) 13x13: picture attached to this result. Rendered view of region (16,77)-(28,89) attached. Ground here: pieces of ground by land level 0:196; by water level none; waterfall pieces 0.

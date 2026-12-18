@@ -1,0 +1,36 @@
+{
+ "phase": "p6d",
+ "steps": [
+  {
+   "step": "editor-2d",
+   "shot": "img/fe-desktop-07-editor-2d.png",
+   "text": "1 层\n撤销\n重做\n切换视图\n2D\n隐藏界面\n适应视图\n放大\n缩小\n向左转\n向右转"
+  },
+  {
+   "step": "items-panel",
+   "opened": false,
+   "shot": "img/fe-desktop-08-items-panel.png",
+   "text": "1 层\n撤销\n重做\n切换视图\n2D\n隐藏界面\n适应视图\n放大\n缩小\n向左转\n向右转"
+  },
+  {
+   "step": "editor-3d",
+   "shot": "img/fe-desktop-09-editor-3d.png",
+   "label3d": "切换视图，当前为 3D",
+   "label2d": "切换视图，当前为 2D",
+   "info": {
+    "canvases": [
+     "1440x900",
+     "1440x900"
+    ],
+    "text": "1 层\n撤销\n重做\n切换视图\n3D\n隐藏界面\n适应视图\n自由视角\n放大\n缩小\n向左转\n向右转"
+   }
+  }
+ ],
+ "data": {
+  "totalMs": 60422,
+  "reqCount": 4694,
+  "errors": [],
+  "pageErrors": [],
+  "failed": []
+ }
+}
